@@ -5,7 +5,7 @@ import type {El,Dev,Block} from '../../store';
 import {SHAPES,MOCKS,BULLETS,ROLES,FONTS,NAME_NEW,resolve} from '../../lib/art';
 import type {PStyle,Role} from '../../lib/art';
 import {ICON_LIST} from '../../lib/icons';
-import {checkText} from '../../lib/textcheck';import {Prev} from './Insert';import {RotSec,CornersRow,StrokeSec,FxSec,SelColors,HoverSec} from './FxSecs';import {LayPanel} from './LayPanel';import {BindSec,ClipSec} from './BindSecs';import {canBind} from '../../lib/arrowBind';import {FieldSec,CmpSec} from './FormSecs';import {ElSettings} from './ElSettings';import {LinkEditor} from './LinkEditor';import {linkOf} from '../../lib/rich';
+import {checkText} from '../../lib/textcheck';import {Prev} from './Insert';import {RotSec,CornersRow,StrokeSec,FxSec,SelColors,HoverSec} from './FxSecs';import {LayPanel} from './LayPanel';import {NumField} from './NumField';import {BindSec,ClipSec} from './BindSecs';import {canBind} from '../../lib/arrowBind';import {FieldSec,CmpSec} from './FormSecs';import {ElSettings} from './ElSettings';import {LinkEditor} from './LinkEditor';import {linkOf} from '../../lib/rich';
 
 const NM:Record<string,string>={text:'Текст',rect:'Прямоугольник',btn:'Кнопка',input:'Поле ввода',img:'Изображение',line:'Линия',...NAME_NEW};
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -44,7 +44,9 @@ return<textarea id="el-text" className="inp" placeholder="Проще: двойн
 export function ElPanel({dev,e,b,st}:{dev:Dev;e:El;b:Block;st:PStyle}){
 const s=useStore();const set=(p:Partial<El>)=>s.updEl(dev,e.id,p);const [q,setQ]=useState('');const t=e.t;const r=resolve(e,st);
 const icons=useMemo(()=>{const f=q.trim().toLowerCase();return ICON_LIST.filter(([id,ru,c])=>!f||id.includes(f)||ru.toLowerCase().includes(f)||c.toLowerCase().includes(f))},[q]);
-const num=(k:'x'|'y'|'w'|'h',l:string)=><label className="num"><span>{l}</span><input type="number" value={Math.round(e[k])} disabled={k==='h'&&t==='line'} onChange={ev=>set({[k]:+ev.target.value||0} as Partial<El>)}/></label>;
+const num=(k:'x'|'y'|'w'|'h',l:string)=><NumField label={l} value={e[k]} min={k==='w'||k==='h'?(k==='w'?8:0):0} disabled={k==='h'&&t==='line'} onChange={v=>set({[k]:v} as Partial<El>)}/>;
+const bh=b.h[dev],eh=t==='line'?0:e.h;const mg=(k:'l'|'r'|'t'|'b',l:string)=>{const v=k==='l'?e.x:k==='r'?FW[dev]-e.x-e.w:k==='t'?e.y:bh-e.y-eh;return<NumField key={k} label={l} value={v} min={-9999} title={'Отступ до края блока. Формулы: +16, *2. Меняет положение, размер остаётся'} onChange={n=>set(k==='l'?{x:Math.max(0,n)}:k==='r'?{x:Math.max(0,FW[dev]-e.w-n)}:k==='t'?{y:Math.max(0,n)}:{y:Math.max(0,bh-eh-n)})}/>};
+const alV=(m:'t'|'m'|'b')=>set({y:Math.max(0,m==='t'?0:m==='m'?Math.round((bh-eh)/2):bh-eh)});
 const canHug=t==='text'||t==='btn'||t==='input';
 const isT=t==='text';const wH=e.hug==='w'||e.hug==='b';const hH=e.hug==='h'||e.hug==='b'||(isT&&e.hug==='w');
 const setHug=(w:boolean,h:boolean)=>{const k:El['hug']=isT?(w?'w':h?'h':undefined):w&&h?'b':w?'w':h?'h':undefined;set({hug:k,mh:k&&k!=='w'&&!isT?(e.mh??e.h):undefined})};
@@ -61,7 +63,9 @@ const sizes=[...new Set([12,13,14,16,18,20,24,32,40,48,56,72,r.fs??16])].sort((a
 return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Элемент</span><button className="btn ic" onClick={()=>s.setBlock(b.id)} aria-label="Снять выделение"><X size={14}/></button></div>
 <PanelTabs/><div className="sec"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={14}/>Блок: {b.title}</button></div>
 <Sec t="Положение и размер"><div className="grid2">{num('x','X')}{num('y','Y')}{num('w','Ш')}{num('h','В')}</div>
-<div className="btnrow">{(['Влево','Центр','Вправо'] as const).map((l,i)=><button key={l} className="btn" title="Выровнять по фрейму" onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}>{l}</button>)}</div>{hugRow}
+<div className="btnrow">{(['Влево','Центр','Вправо'] as const).map((l,i)=><button key={l} className="btn" title="Выровнять по ширине блока" onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}>{l}</button>)}</div>
+<div className="btnrow">{([['t','Сверху'],['m','Середина'],['b','Снизу']] as const).map(([k,l])=><button key={k} className="btn" title="Выровнять по высоте блока" onClick={()=>alV(k)}>{l}</button>)}</div>
+<div className="mgh">Отступы до краёв блока</div><div className="grid2">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}
 <button className="btn" title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onClick={()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})}}>К шкале 4 px</button></Sec>
 <RotSec e={e} set={set}/><ScaleSec dev={dev} ids={[e.id]}/>
 

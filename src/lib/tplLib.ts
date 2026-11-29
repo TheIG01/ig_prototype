@@ -1,7 +1,7 @@
 // Библиотека шаблонов: группы, порядок, избранное и слияние для синхронизации между устройствами.
 // Все функции меняют черновик Data (immer) и ставят метки времени: по ним решается, чья правка новее.
 import type {Data,BlockTpl,Block} from '../store';
-import {fresh} from './tplCore';
+import {fresh,blockExtras,EXTRA_KEYS} from './tplCore';
 import {uid} from './uid';
 
 /** группа для шаблонов без группы */
@@ -47,7 +47,10 @@ const j=to.before?a.findIndex(x=>x.id===to.before):-1;if(j<0)a.push(t);else a.sp
 export const stepTpl=(d:Data,id:string,dir:-1|1)=>{const a=d.blockTpls;const t=a.find(x=>x.id===id);if(!t)return;const sib=a.filter(x=>catOf(x)===catOf(t));const k=sib.indexOf(t)+dir;if(k<0||k>=sib.length)return;const o=sib[k];const i=a.indexOf(t),j=a.indexOf(o);[a[i],a[j]]=[a[j],a[i]];stamp(t);bump(d)};
 export const dupTpl=(d:Data,id:string):string|null=>{const a=d.blockTpls;const i=a.findIndex(t=>t.id===id);if(i<0)return null;const c=JSON.parse(JSON.stringify(a[i])) as BlockTpl;c.id=uid();c.name=a[i].name+' (копия)';c.els=fresh(c.els);stamp(c);a.splice(i+1,0,c);bump(d);return c.id};
 /** обновить шаблон содержимым блока: имя, группа и теги остаются */
-export const refreshTpl=(d:Data,id:string,b:Block):boolean=>{const t=d.blockTpls.find(x=>x.id===id);if(!t||t.set)return false;const c=JSON.parse(JSON.stringify(b)) as Block;t.text=c.text;t.h=c.h;t.els=fresh(c.els);if(c.quiz)t.quiz=c.quiz;else delete t.quiz;if(c.sv)t.st={v:c.sv.v,i:c.sv.i};else delete t.st;stamp(t);return true};
+export const refreshTpl=(d:Data,id:string,b:Block):boolean=>{const t=d.blockTpls.find(x=>x.id===id);if(!t||t.set)return false;const c=JSON.parse(JSON.stringify(b)) as Block;t.text=c.text;t.h=c.h;t.els=fresh(c.els);if(c.quiz)t.quiz=c.quiz;else delete t.quiz;if(c.sv)t.st={v:c.sv.v,i:c.sv.i};else delete t.st;for(const k of EXTRA_KEYS)delete t[k];Object.assign(t,blockExtras(c));stamp(t);return true};
+/** отличается ли блок от шаблона, из которого он сделан (id элементов не считаются) */
+const plain=(o:unknown)=>JSON.stringify(o,(k,v)=>k==='id'?undefined:v);
+export const tplDiffers=(t:BlockTpl,b:Block):boolean=>{const c=JSON.parse(JSON.stringify(b)) as Block;return plain([t.h,t.els,t.quiz??null,blockExtras(t),t.text])!==plain([c.h,c.els,c.quiz??null,blockExtras(c),c.text])};
 export const delTpl=(d:Data,id:string)=>{d.blockTpls=d.blockTpls.filter(t=>t.id!==id);meta(d).del[id]=now();bump(d)};
 export const restoreTpl=(d:Data,t:BlockTpl,at:number)=>{if(d.blockTpls.some(x=>x.id===t.id))return;const m=meta(d);delete m.del[t.id];const c=JSON.parse(JSON.stringify(t)) as BlockTpl;stamp(c);d.blockTpls.splice(Math.max(0,Math.min(at,d.blockTpls.length)),0,c);bump(d)};
 

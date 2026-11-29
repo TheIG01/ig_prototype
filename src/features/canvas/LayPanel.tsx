@@ -17,6 +17,7 @@ return<div className="sec lay"><h4><span>Авто-лейаут</span><button cla
 <label className="num wide"><span>Отступ</span><input type="number" min={0} max={200} step={4} value={c.gap} onChange={e=>set({gap:Math.max(0,Math.min(200,+e.target.value||0))})}/></label>
 <div className="btnrow">{[4,8,12,16,24,32,48,64].map(n=><button key={n} className={'btn'+(c.gap===n?' on':'')} onClick={()=>set({gap:n})}>{n}</button>)}</div>
 <div className="seg">{(['s','c','e'] as const).map((k,i)=><button key={k} className={c.al===k?'on':''} onClick={()=>set({al:k})}>{AL[i]}</button>)}</div>
+{single&&sel[0]?.fr&&<button className="btn pri" title="Элемент сдвинут руками и не участвует в раскладке. Вернуть в ряд" onClick={()=>s.patchEls(dev,ids,{fr:undefined})}>Вернуть в авто-лейаут</button>}
 <label className="lchk"><input type="checkbox" checked={!!c.mx} onChange={e=>set({mx:e.target.checked})}/>Центр по ширине блока</label>
 <label className="lchk"><input type="checkbox" checked={!!c.fl} onChange={e=>set({fl:e.target.checked})}/>{v?'Одинаковая ширина':'Одинаковая высота'}</label>
 <p className="hint">Ctrl+перетаскивание меняет порядок. Группа двигается целиком</p></div>}

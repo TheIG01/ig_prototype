@@ -39,7 +39,7 @@ return<div>
 {tg('smart','Умные направляющие','Красные линии при совпадении с соседними элементами')}
 {tg('hover','Подсветка при наведении','Рамка вокруг элемента под курсором')}
 {tg('dims','Размеры у выделения','Подпись ширины и высоты под элементом и блоком')}
-<div className="set-row"><div><b>Шаг стрелок с Shift</b><p>Обычная стрелка двигает на 1 px</p></div>{nm('nudge',u.nudge,'8')}</div>
+<div className="set-row"><div><b>Шаг стрелок с Shift</b><p>Обычная стрелка двигает на 1 px</p></div>{nm('nudge',u.nudge,'10')}</div>
 <h4 className="set-h">Новые элементы</h4>
 <p className="hint">Размер при простом клике инструментом. Если потянуть, размер задаёшь ты</p>
 {DZ.map(([k,l,w0,h0])=>{const v=u.dz[k]??[w0,h0];const ch=(a:number,b:number)=>up({dz:{...u.dz,[k]:[a,b]}});return<div className="set-row" key={k}><div><b>{l}</b><p>{u.dz[k]?'Свой размер':'По умолчанию'}, px</p></div><div className="stack dz"><input type="number" className="inp nm" min={8} value={v[0]} aria-label="Ширина" onChange={e=>ch(+e.target.value||8,v[1])}/><span>×</span><input type="number" className="inp nm" min={8} value={v[1]} aria-label="Высота" onChange={e=>ch(v[0],+e.target.value||8)}/>{u.dz[k]&&<button className="btn" onClick={()=>{const n={...u.dz};delete n[k];up({dz:n})}}>Сбросить</button>}</div></div>})}

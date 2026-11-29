@@ -70,3 +70,24 @@ body[data-mode=proto] .cp-tooltip:hover .cp-tip,body[data-mode=proto] .cp-toolti
 .cp-o-v.cp-s-pill .cp-tbs,.cp-o-v.cp-s-seg .cp-tbs{border:0}.cp-o-v.cp-s-pill .cp-tb,.cp-o-v.cp-s-seg .cp-tb{border:0;margin:0}
 .cp-o-v.cp-s-box .cp-tbs{gap:2px}.cp-o-v.cp-s-box .cp-tb{border:1.5px solid #CBD5E1;border-right-color:#CBD5E1;border-radius:10px 0 0 10px;margin:0 -1.5px 0 0}.cp-o-v.cp-s-box .cp-tb.on{background:#fff;border-right-color:#fff;border-top:1.5px solid #CBD5E1;border-left:2.5px solid #0F172A}
 .cp-o-v.cp-s-box.cp-p-e .cp-tb{border-radius:0 10px 10px 0;margin:0 0 0 -1.5px}.cp-o-v.cp-s-box.cp-p-e .cp-tb.on{border-left-color:#fff;border-right:2.5px solid #0F172A}
+
+/* таймер: tv вид, ta выравнивание, цвета через --tb (фон цифр) и --tc (цвет цифр) */
+.cp-timer{display:flex;flex-direction:column;gap:10px;--tb:#F1F5F9;--tc:#0F172A}
+.cp-timer .cp-l{margin:0}
+.cp-ta-c{align-items:center;text-align:center}.cp-ta-e{align-items:flex-end;text-align:right}
+.cp-tms{display:flex;align-items:flex-start;gap:8px}
+.cp-tu{position:relative;display:flex;flex-direction:column;align-items:center;min-width:3.2em;color:var(--tc)}
+.cp-tu[hidden]{display:none}
+.cp-tu b{font-size:1.9em;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.cp-tu small{font-size:.72em;opacity:.7;margin-top:6px;line-height:1}
+.cp-tv-box .cp-tu{background:var(--tb);border:1.5px solid rgba(15,23,42,.12);border-radius:12px;padding:12px 8px}
+.cp-tv-dark .cp-tu{background:var(--tb);border-radius:12px;padding:12px 8px}
+.cp-timer.cp-tv-dark{--tb:#0F172A;--tc:#FFFFFF}
+.cp-tv-pill .cp-tms{background:var(--tb);border-radius:999px;padding:10px 22px;gap:2px;width:max-content}
+.cp-tv-pill .cp-tu,.cp-tv-plain .cp-tu,.cp-tv-line .cp-tu{min-width:2.6em}
+.cp-tv-pill .cp-tu:not([data-f]),.cp-tv-plain .cp-tu:not([data-f]){margin-left:10px}
+.cp-tv-pill .cp-tu:not([data-f])::before,.cp-tv-plain .cp-tu:not([data-f])::before{content:':';position:absolute;left:-10px;top:0;width:10px;text-align:center;font-size:1.9em;line-height:1;font-weight:700;opacity:.5}
+.cp-tv-line .cp-tms{gap:0;border-top:2px solid var(--tc);padding-top:10px}
+.cp-tv-line .cp-tu{align-items:flex-start;padding-right:18px}
+.cp-te{font-weight:700;color:var(--tc)}.cp-te[hidden]{display:none}
+.cp-timer.ended .cp-tms{display:none}
