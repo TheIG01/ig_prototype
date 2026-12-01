@@ -57,8 +57,8 @@
 .ins-p{z-index:40}.ins-h .seg{background:#EEF2F8}.ins-h .seg button{padding:0 9px;font-size:12.5px}
 
 /* увеличение превью в панели элементов */
-.zoom-pv{position:fixed;z-index:200;width:300px;box-sizing:border-box;padding:16px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 18px 50px rgba(15,23,42,.2);pointer-events:none;overflow:hidden}
-.zoom-in{zoom:1.6;max-width:170px;line-height:0}.zoom-in .prev.lst{line-height:1.2}
+.zoom-pv{position:fixed;z-index:200;width:250px;box-sizing:border-box;padding:16px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 18px 50px rgba(15,23,42,.2);pointer-events:none;overflow:hidden}
+.zoom-in{zoom:1.35;max-width:170px;line-height:0}.zoom-in .prev.lst{line-height:1.2}
 .ins-g .cell .prev-f{flex:none;display:grid;place-items:center;height:44px;max-width:100%;overflow:hidden}
 .ins-g .cell.list .prev.lst{max-width:100%}
 /* «Показывать на» и отступы блока */
@@ -66,10 +66,6 @@
 .panel .stk .dvs,.panel .dvs{display:flex;gap:6px;width:100%}
 .panel .stk .dvc,.panel .dvs .dvc{flex:1 1 0;width:auto;min-width:0;padding:0 6px;height:34px}
 .panel .sec{padding:12px 14px;gap:10px}
-.panel .clr{display:flex;flex-direction:column;gap:6px}
-.panel .clr>span{font:500 12px Inter;color:var(--mute)}
-.panel .cs-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-.panel .cs-row .btn.sm{width:100%;min-width:0;height:30px;padding:0;justify-content:center}
 
 .cm-pv{position:relative;display:block;flex:none;overflow:hidden;border-radius:6px;pointer-events:none;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.1)}
 .cm-in{position:absolute;left:0;top:0;transform-origin:0 0;line-height:1.2}
@@ -78,3 +74,28 @@
 .ins-g .cell{border-radius:var(--rad-m)}
 .ins-g .cell:active{transform:scale(.97)}
 .ins-t{font:600 12px Inter;color:var(--mute);margin:14px 2px 6px}
+
+/* панель: ряды кнопок и цветов снова в строку */
+.panel .cs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.panel .cs-row .btn.sm{flex:0 0 auto;min-width:40px;height:30px;padding:0 10px}
+/* окна: переключатели не налезают друг на друга */
+.sheet .seg,.modal .seg{display:flex;flex-wrap:wrap;gap:2px;max-width:100%;height:auto;border-radius:18px;box-sizing:border-box}
+.sheet .seg button,.modal .seg button{flex:1 1 auto;min-width:0;height:30px;padding:0 12px;white-space:nowrap;justify-content:center}
+.sheet,.modal .sheet{overflow-x:hidden}
+.sheet .seg,.sheet .chips{margin-left:0;margin-right:0}
+/* карта сайта: текст в узлах не вылезает */
+.smp-n{box-sizing:border-box;overflow:hidden;padding:8px 10px}
+.smp-n b,.smp-n small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smp-n small{font-size:11px}
+/* библиотека элементов: превью не режется */
+.elib-pv{overflow:visible}.elib-stage{overflow:hidden}
+/* плавные анимации по всему проекту */
+:root{--ease-s:cubic-bezier(.22,.8,.24,1)}
+button,.btn,.chips button,.seg button,.pc,.cell,.row,.lgh,.libn button,.tri,input,select,textarea,.panel .sec,.dvc{transition:background-color .2s var(--ease-s),border-color .2s var(--ease-s),color .2s var(--ease-s),box-shadow .2s var(--ease-s),transform .2s var(--ease-s),opacity .2s var(--ease-s)}
+@keyframes igfade{from{opacity:0}to{opacity:1}}
+@keyframes igpopin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal{animation:igfade .2s ease-out}.modal .sheet,.sheet{animation:igpopin .26s var(--ease-s)}
+.ins-p,.zoom-pv,.elib-big,.pcprev{animation:igpopin .2s var(--ease-s)}
+.toast{animation:igpopin .24s var(--ease-s)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
