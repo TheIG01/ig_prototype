@@ -99,3 +99,9 @@ button,.btn,.chips button,.seg button,.pc,.cell,.row,.lgh,.libn button,.tri,inpu
 .toast{animation:igpopin .24s var(--ease-s)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* вкладки панели элементов: равные отступы, кнопки делят ширину поровну */
+.ins-h .seg{padding:3px;gap:2px;justify-content:space-between}
+.ins-h .seg button{flex:1 1 auto;justify-content:center;padding:0 10px}
+.elib-stage{height:112px}.elib-w .cell.tall{min-height:152px}
+.ins-g.c3{gap:8px}

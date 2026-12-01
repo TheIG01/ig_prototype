@@ -11,7 +11,7 @@ import {download} from '../../lib/export';
 import {toast} from '../../lib/toast';
 import './elib.css';
 
-const Mini=({it,st,bw=150,bh=86}:{it:LibItem;st?:PStyle;bw?:number;bh?:number})=>{const es=it.els.filter(e=>!e.hid);
+const Mini=({it,st,bw=184,bh=108}:{it:LibItem;st?:PStyle;bw?:number;bh?:number})=>{const es=it.els.filter(e=>!e.hid);
 const x0=es.length?Math.min(...es.map(e=>e.x)):0,y0=es.length?Math.min(...es.map(e=>e.y)):0;
 const w=Math.max(8,es.length?Math.max(...es.map(e=>e.x+e.w))-x0:it.w),h=Math.max(8,es.length?Math.max(...es.map(e=>e.y+(e.t==='line'?0:e.h)))-y0:it.h);
 const pd=6;const k=Math.min(1,bw/(w+pd*2),bh/(h+pd*2));

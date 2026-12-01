@@ -44,7 +44,7 @@ const openLib=(save=false)=>{setLibN(n=>n+1);if(save)setLibSave(n=>n+1);setIns(t
 const putLib=(es:El[],w:number,name:string)=>{if(!editB)return;s.putEls(dev,es,w);setIns(false);toast(`«${name}» добавлен в блок. Ctrl+Alt+B отсоединяет, K меняет размер вместе с текстом`)};
 const sb=selIds.length>1?(()=>{const a=flat.filter(f=>selSet.has(f.e.id));const x=Math.min(...a.map(f=>f.e.x)),y=Math.min(...a.map(f=>f.e.y));return{x,y,w:Math.max(...a.map(f=>f.e.x+f.e.w))-x,h:Math.max(...a.map(f=>f.e.y+(f.e.t==='line'?0:f.e.h)))-y,top:a[0].top}})():undefined;
 const selBi=selIds.length?-1:vis.findIndex(b=>b.id===s.blockId);const selB=selBi>=0?vis[selBi]:undefined;
-const H=editing?total+72:vis.length?total+112:300;
+const H=editing?total+72:vis.length?total+136:300;
 const rr:Rg|undefined=(():Rg|undefined=>{if(sel)return{x:[sel.e.x,sel.e.x+sel.e.w],y:[sel.top+sel.e.y,sel.top+sel.e.y+(sel.e.t==='line'?0:sel.e.h)]};if(sb)return{x:[sb.x,sb.x+sb.w],y:[sb.top+sb.y,sb.top+sb.y+sb.h]};if(selB)return{x:[0,W],y:[tops[selBi],tops[selBi]+selB.h[dev]]};return undefined})();
 const stage=()=>wrap.current?.closest('.stage') as HTMLElement|null;
 const [alt,setAlt]=useState(false);const [ied,setIed]=useState<string|null>(null);
@@ -248,7 +248,7 @@ return<><div className="cvw"><div className="cv-head">{editing&&editB?`Блок 
 {!vis.length&&<div className="cv-empty">{raw.length?`На устройстве «${DEVN[dev]}» пока нет блоков. Добавь новый или скопируй с другого устройства`:'Страница пустая. Нажми «Добавить блок»: с нуля или из библиотеки'}</div>}
 {!vis.length&&!editing&&raw.length>0&&(()=>{const from=DEVS.find(d=>d!==dev&&raw.some(b=>onDev(b,d)));return from?<button className="addblk adapt" style={{left:W/2,top:230}} onPointerDown={stop} onClick={()=>{s.adaptSheet(dev,from);toast(`Блоки скопированы с ${DEVN[from]}. Подгони их под ${DEVN[dev]}`,{label:'Отменить',run:()=>s.undo()},6000)}}><DevIcon d={from} size={16}/>Скопировать все блоки: {DEVN[from]}</button>:null})()}
 <CmLayer vis={vis} tops={tops} dev={dev} W={W} H={H} cm={cm} setCm={setCm}/>
-{!editing&&<button className="addblk" style={{left:W/2,top:vis.length?total+(selB&&selBi===vis.length-1?64:28):180}} onPointerDown={stop} onClick={()=>onAdd(vis.length?vis[vis.length-1].id:undefined)}><Plus size={16}/>Добавить блок (A)</button>}
+{!editing&&<button className="addblk" style={{left:W/2,top:vis.length?total+(selB&&selBi===vis.length-1?76:36):180}} onPointerDown={stop} onClick={()=>onAdd(vis.length?vis[vis.length-1].id:undefined)}><Plus size={16}/>Добавить блок (A)</button>}
 </div></div></div></div>
 {vm&&<ViewMenu onClose={()=>setVm(false)}/>}{ctx&&<CtxMenu x={ctx.x} y={ctx.y} dev={dev} ids={selIds.length?selIds:[ctx.id]} onClose={()=>setCtx(null)}/>}
 {editing&&ins&&<InsertPanel onPick={place} onClose={()=>setIns(false)} lib={{n:libN,save:libSave,st,sel:selEls,onPut:putLib}}/>}
