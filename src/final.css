@@ -134,3 +134,29 @@ div.lib>.libn{height:auto;max-height:none;flex-direction:row;overflow-x:auto;ove
 .modal{padding:16px;box-sizing:border-box}
 .sheet{box-sizing:border-box}
 .stage,.stagew{min-width:0}
+
+/* ---------- 9. Окно «Новый блок»: поиск сверху, библиотека тянется, кнопка снизу не обрезается ---------- */
+.sheet:has(div.lib)>form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px;overflow:hidden}
+.sheet:has(div.lib)>form>*{flex:none;min-width:0}
+.sheet:has(div.lib)>form>div.lib{flex:1 1 auto;height:auto;min-height:0}
+.sheet:has(div.lib)>form>.btn.pri{width:100%;justify-content:center}
+/* корзина и «пустые группы» в библиотеке блоков: тихие, не бросаются в глаза */
+.libset .libtrash,.libset .libempty{height:28px;min-height:28px;padding:0 10px;border:0;background:transparent;color:var(--mute);font-size:12px;font-weight:500;border-radius:999px}
+.libset .libtrash{margin-left:auto}
+.libset .libtrash:hover,.libset .libtrash.on,.libset .libempty:hover{background:var(--acc-s);color:var(--acc)}
+.pced.trash{align-items:center}
+.pced.trash>b{margin-right:auto;font-size:13px}
+.trash .trl{display:flex;flex-wrap:wrap;gap:6px;width:100%;max-height:132px;overflow-y:auto}
+.trash .tri{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;max-width:100%}
+.trash .tri em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:2px}
+.trash .tri button{width:22px;height:22px;min-width:22px;min-height:22px;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--mute);background:transparent}
+.trash .tri button:hover{background:var(--acc-s);color:var(--acc)}
+.trash .tri button:last-child:hover{background:#FEF2F2;color:#DC2626}
+
+/* ---------- 10. Нижняя панель: подписи у непонятных инструментов ---------- */
+.tools button:has(.tlb){width:auto;padding:0 12px 0 10px;display:inline-flex;align-items:center;gap:7px}
+.tools .tlb{font:600 12.5px Inter,system-ui,sans-serif;white-space:nowrap}
+@media(max-width:1320px){.tools .tlb{display:none}.tools button:has(.tlb){width:38px;padding:0;display:inline-grid}}
+
+/* ---------- 11. Правая панель: вложенные секции без двойного отступа ---------- */
+.panel .sec .sec,.panel .sec .dvsec{padding-left:0;padding-right:0;border:0}
