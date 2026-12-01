@@ -28,8 +28,8 @@ textarea.ff-i{resize:none;padding:12px 0;line-height:1.35}
 .cp-check .cp-o.on i{background:#0F172A;border-color:#0F172A}
 .cp-check .cp-o.on i::after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .cp-switch{display:flex;align-items:center;gap:12px;cursor:pointer}
-.cp-sw{flex:none;width:44px;height:24px;border-radius:12px;background:#CBD5E1;position:relative;transition:background .15s}
-.cp-sw i{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left .15s}
+.cp-sw{flex:none;width:44px;height:24px;border-radius:12px;background:#CBD5E1;position:relative;transition:background var(--t-fast)}
+.cp-sw i{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);transition:left var(--t-fast)}
 .cp-sw.on{background:#0F172A}.cp-sw.on i{left:22px}
 .cp-h{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}.cp-h b{font-weight:600}
 .cp-rg{width:100%;margin:0;accent-color:#0F172A;pointer-events:none}
@@ -45,7 +45,7 @@ textarea.ff-i{resize:none;padding:12px 0;line-height:1.35}
 .cp-t th{font-weight:600;background:#F1F5F9;border-bottom:1.5px solid #94A3B8}
 .cp-a{border-bottom:1px solid #CBD5E1}
 .cp-ah{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:600;cursor:pointer}
-.cp-ah i{flex:none;width:8px;height:8px;border:solid #0F172A;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+.cp-ah i{flex:none;width:8px;height:8px;border:solid #0F172A;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--t-fast);margin-right:4px}
 .cp-a.open .cp-ah i{transform:rotate(-135deg)}
 .cp-ab{display:none;padding:0 0 14px;color:#334155}.cp-a.open .cp-ab{display:block}
 body[data-mode=proto] .cp-rg{pointer-events:auto}
@@ -55,7 +55,7 @@ body[data-mode=proto] .cp-tooltip:hover .cp-tip,body[data-mode=proto] .cp-toolti
 /* табы: расположение (cp-o-h/v), вид (cp-s-*), сторона (cp-p-s/e), выравнивание (cp-a-*) */
 .cp-tw{display:flex;flex-direction:column}.cp-tpw{flex:1;min-width:0}
 .cp-tbs{display:flex;gap:4px;border-bottom:1.5px solid #CBD5E1;margin-bottom:12px}
-.cp-tb{padding:10px 16px;font-weight:600;color:#64748B;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;transition:color .15s,background .15s,border-color .15s}
+.cp-tb{padding:10px 16px;font-weight:600;color:#64748B;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;transition:color var(--t-fast),background var(--t-fast),border-color var(--t-fast)}
 .cp-tb:hover{color:#0F172A}.cp-tb.on{color:#0F172A;border-bottom-color:#0F172A}
 .cp-tp{display:none;color:#334155}.cp-tp.on{display:block}
 .cp-a-c .cp-tbs{justify-content:center}.cp-a-f .cp-tb{flex:1;text-align:center}
