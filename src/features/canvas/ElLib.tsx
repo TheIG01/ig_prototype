@@ -1,7 +1,7 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';import {createPortal} from 'react-dom';
 import {useStore} from '../../store';
 import {Search,Download,Upload,RefreshCw,Link2,Pencil,X,Plus} from 'lucide-react';
-import type {El} from '../../store';
+import type {El} from '../../store';import type React from 'react';
 import type {PStyle} from '../../lib/art';
 import {elStyle,elInner} from './elStyle';
 import {builtinItems,BUILTIN_CATS} from '../../lib/elLibBuiltin';
@@ -11,9 +11,11 @@ import {download} from '../../lib/export';
 import {toast} from '../../lib/toast';
 import './elib.css';
 
-const Mini=({it,st}:{it:LibItem;st?:PStyle})=>{const k=Math.min(1,104/it.w,56/Math.max(it.h,1));
-return<div className="th elib-pv" style={{width:Math.max(12,Math.round(it.w*k)),height:Math.max(8,Math.round(it.h*k))}}><div className="th-in" style={{width:it.w,height:Math.max(it.h,1),transform:`scale(${k})`}}>{it.els.filter(e=>!e.hid).map(e=><div key={e.id} className={'el '+e.t} style={elStyle(e,0,st)}>{elInner(e)}</div>)}</div></div>};
-
+const Mini=({it,st,bw=150,bh=86}:{it:LibItem;st?:PStyle;bw?:number;bh?:number})=>{const es=it.els.filter(e=>!e.hid);
+const x0=es.length?Math.min(...es.map(e=>e.x)):0,y0=es.length?Math.min(...es.map(e=>e.y)):0;
+const w=Math.max(8,es.length?Math.max(...es.map(e=>e.x+e.w))-x0:it.w),h=Math.max(8,es.length?Math.max(...es.map(e=>e.y+(e.t==='line'?0:e.h)))-y0:it.h);
+const k=Math.min(1,bw/w,bh/h);
+return<div className="th elib-pv" style={{width:Math.max(12,Math.round(w*k)),height:Math.max(8,Math.round(h*k))}}><div className="th-in" style={{width:w+x0,height:h+y0,transform:`translate(${-x0*k}px,${-y0*k}px) scale(${k})`}}>{es.map(e=><div key={e.id} className={'el '+e.t} style={elStyle(e,0,st)}>{elInner(e)}</div>)}</div></div>};
 let handled=0;
 type Form={mode:'new'|'edit';id?:string;name:string;cat:string;tags:string};
 
@@ -21,7 +23,9 @@ type Form={mode:'new'|'edit';id?:string;name:string;cat:string;tags:string};
 export default function ElLib({st,sel,saveReq,onPut}:{st?:PStyle;sel:El[];saveReq:number;onPut:(es:El[],w:number,name:string)=>void}){
 const own=useLib();const hid=useHidden();const base0=useMemo(builtinItems,[]);const base=useMemo(()=>base0.filter(it=>!hid.includes(hidKey(it))),[base0,hid]);
 const [q,setQ]=useState('');const [cat,setCat]=useState('Все');const [rec,setRec]=useState<string[]>(getRecent);
-const [form,setForm]=useState<Form|null>(null);const file=useRef<HTMLInputElement>(null);
+const [form,setForm]=useState<Form|null>(null);const [pv,setPv]=useState<{x:number;y:number;it:LibItem}|null>(null);const pvT=useRef<ReturnType<typeof setTimeout>>();useEffect(()=>()=>clearTimeout(pvT.current),[]);
+const hidePv=()=>{clearTimeout(pvT.current);setPv(null)};
+const showPv=(e:React.MouseEvent<HTMLElement>,it:LibItem)=>{if(matchMedia('(hover:none)').matches)return;const c=e.currentTarget.getBoundingClientRect();const pr=(e.currentTarget.closest('.ins-p')??e.currentTarget).getBoundingClientRect();clearTimeout(pvT.current);pvT.current=setTimeout(()=>{const W=420;const x=pr.right+12+W<window.innerWidth?pr.right+12:Math.max(8,pr.left-12-W);setPv({x,y:Math.max(8,Math.min(c.top-20,window.innerHeight-380)),it})},220)};const file=useRef<HTMLInputElement>(null);
 useEffect(()=>{if(saveReq<=handled)return;handled=saveReq;if(sel.length)setForm({mode:'new',name:'',cat:'Мои',tags:''});else toast('Выдели элементы на холсте, чтобы сохранить их в библиотеку')},[saveReq]);// eslint-disable-line react-hooks/exhaustive-deps
 const all=useMemo(()=>[...base,...own],[base,own]);
 const ownCats=[...new Set(own.map(x=>x.cat))].filter(c=>!(BUILTIN_CATS as readonly string[]).includes(c));
@@ -48,7 +52,7 @@ return<div className="elib">
 <input className="inp" list="elib-cats" placeholder="Категория" value={form.cat} onChange={e=>setForm({...form,cat:e.target.value})}/><datalist id="elib-cats">{[...BUILTIN_CATS,...ownCats,'Мои'].map(c=><option key={c} value={c}/>)}</datalist>
 <input className="inp" placeholder="Теги через запятую: заявка, телефон" value={form.tags} onChange={e=>setForm({...form,tags:e.target.value})}/>
 <div className="btnrow"><button className="btn pri" onClick={submit}>Сохранить</button><button className="btn" onClick={()=>setForm(null)}>Отмена</button></div></div>}
-<div className="ins-g c3 sc elib-g">{shown.map(it=>{const mine=isOwn(it);return<div key={it.id} className="elib-w"><button className="cell tall" title={it.tags.length?it.tags.join(', '):it.name} onClick={()=>put(it)}><Mini it={it} st={st}/><small>{it.name}</small></button>
+<div className="ins-g c3 sc elib-g">{shown.map(it=>{const mine=isOwn(it);return<div key={it.id} className="elib-w" onMouseEnter={e=>showPv(e,it)} onMouseLeave={hidePv}><button className="cell tall" title={it.tags.length?it.tags.join(', '):it.name} onClick={()=>{hidePv();put(it)}}><span className="elib-stage"><Mini it={it} st={st}/></span><small>{it.name}</small></button>
 <span className="elib-a">{mine&&<><button title="Обновить все копии в проекте по этому набору" aria-label="Обновить все копии" onClick={()=>sync(it)}><Link2 size={11}/></button><button title="Обновить из выделения" aria-label="Обновить из выделения" onClick={()=>upd(it)}><RefreshCw size={11}/></button><button title="Название, категория, теги" aria-label="Изменить параметры" onClick={()=>setForm({mode:'edit',id:it.id,name:it.name,cat:it.cat,tags:it.tags.join(', ')})}><Pencil size={11}/></button></>}<button className="elib-x" title="Удалить из библиотеки" aria-label="Удалить" onClick={()=>del(it)}><X size={11}/></button></span></div>})}
 {!shown.length&&<p className="mut elib-e">{cat==='Недавние'?'Пока ничего не вставляли':f?'Ничего не нашлось':'Здесь пусто. Выдели элементы и нажми Ctrl+Alt+K'}</p>}</div>
-<div className="elib-b">{hid.length>0&&<button className="btn elib-rs" title="Вернуть все удалённые готовые наборы" onClick={()=>{resetHidden();toast('Готовые наборы возвращены')}}>Вернуть удалённые · {hid.length}</button>}<label className="elib-k"><input type="checkbox" checked={keepT} onChange={e=>setKeepT(e.target.checked)}/>Тексты копий не менять</label><span>Ctrl+Alt+K сохранить выделенное · Ctrl+Alt+B отсоединить от библиотеки</span><span className="elib-io"><button className="btn ic" disabled={!own.length} title="Скачать мои наборы" aria-label="Скачать мои наборы" onClick={()=>{download('ig_elements.json',libFile(own),'application/json');toast('Файл с наборами скачан')}}><Download size={14}/></button><button className="btn ic" title="Загрузить файл с наборами" aria-label="Загрузить файл с наборами" onClick={()=>file.current?.click()}><Upload size={14}/></button></span><input ref={file} type="file" accept=".json,application/json" multiple hidden onChange={e=>up(e.target.files)}/></div></div>}
+<div className="elib-b">{hid.length>0&&<button className="btn elib-rs" title="Вернуть все удалённые готовые наборы" onClick={()=>{resetHidden();toast('Готовые наборы возвращены')}}>Вернуть удалённые · {hid.length}</button>}<label className="elib-k"><input type="checkbox" checked={keepT} onChange={e=>setKeepT(e.target.checked)}/>Тексты копий не менять</label><span>Ctrl+Alt+K сохранить выделенное · Ctrl+Alt+B отсоединить от библиотеки</span><span className="elib-io"><button className="btn ic" disabled={!own.length} title="Скачать мои наборы" aria-label="Скачать мои наборы" onClick={()=>{download('ig_elements.json',libFile(own),'application/json');toast('Файл с наборами скачан')}}><Download size={14}/></button><button className="btn ic" title="Загрузить файл с наборами" aria-label="Загрузить файл с наборами" onClick={()=>file.current?.click()}><Upload size={14}/></button></span><input ref={file} type="file" accept=".json,application/json" multiple hidden onChange={e=>up(e.target.files)}/></div>{pv&&createPortal(<div className="elib-big" style={{left:pv.x,top:pv.y}}><span className="elib-bs"><Mini it={pv.it} st={st} bw={380} bh={300}/></span><b>{pv.it.name}</b>{pv.it.tags.length>0&&<small>{pv.it.tags.map(t=>'#'+t).join(' ')}</small>}</div>,document.body)}</div>}

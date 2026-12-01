@@ -44,7 +44,7 @@ const openLib=(save=false)=>{setLibN(n=>n+1);if(save)setLibSave(n=>n+1);setIns(t
 const putLib=(es:El[],w:number,name:string)=>{if(!editB)return;s.putEls(dev,es,w);setIns(false);toast(`«${name}» добавлен в блок. Ctrl+Alt+B отсоединяет, K меняет размер вместе с текстом`)};
 const sb=selIds.length>1?(()=>{const a=flat.filter(f=>selSet.has(f.e.id));const x=Math.min(...a.map(f=>f.e.x)),y=Math.min(...a.map(f=>f.e.y));return{x,y,w:Math.max(...a.map(f=>f.e.x+f.e.w))-x,h:Math.max(...a.map(f=>f.e.y+(f.e.t==='line'?0:f.e.h)))-y,top:a[0].top}})():undefined;
 const selBi=selIds.length?-1:vis.findIndex(b=>b.id===s.blockId);const selB=selBi>=0?vis[selBi]:undefined;
-const H=editing?total+40:vis.length?total+112:300;
+const H=editing?total+72:vis.length?total+112:300;
 const rr:Rg|undefined=(():Rg|undefined=>{if(sel)return{x:[sel.e.x,sel.e.x+sel.e.w],y:[sel.top+sel.e.y,sel.top+sel.e.y+(sel.e.t==='line'?0:sel.e.h)]};if(sb)return{x:[sb.x,sb.x+sb.w],y:[sb.top+sb.y,sb.top+sb.y+sb.h]};if(selB)return{x:[0,W],y:[tops[selBi],tops[selBi]+selB.h[dev]]};return undefined})();
 const stage=()=>wrap.current?.closest('.stage') as HTMLElement|null;
 const [alt,setAlt]=useState(false);const [ied,setIed]=useState<string|null>(null);

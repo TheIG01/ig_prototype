@@ -45,3 +45,13 @@
 .tri em{font-style:normal;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tri button{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}.tri button:hover{color:var(--acc);background:var(--acc-s)}
 .libn button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* библиотека элементов: ровные превью и увеличение при наведении */
+.elib-w .cell.tall{min-height:128px;justify-content:space-between;padding:10px 8px;background:var(--bg)}
+.elib-stage{flex:none;width:100%;height:88px;display:grid;place-items:center;overflow:hidden}
+.elib-w .cell .th{box-shadow:0 1px 3px rgba(15,23,42,.1);border-color:var(--line)}
+.elib-w .cell small{font:600 12px/1.2 Inter;color:var(--text)}
+.elib-big{position:fixed;z-index:200;width:420px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 18px 50px rgba(15,23,42,.2);pointer-events:none}
+.elib-bs{display:grid;place-items:center;min-height:80px;max-width:100%;overflow:hidden}
+.elib-big b{font:600 14px Inter}.elib-big small{color:var(--mute);font:500 12px Inter}
+/* панель элементов поверх линеек, вкладки компактнее */
+.ins-p{z-index:40}.ins-h .seg{background:#EEF2F8}.ins-h .seg button{padding:0 9px;font-size:12.5px}
