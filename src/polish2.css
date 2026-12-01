@@ -2,7 +2,7 @@
 /* редактор блока: убрать белое поле под блоком */
 .cv:has(>.cv-in.ed){background:transparent;box-shadow:none}
 .cv-in.ed{background-image:none}
-.cv-in.ed .band,.cv-in.ed .band.sel{background:linear-gradient(rgba(47,107,255,.04),rgba(47,107,255,.04)),radial-gradient(rgba(15,23,42,.13) 1px,transparent 1px) 0 0/var(--gs,16px) var(--gs,16px),#fff;box-shadow:0 0 0 1px rgba(15,23,42,.1),0 8px 30px rgba(15,23,42,.06)}
+.cv-in.ed .band,.cv-in.ed .band.sel{background:radial-gradient(rgba(15,23,42,.13) 1px,transparent 1px) 0 0/var(--gs,16px) var(--gs,16px),#fff;box-shadow:0 0 0 1px rgba(15,23,42,.1),0 8px 30px rgba(15,23,42,.06)}
 /* кнопка выхода из фокуса в одну строку */
 .focus-exit{display:inline-flex;align-items:center;white-space:nowrap;width:auto;flex-direction:row}
 /* верхняя панель: не вылезает */
@@ -55,3 +55,26 @@
 .elib-big b{font:600 14px Inter}.elib-big small{color:var(--mute);font:500 12px Inter}
 /* панель элементов поверх линеек, вкладки компактнее */
 .ins-p{z-index:40}.ins-h .seg{background:#EEF2F8}.ins-h .seg button{padding:0 9px;font-size:12.5px}
+
+/* увеличение превью в панели элементов */
+.zoom-pv{position:fixed;z-index:200;width:300px;box-sizing:border-box;padding:16px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 18px 50px rgba(15,23,42,.2);pointer-events:none;overflow:hidden}
+.zoom-in{zoom:1.6;max-width:170px;line-height:0}.zoom-in .prev.lst{line-height:1.2}
+.ins-g .cell .prev-f{flex:none;display:grid;place-items:center;height:44px;max-width:100%;overflow:hidden}
+.ins-g .cell.list .prev.lst{max-width:100%}
+/* «Показывать на» и отступы блока */
+.panel .stk .sec.dvsec{padding:6px 14px 12px;border:0;gap:8px}
+.panel .stk .dvs,.panel .dvs{display:flex;gap:6px;width:100%}
+.panel .stk .dvc,.panel .dvs .dvc{flex:1 1 0;width:auto;min-width:0;padding:0 6px;height:34px}
+.panel .sec{padding:12px 14px;gap:10px}
+.panel .clr{display:flex;flex-direction:column;gap:6px}
+.panel .clr>span{font:500 12px Inter;color:var(--mute)}
+.panel .cs-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.panel .cs-row .btn.sm{width:100%;min-width:0;height:30px;padding:0;justify-content:center}
+
+.cm-pv{position:relative;display:block;flex:none;overflow:hidden;border-radius:6px;pointer-events:none;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.cm-in{position:absolute;left:0;top:0;transform-origin:0 0;line-height:1.2}
+.ins-g .cell.list{align-items:center;gap:8px;padding:10px 8px}
+.ins-g .cell.list small{font:600 12px/1.2 Inter;color:var(--text);text-align:center}
+.ins-g .cell{border-radius:var(--rad-m)}
+.ins-g .cell:active{transform:scale(.97)}
+.ins-t{font:600 12px Inter;color:var(--mute);margin:14px 2px 6px}
