@@ -55,5 +55,18 @@ if(!Array.isArray(f.list))throw new Error('в файле нет списка э�
 const add=f.list.map(r=>norm({...(r as object),id:undefined,ts:Date.now()})).filter((x):x is LibItem=>!!x);
 if(!add.length)throw new Error('в файле нет подходящих элементов');write([...read(),...add]);return add.length};
 
+
+/** скрытые готовые наборы: ключ «категория|название» (не номер), чтобы выбор пережил обновления; хранится в localStorage (igp.elhide) */
+const HK='igp.elhide';
+export const hidKey=(it:{name:string;cat:string})=>it.cat+'|'+it.name;
+const loadH=():string[]=>{try{const a=JSON.parse(localStorage.getItem(HK)??'[]') as unknown;return Array.isArray(a)?a.filter((x):x is string=>typeof x==='string'):[]}catch{return[]}};
+let hcache:string[]|null=null;const hsubs=new Set<()=>void>();
+const hread=()=>hcache??(hcache=loadH());
+const hwrite=(l:string[]):boolean=>{hcache=l;hsubs.forEach(f=>f());try{localStorage.setItem(HK,JSON.stringify(l));return true}catch{return false}};
+export const useHidden=():string[]=>useSyncExternalStore(cb=>{hsubs.add(cb);return()=>{hsubs.delete(cb)}},hread,hread);
+export const hideBuiltin=(it:{name:string;cat:string}):boolean=>hwrite([...hread().filter(k=>k!==hidKey(it)),hidKey(it)]);
+export const unhideBuiltin=(it:{name:string;cat:string}):boolean=>hwrite(hread().filter(k=>k!==hidKey(it)));
+export const resetHidden=():boolean=>hwrite([]);
+
 export const getRecent=():string[]=>{try{const a=JSON.parse(localStorage.getItem(RKEY)??'[]') as unknown;return Array.isArray(a)?a.filter((x):x is string=>typeof x==='string').slice(0,8):[]}catch{return[]}};
 export const pushRecent=(id:string):string[]=>{const a=[id,...getRecent().filter(x=>x!==id)].slice(0,8);try{localStorage.setItem(RKEY,JSON.stringify(a))}catch{/* хранилище недоступно */}return a};
