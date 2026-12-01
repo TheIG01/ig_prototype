@@ -1,0 +1,38 @@
+/* Сессия 2: каркас. Подключается после ui1.css */
+@media(min-width:861px){
+.app{grid-template-columns:calc(56px*var(--u,1)) var(--sw,calc(256px*var(--u,1))) 1fr}
+.app.nosb{grid-template-columns:calc(56px*var(--u,1)) 1fr}
+.app.focus,.app.focus.nosb{grid-template-columns:1fr}
+.side{position:relative}
+.sgrip{position:absolute;top:0;right:-4px;width:9px;height:100%;cursor:col-resize;z-index:6;display:grid;place-items:center;touch-action:none}
+.sgrip i{width:2px;height:100%;background:transparent;border-radius:2px;transition:background var(--t)}
+.sgrip:hover i,.sgrip:active i{background:var(--acc)}}
+@media(max-width:860px){.sgrip{display:none}}
+.app.focus .rail,.app.focus .side,.app.focus .panel,.app.focus .pgrip,.app.focus .sgrip{display:none}
+.focus-exit{position:fixed;top:var(--sp-3);right:var(--sp-3);z-index:60;box-shadow:var(--sh-pop)}
+/* тултипы рейла с горячими клавишами */
+.rb{position:relative}
+.rb[data-tip]::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translate(-4px,-50%);background:#0F172A;color:#fff;font:500 12px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:var(--rad-s);white-space:nowrap;opacity:0;pointer-events:none;box-shadow:var(--sh-pop);transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);z-index:90}
+.rb[data-tip]:hover::after,.rb[data-tip]:focus-visible::after{opacity:1;transform:translate(0,-50%);transition-delay:300ms}
+.rb[data-tip][data-k]::after{content:attr(data-tip) '  ' attr(data-k)}
+/* хлебные крошки */
+.crumbs{display:flex;align-items:center;gap:2px;min-width:0;font-size:13px;color:var(--mute)}
+.crumbs .cr{display:inline-flex;align-items:center;gap:2px;min-width:0}
+.crumbs button,.crumbs b{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 8px;border-radius:var(--rad-s);font:inherit;color:var(--mute);background:none;border:0;font-weight:500}
+.crumbs button{cursor:pointer;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.crumbs button:hover{background:var(--bg);color:var(--text)}
+.crumbs button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.crumbs .cr:last-child b,.crumbs .cr:last-child button{color:var(--text);font-weight:600}
+/* сворачиваемые секции справа */
+.panel .sec>h4[role=button]{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);user-select:none;border-radius:var(--rad-s);transition:color var(--t-fast) var(--ease)}
+.panel .sec>h4[role=button]::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform var(--t) var(--ease);flex:none;opacity:.7}
+.panel .sec>h4[role=button]:hover{color:var(--text)}
+.panel .sec>h4[role=button]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel .sec.shut{gap:0}
+.panel .sec.shut>h4[role=button]::after{transform:rotate(-45deg)}
+.panel .sec.shut>*:not(h4){display:none}
+/* окно горячих клавиш */
+.keys-s{position:sticky;top:0;display:flex;align-items:center;gap:var(--sp-2);padding-bottom:var(--sp-3);background:var(--card);z-index:2;color:var(--mute)}
+.keys-s .inp{margin:0;flex:1}
+.deskonly{display:inline-flex}@media(max-width:860px){.deskonly{display:none}}
+.btn.ic.on{background:var(--acc-s,var(--bg));color:var(--acc)}

@@ -1,0 +1,41 @@
+/* Сессия 1: токены, шрифт, кнопки, контраст, анимации. Подключается последним. */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(./fonts/inter-cyrillic-wght-normal.woff2) format('woff2-variations');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(./fonts/inter-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  /* радиусы: только s / m / l / pill */
+  --rad-s:8px;--rad-m:12px;--rad-l:16px;--rad-pill:999px;
+  --rad-xs:var(--rad-s);--rad-xl:var(--rad-l);--rad-2xl:var(--rad-l);--rad-3xl:var(--rad-l);--r:var(--rad-l);
+  /* анимации */
+  --t-fast:120ms;--t:200ms;--t-slow:320ms;
+  /* контраст: #526074 на белом ≈7:1, на #F6F7F9 ≈6.4:1 */
+  --mute:#526074;
+  --danger:#DC2626;--danger-s:#FEF2F2;
+  --pop:0 8px 24px rgba(15,23,42,.12);
+  --sh-panel:var(--sh-1);--sh-pop:var(--sh-2);--sh-modal:var(--sh-3);
+  --fs-s:12px;--fs-m:14px;--fs-l:16px;
+}
+body,button,input,textarea,select{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+/* Единая кнопка .btn: .pri (основная), .sec (вторичная, по умолчанию), .ghost, .danger, .ic (иконка) */
+.btn{transition:background var(--t) var(--ease),border-color var(--t) var(--ease),color var(--t) var(--ease),box-shadow var(--t) var(--ease),transform var(--t-fast) var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px;box-shadow:var(--ring)}
+.btn.pri:hover{background:var(--acc-h);border-color:var(--acc-h)}
+.btn.pri:active{background:var(--acc-h)}
+.btn.sec{background:var(--card);border-color:var(--line)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text)}
+.btn.ghost:hover{background:var(--bg);border-color:transparent}
+.btn.ghost:active{background:var(--line)}
+.btn.danger,.btn.dng{color:var(--danger);border-color:rgba(220,38,38,.3);background:var(--card)}
+.btn.danger:hover,.btn.dng:hover{background:var(--danger-s);border-color:var(--danger)}
+.btn.danger:active,.btn.dng:active{background:#FEE2E2}
+.btn.ic,.btn.icon{width:36px;padding:0;justify-content:center}
+.btn[disabled],.btn:disabled,.btn.disabled{opacity:.45;pointer-events:none;cursor:not-allowed;box-shadow:none}
+/* фокус и disabled для остальных интерактивных элементов */
+.rb:focus-visible,.row:focus-visible,.seg button:focus-visible,.chips button:focus-visible,.tools button:focus-visible,.keys button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rb:active,.row:active,.chips button:active{transform:scale(.98)}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
+/* тени по уровням */
+.side,.panel{box-shadow:none}
+.toast{box-shadow:var(--sh-pop)}
+.sheet{box-shadow:var(--sh-modal)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

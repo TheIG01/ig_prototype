@@ -13,9 +13,11 @@ render(){if(!this.state.err)return this.props.children;
 return<div style={box}><div style={card}>
 <div style={{font:'700 20px Inter,system-ui,sans-serif',marginBottom:8}}>Что-то пошло не так</div>
 <div style={{color:'var(--mute)',fontSize:14,lineHeight:1.5,marginBottom:16}}>Данные на устройстве целы. Скачай копию, затем сбрось кэш приложения и открой сайт снова.</div>
-<pre style={{background:'var(--bg)',borderRadius:10,padding:10,fontSize:12,whiteSpace:'pre-wrap',margin:'0 0 16px',maxHeight:120,overflow:'auto'}}>{String(this.state.err.message)}</pre>
+<pre role="alert" style={{background:'var(--bg)',borderRadius:10,padding:10,fontSize:12,whiteSpace:'pre-wrap',margin:'0 0 16px',maxHeight:120,overflow:'auto'}}>{String(this.state.err.message)}</pre>
 <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-<button style={btn(true)} onClick={()=>location.reload()}>Перезагрузить</button>
+<button style={btn(true)} onClick={()=>this.setState({err:null})}>Попробовать снова</button>
+<button style={btn(false)} onClick={()=>location.reload()}>Перезагрузить</button>
+<button style={btn(false)} onClick={()=>void navigator.clipboard?.writeText(String(this.state.err?.stack||this.state.err?.message))}>Скопировать ошибку</button>
 <button style={btn(false)} onClick={()=>download('ig_prototype_backup.json',exportBackup(),'application/json')}>Скачать копию</button>
 <button style={btn(false)} onClick={()=>this.resetCache()}>Сбросить кэш</button>
 </div></div></div>}}

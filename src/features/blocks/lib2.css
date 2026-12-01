@@ -13,7 +13,7 @@
 .pcset{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:99px;background:#EFF6FF;color:var(--acc);font:600 12px Inter;white-space:nowrap}
 .pc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .libm h4{font-size:13px}
-@media (max-width:700px){.libset{position:static}}
+@media (max-width:560px){.libset{position:static}}
 
 /* перестановка, группы, синхронизация */
 .libset button.on{background:var(--acc-s);border-color:var(--acc);color:var(--acc)}
@@ -33,7 +33,7 @@
 .lgb button:hover:not(:disabled){color:var(--acc);border-color:var(--acc)}.lgb button:disabled{opacity:.35}
 .lgin{margin:2px 0;min-width:0;max-width:240px}
 .lgempty{padding:18px;border:1px dashed var(--line);border-radius:var(--rad-xl);color:var(--mute);font:500 13px Inter;text-align:center}
-.lgs{border-radius:var(--rad-xl);border:1px solid transparent;transition:background .15s,box-shadow .15s}
+.lgs{border-radius:var(--rad-xl);border:1px solid transparent;transition:background var(--t-fast),box-shadow var(--t-fast)}
 .libadd{display:flex;align-items:center;gap:6px;margin:4px 0;padding:7px 10px;border-radius:var(--rad-s);color:var(--acc);font-weight:600;text-align:left}.libadd:hover{background:var(--acc-s)}
 .arrh{background:var(--acc-s);color:var(--text)}
 .pced-b{display:flex;flex-wrap:wrap;gap:6px;width:100%}
@@ -53,7 +53,7 @@
 
 /* 1.85: выбор группы, сворачивание групп, подсказки */
 .gpk{width:100%;display:flex;flex-direction:column;gap:6px}.gpk-l{font:600 12px Inter;color:var(--mute)}
-.gpk-c{display:flex;flex-wrap:wrap;gap:6px}.gpk-c button{min-height:32px;padding:0 12px;border-radius:var(--rad-pill);border:1px solid var(--line);background:#fff;color:var(--text);font:500 13px Inter;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.gpk-c{display:flex;flex-wrap:wrap;gap:6px}.gpk-c button{min-height:32px;padding:0 12px;border-radius:var(--rad-pill);border:1px solid var(--line);background:#fff;color:var(--text);font:500 13px Inter;display:inline-flex;align-items:center;gap:5px;transition:all var(--t-fast)}
 .gpk-c button:hover{border-color:var(--acc);color:var(--acc)}.gpk-c button.on{background:var(--acc-s);border-color:var(--acc);color:var(--acc);font-weight:600}
 .gpk .inp{margin:0;width:100%}
 .lgc{width:28px;height:28px;display:grid;place-items:center;border-radius:var(--rad-s);color:var(--mute);flex:none}.lgc:hover{background:var(--acc-s);color:var(--acc)}
@@ -61,16 +61,16 @@
 .libnote{display:flex;gap:6px;align-items:flex-start;margin:-2px 0 12px;font:400 12px/1.45 Inter;color:var(--mute)}.libnote svg{flex:none;margin-top:2px}
 .pced-n{display:flex;gap:6px;align-items:flex-start;width:100%;margin:0;padding:8px 10px;border-radius:var(--rad-s);background:#EFF6FF;color:#1E40AF;font:500 12.5px/1.45 Inter}.pced-n svg{flex:none;margin-top:1px}
 .lgrec{display:flex;align-items:center;gap:10px}.lgclr{display:inline-flex;align-items:center;gap:4px;font:500 12px Inter;color:var(--mute);padding:2px 8px;border-radius:var(--rad-pill);border:1px solid var(--line)}.lgclr:hover{color:var(--acc);border-color:var(--acc)}
-.pcw{transition:transform .15s}.pcw:hover:not(.arr){transform:translateY(-2px)}
+.pcw{transition:transform var(--t-fast)}.pcw:hover:not(.arr){transform:translateY(-2px)}
 .pced{position:sticky;top:52px;z-index:4;box-shadow:var(--sh-1)}
 @media (prefers-reduced-motion:reduce){.pcw{transition:none}.pcw:hover:not(.arr){transform:none}}
 
 .pcw.sel .pc{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent);background:var(--acc-s)}
-.pcw .pcx.pce{opacity:0;transition:opacity .12s}.pcw:hover .pcx,.pcw:focus-within .pcx{opacity:1}@media (pointer:coarse){.pcw .pcx{opacity:1}}
+.pcw .pcx.pce{opacity:0;transition:opacity var(--t-fast)}.pcw:hover .pcx,.pcw:focus-within .pcx{opacity:1}@media (pointer:coarse){.pcw .pcx{opacity:1}}
 
 /* минимализм: компактная панель, тихие заголовки групп */
 .libset{gap:6px;font-size:12px}.libset>span{opacity:.6;margin-left:6px}
 .lgh{cursor:pointer;margin:6px 0 4px}.lgh h4{font-weight:600}
-.lgh .lgb{opacity:0;transition:opacity .12s}.lgh:hover .lgb,.lgh:focus-within .lgb{opacity:1}
+.lgh .lgb{opacity:0;transition:opacity var(--t-fast)}.lgh:hover .lgb,.lgh:focus-within .lgb{opacity:1}
 @media (pointer:coarse){.lgh .lgb{opacity:1}}
 .pchint{font-size:12px}

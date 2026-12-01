@@ -1,0 +1,19 @@
+/* Сессия 6: тёмная тема, брейкпоинты 560/860/1200, safe-area, плотность */
+html[data-theme=dark]{color-scheme:dark;--bg:#0E1422;--card:#151C2D;--text:#E8EDF7;--ink2:#C3CCDD;--mute:#9AA7BD;--hint:#8795AD;--line:rgba(190,205,235,.14);--acc-s:color-mix(in srgb,var(--acc) 22%,#151C2D);--rail:#0A0F1B;--cvbg:#0B101C;--pop:0 24px 60px rgba(0,0,0,.55);--shadow-pop:0 18px 50px rgba(0,0,0,.55)}
+@media(prefers-color-scheme:dark){html:not([data-theme]){color-scheme:dark;--bg:#0E1422;--card:#151C2D;--text:#E8EDF7;--ink2:#C3CCDD;--mute:#9AA7BD;--hint:#8795AD;--line:rgba(190,205,235,.14);--acc-s:color-mix(in srgb,var(--acc) 22%,#151C2D);--rail:#0A0F1B;--cvbg:#0B101C;--pop:0 24px 60px rgba(0,0,0,.55);--shadow-pop:0 18px 50px rgba(0,0,0,.55)}}
+html[data-theme=dark] body,html[data-theme=dark] .top,html[data-theme=dark] .side,html[data-theme=dark] .panel,html[data-theme=dark] .modal{background:var(--card);color:var(--text)}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea,html[data-theme=dark] .inp,html[data-theme=dark] .num{background:var(--bg);color:var(--text);border-color:var(--line)}
+html[data-theme=dark] .btn:not(.pri):not(.danger){background:var(--bg);color:var(--text);border-color:var(--line)}
+@media(prefers-color-scheme:dark){html:not([data-theme]) body,html:not([data-theme]) .top,html:not([data-theme]) .side,html:not([data-theme]) .panel,html:not([data-theme]) .modal{background:var(--card);color:var(--text)}
+html:not([data-theme]) input,html:not([data-theme]) select,html:not([data-theme]) textarea,html:not([data-theme]) .inp,html:not([data-theme]) .num{background:var(--bg);color:var(--text);border-color:var(--line)}
+html:not([data-theme]) .btn:not(.pri):not(.danger){background:var(--bg);color:var(--text);border-color:var(--line)}}
+/* широкий экран: чуть больше воздуха в панелях */
+@media(min-width:1200px){:root{--panel-pad:var(--sp-4)}}
+/* мобильный: нижний лист, зоны 44px, safe-area */
+@media(max-width:860px){
+.panel{max-height:min(60vh,560px);padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px))}
+.tools{bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px))}
+button,.btn,.row,select,input:not([type=checkbox]):not([type=range]){min-height:44px}
+.btn.ic,.tools button{min-width:44px;min-height:44px}
+}
+@media(max-width:560px){.set-row{flex-direction:column;align-items:flex-start;gap:var(--sp-2)}.modal{max-width:100vw;border-radius:var(--rad-l) var(--rad-l) 0 0}}

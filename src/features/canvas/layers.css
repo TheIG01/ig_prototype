@@ -1,5 +1,5 @@
 .lyb{display:inline-flex;gap:2px;margin-left:auto;flex:none;align-self:center}
-.lyb-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:var(--muted,#64748b);opacity:.55;cursor:pointer;transition:background .15s,opacity .15s}
+.lyb-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:var(--muted,#64748b);opacity:.55;cursor:pointer;transition:background var(--t-fast),opacity var(--t-fast)}
 .lyb-i:hover{background:rgba(15,23,42,.08);opacity:1}
 .lyb-i.on{opacity:1;color:var(--accent,#2F6BFF)}
 .lyr.off,.row.off{opacity:.5}

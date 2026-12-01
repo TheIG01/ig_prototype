@@ -1,7 +1,7 @@
 import {useState,useRef} from 'react';
 import {bakGet,bakSet,pickDir,forgetDir,canDir} from '../../lib/autobak';
 import {useStore} from '../../store';import {tplsFile,parseTpls,download} from '../../lib/export';import {toast} from '../../lib/toast';
-import {LogOut,Trash2,Download,Upload} from 'lucide-react';import {ACCENTS,UI0,useUi,saveUi,liteOn,weakDevice} from '../../lib/ui';import type {Ui} from '../../lib/ui';
+import {ThemeRow} from './ui6';import {LogOut,Trash2,Download,Upload} from 'lucide-react';import {ACCENTS,UI0,useUi,saveUi,liteOn,weakDevice} from '../../lib/ui';import type {Ui} from '../../lib/ui';
 import {forgetDevice,rememberDevice,wipe,lock} from '../../lib/vault';import {isOwner} from '../../lib/tabs';import {typo,TY_RULES,TY_DEMO,TY0} from '../../lib/typo';import type {TyKey} from '../../lib/typo';
 import {FreeSpace} from './FreeSpace';import {GuideBody} from './Guide';
 const DZ:[string,string,number,number][]=[['rect','Прямоугольник',320,200],['input','Поле ввода (ширина)',280,44],['img','Изображение',320,220],['btn','Кнопка (подстроится под текст)',180,48],['text','Текст (подстроится под текст)',240,40]];
@@ -27,6 +27,7 @@ return<div>
 <div className="set-row"><div><b>Акцентный цвет</b><p>Кнопки, выделение, направляющие</p></div><div className="swatches">{ACCENTS.map(([c,n])=><button key={c} className={'swt'+(u.accent===c?' on':'')} style={{background:c}} title={n} aria-label={n} aria-pressed={u.accent===c} onClick={()=>up({accent:c})}/>)}</div></div>
 <div className="set-row"><div><b>Размер интерфейса</b><p>Крупнее подписи, кнопки и иконки в панелях, дереве и тулбаре</p></div><div className="seg">{([['m','Обычный'],['l','Крупный'],['xl','Очень крупный']] as const).map(([k,l])=><button key={k} className={u.size===k?'on':''} onClick={()=>up({size:k})}>{l}</button>)}</div></div>
 <div className="set-row"><div><b>Плотность интерфейса</b><p>Компактная вмещает больше на экран</p></div><div className="seg">{([['cozy','Обычная'],['compact','Компактная']] as const).map(([k,l])=><button key={k} className={u.density===k?'on':''} onClick={()=>up({density:k})}>{l}</button>)}</div></div>
+<ThemeRow/>
 <div className="set-row"><div><b>Подписи на холсте</b><p>Названия блоков, размеры, расстояния</p></div><div className="seg">{([[1,'M'],[1.25,'L'],[1.5,'XL']] as const).map(([k,l])=><button key={k} className={u.labels===k?'on':''} onClick={()=>up({labels:k})}>{l}</button>)}</div></div>
 <div className="set-row"><div><b>Точечная сетка на холсте</b><p>Привязка к 8 px работает и без неё</p></div><input type="checkbox" className="sw" checked={u.grid} onChange={e=>up({grid:e.target.checked})}/></div>
 <div className="set-row"><div><b>Режим «Лёгкий»</b><p>Без теней, размытия и анимаций интерфейса: быстрее на слабых ноутбуках и телефонах. Авто включает его на устройстве с малым числом ядер или памяти. Сейчас: {liteOn(u)?'включён':'выключен'}{u.perf==='auto'&&weakDevice()?' (слабое устройство)':''}</p></div><div className="seg">{([['auto','Авто'],['on','Вкл'],['off','Выкл']] as const).map(([k,l])=><button key={k} className={u.perf===k?'on':''} onClick={()=>up({perf:k})}>{l}</button>)}</div></div>
