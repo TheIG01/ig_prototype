@@ -1,7 +1,7 @@
 import {useState,useRef,useEffect,lazy,Suspense} from 'react';
 import Onboard from './Onboard';
 const ago=(ts:number)=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return'только что';if(m<60)return m+' мин назад';const h=Math.round(m/60);if(h<24)return h+' ч назад';const d=Math.round(h/24);return d<8?d+' дн. назад':new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
-import {parseTags} from '../../lib/elLib';
+import {parseTags} from '../../lib/elLib';import {TplUpdate} from '../blocks/TplUpdate';import {useTplUpd} from '../../lib/tplInstUi';
 import {LayersTab} from './LayersTab';import {useLayerUi} from '../../lib/layerUi';
 import {Plus,FileText,AppWindow,X,Download,Upload,Monitor,Tablet,Smartphone,Menu,BookmarkPlus,Undo2,Redo2,Settings,ArrowUp,ArrowDown,Copy,Sparkles,PanelLeft,Keyboard,Search,ChevronLeft,Pencil,LayoutTemplate,Eye,Share2,ListChecks,Mail,BookOpen,Command,MoreHorizontal,Camera,Network,Replace,Library,PanelRight,Minimize2,Maximize2} from 'lucide-react';
 import {useSecFold,Crumbs,KeysBody,SideGrip} from './chrome';
@@ -11,6 +11,7 @@ import {DelDialog,requestDelBlock} from '../blocks/DelBlock';
 import type {Kind,Dev,Project,Sheet,Block} from '../../store';
 import {importBackup} from '../../lib/vault';import {SaveBar,BakBar,downloadCopy} from './SaveBar';import {SavedChip} from './ui5';import {useTab} from '../../lib/tabs';import {startSync,stopSync} from '../../lib/sync';
 const CheckDialog=lazy(()=>import('./CheckDialog').then(m=>({default:m.CheckDialog})));
+const ExportHub=lazy(()=>import('./ExportHub').then(m=>({default:m.ExportHub})));
 const ReportDialog=lazy(()=>import('./ReportDialog').then(m=>({default:m.ReportDialog})));
 const SiteMapDialog=lazy(()=>import('./SiteMapDialog').then(m=>({default:m.SiteMapDialog})));
 const FindDialog=lazy(()=>import('./FindDialog').then(m=>({default:m.FindDialog})));
@@ -20,11 +21,11 @@ const GuideBody=lazy(()=>import('./Guide').then(m=>({default:m.GuideBody})));
 const SettingsBody=lazy(()=>import('./Settings').then(m=>({default:m.SettingsBody})));
 import {briefMd,specJson,download} from '../../lib/export';
 import {toast,dismiss,useToast} from '../../lib/toast';
-import {BlockPicker,ContentPanel,Thumb} from '../blocks/blocks';import {GroupPick} from '../blocks/GroupPick';import {userCats,tplDiffers} from '../../lib/tplLib';
+import {BlockPicker,ContentPanel,Thumb} from '../blocks/blocks';import {runPageSet} from '../../lib/tplSetAdd';import {GroupPick} from '../blocks/GroupPick';import {userCats,tplDiffers} from '../../lib/tplLib';
 import {Canvas,RightPanel} from '../canvas/Canvas';
 import {Preview} from '../preview/Preview';
 import {buildHtml} from '../../lib/share';
-type Modal=''|'proj'|'sheet'|'block'|'type'|'set'|'ren'|'keys'|'cmd'|'rst'|'tpl'|'imp'|'add'|'share'|'pdf'|'check'|'letter'|'guide'|'ai'|'snap'|'map'|'find'|'more';
+type Modal=''|'proj'|'sheet'|'block'|'type'|'set'|'ren'|'keys'|'cmd'|'rst'|'tpl'|'imp'|'add'|'share'|'pdf'|'check'|'letter'|'guide'|'ai'|'snap'|'map'|'find'|'more'|'share-old';
 const FORMS:Modal[]=['proj','sheet','block','type','ren','tpl'];
 const TITLE:Record<string,string>={proj:'Новый проект',sheet:'Новый лист',block:'Новый блок',type:'Сохранить как тип сайта',ren:'Переименовать',tpl:'Сохранить блок как шаблон'};
 const DEVS:Dev[]=['desktop','tablet','mobile'];
@@ -49,10 +50,10 @@ export function Shell(){
 const s=useStore();const tabMode=useTab(x=>x.mode);const d=s.data!;const pr=d.projects.find(p=>p.id===s.projectId);const sh=pr?.sheets.find(x=>x.id===s.sheetId);const tt=useToast(x=>x.t);const curBlk=sh?.blocks.find(x=>x.id===s.blockId);
 const [fr,setFr]=useState<Dev>('desktop');const [view,setView]=useState<'struct'|'canvas'>('canvas');const [open,setOpen]=useState(false);const [lt,setLt]=useState<'blocks'|'layers'>('blocks');const [hide,setHide]=useState(false);const [focus,setFocus]=useState(false);const [rp,setRp]=useState(()=>{try{return localStorage.getItem('igp.rp')!=='0'}catch{return true}});const togRp=()=>setRp(v=>{try{localStorage.setItem('igp.rp',v?'0':'1')}catch{/* память недоступна */}return!v});useSecFold();
 const [modal,setModal]=useState<Modal>('');const [name,setName]=useState('');const [typeId,setTypeId]=useState('landing');const [kind,setKind]=useState<Kind>('page');
-const [ren,setRen]=useState<{k:'proj'|'sheet';id:string}|null>(null);const [q,setQ]=useState('');const [ci,setCi]=useState(0);const [pend,setPend]=useState<File|null>(null);const [outline,setOutline]=useState('');const [after,setAfter]=useState<string|undefined>(undefined);const [pv,setPv]=useState('');const [group,setGroup]=useState('');const [tagsIn,setTagsIn]=useState('');const [whole,setWhole]=useState(false);
+const [ren,setRen]=useState<{k:'proj'|'sheet';id:string}|null>(null);const [q,setQ]=useState('');const [ci,setCi]=useState(0);const [pend,setPend]=useState<File|null>(null);const [outline,setOutline]=useState('');const [after,setAfter]=useState<string|undefined>(undefined);const [pv,setPv]=useState('');const [group,setGroup]=useState('');const [tagsIn,setTagsIn]=useState('');const [descIn,setDescIn]=useState('');const updId=useTplUpd();const [whole,setWhole]=useState(false);
 const file=useRef<HTMLInputElement>(null);
 const types=[...PRESETS,...d.siteTypes];
-const close=()=>{setModal('');setName('');setRen(null);setQ('');setCi(0);setPend(null);setOutline('');setGroup('')};
+const close=()=>{setModal('');setName('');setRen(null);setQ('');setCi(0);setPend(null);setOutline('');setGroup('');setTagsIn('');setDescIn('')};
 const openForm=(m:Modal)=>{setName('');setModal(m)};
 const openAdd=(a?:string)=>{setAfter(a);setName('');setModal('add')};
 const eb=sh?.blocks.find(b=>b.id===s.editId);const ed=!!eb;
@@ -81,12 +82,13 @@ const backup=()=>{void downloadCopy()};
 const restore=async()=>{const f=pend;close();if(!f)return;try{importBackup(await f.text());toast('Копия загружена. Введи ПИН из этой копии');setTimeout(()=>location.reload(),1500)}catch{toast('Это не файл копии IG prototype')}};
 const pickFirst=useRef<(()=>boolean)|null>(null);
 const submit=(e:React.FormEvent)=>{e.preventDefault();const n=name.trim();if(!n)return;if(modal==='block'&&pickFirst.current?.())return;
-if(modal==='proj')s.addProject(n,typeId);if(modal==='sheet')s.addSheet(n,kind);if(modal==='block')addAndEdit(n);if(modal==='type')s.saveType(n);if(modal==='tpl'&&s.blockId){s.saveBlockTpl(s.blockId,n,group.trim(),whole,parseTags(tagsIn));setTagsIn('');toast(whole?`Набор этапов «${n}» в библиотеке блоков`:`Шаблон «${n}» в библиотеке блоков`)}
+if(modal==='proj')s.addProject(n,typeId);if(modal==='sheet')s.addSheet(n,kind);if(modal==='block')addAndEdit(n);if(modal==='type')s.saveType(n);if(modal==='tpl'&&s.blockId){s.saveBlockTpl(s.blockId,n,group.trim(),whole,parseTags(tagsIn),descIn);setTagsIn('');setDescIn('');toast(whole?`Набор этапов «${n}» в библиотеке блоков`:`Шаблон «${n}» в библиотеке блоков`)}
 if(modal==='ren'&&ren){if(ren.k==='proj')s.renameProject(ren.id,n);else s.renameSheet(ren.id,n)}close()};
 type Cmd={l:string;k?:string;run:()=>void};
 const cmds:Cmd[]=[{l:'Новый проект',run:()=>openForm('proj')},{l:'Импорт структуры из текста (майнд-карта)',run:()=>openForm('imp')},...(pr?[{l:'Просмотр для заказчика',k:'P',run:openPreview},{l:'Экспорт: интерактив, PDF, для ИИ',run:()=>setModal('share')},{l:'Скачать интерактив (HTML)',run:saveHtml},{l:'PDF-отчёт (предпросмотр и печать)',run:()=>setModal('pdf')}]:[]),
 ...(pr?[{l:'Новый лист',run:()=>openForm('sheet')},{l:'Добавить блок',k:'A',run:()=>openAdd(s.blockId??undefined)},...(s.blockId?[{l:'Сохранить блок как шаблон',run:()=>{setWhole(false);openForm('tpl')}}]:[]),{l:'Переименовать проект',run:()=>startRen('proj',pr.id,pr.name)},{l:'Для ИИ: промпт под сервис',run:()=>setModal('ai')},{l:'Для ИИ: скачать три файла',run:()=>aiPack(pr)},{l:'Сохранить структуру как тип сайта',run:()=>openForm('type')}]:[]),
-...(sh?[{l:'Переименовать лист',run:()=>startRen('sheet',sh.id,sh.name)}]:[]),
+...(sh?[{l:'Переименовать лист',run:()=>startRen('sheet',sh.id,sh.name)},...sh.blocks.map((b,i)=>({l:`Блок ${i+1}: ${b.title}`,run:()=>s.setBlock(b.id)}))]:[]),
+...(pr?[{l:'Карта сайта',run:()=>setModal('map')},{l:'Найти и заменить по проекту',run:()=>setModal('find')},{l:'Проверка перед отправкой',run:()=>setModal('check')},{l:'Письмо заказчику',run:()=>setModal('letter')}]:[]),{l:'Справка и гайд',run:()=>setModal('guide')},
 {l:'Вид: холст',run:()=>setView('canvas')},{l:'Вид: структура',run:()=>setView('struct')},
 {l:'Размер: Desktop 1440',k:'Alt+Shift+1',run:()=>setFr('desktop')},{l:'Размер: Tablet 768',k:'Alt+Shift+2',run:()=>setFr('tablet')},{l:'Размер: Mobile 390',k:'Alt+Shift+3',run:()=>setFr('mobile')},
 {l:'Отменить',k:'Ctrl+Z',run:()=>s.undo()},{l:'Повторить',k:'Ctrl+Shift+Z',run:()=>s.redo()},
@@ -94,7 +96,7 @@ const cmds:Cmd[]=[{l:'Новый проект',run:()=>openForm('proj')},{l:'И�
 {l:'Показать или скрыть панель проектов',k:'Ctrl+\\',run:()=>setHide(v=>!v)},{l:'Показать или скрыть правую панель',k:'Ctrl+Shift+\\',run:togRp},{l:'Режим фокуса: только холст',k:'Ctrl+.',run:()=>setFocus(v=>!v)},{l:'Горячие клавиши',k:'?',run:()=>setModal('keys')},{l:'Настройки',run:()=>setModal('set')},{l:'Версии проекта (снимки)',run:()=>setModal('snap')},
 ...d.projects.map(p=>({l:`Проект: ${p.name}`,run:()=>s.openProject(p.id)})),
 ...(pr?pr.sheets.map(x=>({l:`Лист: ${x.name}`,run:()=>s.setSheet(x.id)})):[])];
-const list=cmds.filter(c=>c.l.toLowerCase().includes(q.trim().toLowerCase()));const cur=Math.max(0,Math.min(ci,list.length-1));
+const qw=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const list=cmds.filter(c=>{const t=c.l.toLowerCase();return qw.every(w=>t.includes(w))});const cur=Math.max(0,Math.min(ci,list.length-1));
 const exec=(c?:Cmd)=>{if(!c)return;close();c.run()};
 useEffect(()=>{const h=(e:KeyboardEvent)=>{
 const typing=/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)||!!(e.target as HTMLElement).isContentEditable;const mod=e.ctrlKey||e.metaKey;
@@ -164,9 +166,10 @@ view==='canvas'?<Canvas dev={fr} W={FW[fr]} onAdd={openAdd}/>:<div className="fr
 {modal==='add'&&<Ask title="Новый блок" onClose={close}><div className="addm"><button type="button" className="am dash" onClick={()=>{addAndEdit('Блок');close()}}><span className="amic"><Plus size={20}/></span><b>Создать с нуля</b><small>Пустой блок. Откроется редактор: рисуй элементы сам</small></button><button type="button" className="am" onClick={()=>setModal('block')}><span className="amic"><LayoutTemplate size={20}/></span><b>Из библиотеки</b><small>Готовые макеты и твои шаблоны по группам</small></button></div></Ask>}
 {(modal==='check'||modal==='letter')&&pr&&<Suspense fallback={null}><CheckDialog pr={pr} tab0={modal==='letter'?'letter':'check'} onGo={i=>{s.setSheet(i.sheetId);s.enterEdit(i.blockId);if(i.elId)s.setEl(i.elId);if(i.dev)setFr(i.dev);close()}} onClose={close}/></Suspense>}
 {modal==='find'&&pr&&<Ask title="Найти и заменить" wide onClose={close}><Suspense fallback={<div className="skel"/>}><FindDialog pr={pr} onClose={close}/></Suspense></Ask>}{modal==='map'&&pr&&<Ask title="Карта сайта" wide onClose={close}><Suspense fallback={<div className="skel"/>}><SiteMapDialog pr={pr} onClose={close}/></Suspense></Ask>}{modal==='snap'&&pr&&<Ask title="Версии проекта" wide onClose={close}><Suspense fallback={<div className="skel"/>}><SnapDialog pr={pr} onClose={close}/></Suspense></Ask>}
-{modal==='ai'&&pr&&<Ask title="Для нейросети" wide onClose={close}><Suspense fallback={<div className="skel"/>}><AiDialog pr={pr} typeName={tName(pr)}/></Suspense></Ask>}
+{updId&&<TplUpdate id={updId}/>}{modal==='ai'&&pr&&<Ask title="Для нейросети" wide onClose={close}><Suspense fallback={<div className="skel"/>}><AiDialog pr={pr} typeName={tName(pr)}/></Suspense></Ask>}
 {modal==='pdf'&&pr&&<Suspense fallback={null}><ReportDialog pr={pr} dev={fr} onClose={close}/></Suspense>}
-{modal==='share'&&pr&&<Ask title="Экспорт" wide onClose={close}><p className="txt">Размер для файла и PDF: {FW[fr]} px (переключается сверху)</p><div className="addm">
+{modal==='share'&&pr&&<Ask title="Экспорт" wide onClose={close}><Suspense fallback={<div className="skel"/>}><ExportHub pr={pr} typeName={tName(pr)} go={m=>setModal(m as typeof modal)} html={()=>{saveHtml();close()}}/></Suspense></Ask>}
+{modal==='share-old'&&pr&&<Ask title="Экспорт (все способы)" wide onClose={close}><p className="txt">Размер для файла и PDF: {FW[fr]} px (переключается сверху)</p><div className="addm">
 <button type="button" className="am" onClick={()=>setModal('check')}><span className="amic"><ListChecks size={20}/></span><b>Проверка перед экспортом</b><small>Пустые тексты, ссылки в никуда, формы без обязательных полей, блоки без задачи текста. Список с переходом к месту</small></button>
 <button type="button" className="am" onClick={()=>setModal('letter')}><span className="amic"><Mail size={20}/></span><b>Письмо заказчику</b><small>Готовый текст: название, ссылка, вопросы. Кнопка «Скопировать»</small></button>
 <button type="button" className="am" onClick={()=>{saveHtml();close()}}><span className="amic"><Eye size={20}/></span><b>Интерактив (HTML)</b><small>Один файл: кликабельные переходы, попапы, переключение размеров. Открывается без интернета, ссылкой делится как любой файл на хостинге. Заметок внутри нет</small></button>
@@ -181,8 +184,8 @@ view==='canvas'?<Canvas dev={fr} W={FW[fr]} onAdd={openAdd}/>:<div className="fr
 <button className="btn pri" style={{width:'100%',justifyContent:'center'}}>Собрать проект</button></form></Ask>}
 {form&&<Ask title={TITLE[modal]} xl={modal==='block'} onClose={close}><form onSubmit={submit}>
 <input className="inp" autoFocus placeholder={modal==='block'?'Поиск или название нового блока':'Название'} value={name} onChange={e=>setName(e.target.value)}/>
-{modal==='block'&&<BlockPicker first={pickFirst} q={name} tpls={d.blockTpls} cur={curBlk?{id:curBlk.id,title:curBlk.title}:null} onPick={n=>{addAndEdit(n,undefined,true);close()}} onTpl={id=>{addAndEdit('',id);close()}}/>}
-{modal==='tpl'&&<>{curBlk?.sv?.tab&&<label className="chk"><input type="checkbox" checked={whole} onChange={e=>setWhole(e.target.checked)}/> Сохранить весь набор этапов ({curBlk.sv.n})</label>}<GroupPick value={group} groups={userCats({blockTpls:d.blockTpls,tplMeta:d.tplMeta})} onChange={setGroup}/><input className="inp" placeholder="Теги через запятую: первый экран, форма" value={tagsIn} onChange={e=>setTagsIn(e.target.value)}/></>}
+{modal==='block'&&<BlockPicker first={pickFirst} q={name} tpls={d.blockTpls} cur={curBlk?{id:curBlk.id,title:curBlk.title}:null} onPick={n=>{addAndEdit(n,undefined,true);close()}} onTpl={id=>{addAndEdit('',id);close()}} onSet={st=>{runPageSet(st,after);close()}}/>}
+{modal==='tpl'&&<>{curBlk?.sv?.tab&&<label className="chk"><input type="checkbox" checked={whole} onChange={e=>setWhole(e.target.checked)}/> Сохранить весь набор этапов ({curBlk.sv.n})</label>}<GroupPick value={group} groups={userCats({blockTpls:d.blockTpls,tplMeta:d.tplMeta})} onChange={setGroup}/><input className="inp" placeholder="Теги через запятую: первый экран, форма" value={tagsIn} onChange={e=>setTagsIn(e.target.value)}/><textarea className="inp" rows={2} maxLength={400} placeholder="Когда использовать: например, первый экран для услуги с формой" value={descIn} onChange={e=>setDescIn(e.target.value)}/><p className="hint">Слоты (что меняется в каждом блоке, а что фиксировано) отмечаются в панели элемента: секция «Слот шаблона». Лучше отметить до сохранения.</p></>}
 {modal==='proj'&&<><p className="txt steps"><b>1</b> Выбери тип сайта <b>2</b> Впиши название <b>3</b> Нажми «Создать» или Enter</p><div className="types">{types.map(t=><button type="button" key={t.id} className={typeId===t.id?'on':''} onClick={()=>{setTypeId(t.id);if(!name.trim())setName(t.name)}}>{t.name}</button>)}</div></>}
 {modal==='sheet'&&<div className="seg" style={{marginBottom:14}}>{(['page','popup'] as Kind[]).map(k=><button type="button" key={k} className={kind===k?'on':''} onClick={()=>setKind(k)}>{k==='page'?'Страница':'Попап'}</button>)}</div>}
 {!(modal==='block'&&!name.trim())&&<button className="btn pri" style={{width:'100%',justifyContent:'center'}} disabled={!name.trim()&&modal!=='block'}>{!name.trim()&&modal!=='block'?'Впиши название, чтобы создать':modal==='ren'||modal==='type'||modal==='tpl'?'Сохранить':modal==='block'?'Создать пустой блок «'+name.trim()+'»':'Создать'}</button>}</form></Ask>}

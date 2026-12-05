@@ -3,8 +3,9 @@ import {ctx} from './tplFirst';
 import type {C} from './tplFirst';
 import {pack} from './elLib';
 import type {LibItem} from './elLib';
+import {NEW_CATS,NEW_DEFS} from './elLibNew';
 
-export const BUILTIN_CATS=['Формы','Поля','Плашки','Кнопки','Карточки','Разделители'] as const;
+export const BUILTIN_CATS=['Формы','Поля','Плашки','Кнопки','Карточки','Разделители',...NEW_CATS] as const;
 const PH='+7 (___) ___-__-__',OK='Согласен на обработку персональных данных';
 const box=(c:C,x:number,y:number)=>{c.add('rect',x,y+1,20,20,'',{r:4});c.tx(OK,x+32,y,300,13)};
 const field=(c:C,x:number,y:number,w:number,label:string,ph:string,h=52)=>{const b=c.tx(label,x,y,w,14,{b:true})+6;c.add('input',x,b,w,h,ph);return b+h};
@@ -47,4 +48,4 @@ c.tx('Шаг 2 из 2',400,0,360,13);c.tx('Куда отправить расч�
 
 let cache:LibItem[]|null=null;
 /** готовые наборы собираются один раз; id стабильные, чтобы работали «недавние» */
-export const builtinItems=():LibItem[]=>cache??(cache=DEFS.map(([name,cat,tags,fn],i)=>{const c=ctx();fn(c);const p=pack(c.els)!;return{id:'b'+i,name,cat,tags,w:p.w,h:p.h,els:p.els,ts:0}}));
+export const builtinItems=():LibItem[]=>cache??(cache=[...DEFS,...NEW_DEFS].map(([name,cat,tags,fn],i)=>{const c=ctx();fn(c);const p=pack(c.els)!;return{id:'b'+i,name,cat,tags,w:p.w,h:p.h,els:p.els,ts:0}}));

@@ -797,3 +797,4 @@ _1.54: у `Canvas.tsx`, `store.ts`, `Shell.tsx`, `export.ts` номера стр
 - `src/lib/tplForWhom.ts`: группа «Для кого», 7 блоков (4 группы с итогом, карточки с плашкой, две широкие, 6 плашек, карточки с фото, 3 стадии, список и проверка); проверка `scripts/checkForWhom.ts`; разбор `docs/refs/forwhom.md`.
 - `src/lib/tplPopup.ts` — группа «Поп-апы», 7 блоков (POPUP, POPUP_TIPS), проверка: scripts/checkPopup.ts
 - src/lib/tplThanks.ts — группа «Страница спасибо», 7 вариантов (фото человека, подпись, часы, телефон, мессенджеры)
+- Подбор блоков (v1.91): `src/lib/tplGoals.ts` (GOALS, NICHES, PAGE_SETS, whenOf, kwOf), `src/lib/tplSetAdd.ts` (runPageSet: вставка набора), `src/features/blocks/Goals.tsx` (GoalNav, WhenHead, SetView), `goals.css`; подключено в `blocks.tsx` (BlockPicker, проп onSet) и `Shell.tsx`.

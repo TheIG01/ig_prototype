@@ -3,7 +3,7 @@ import type {Data,Block,BlockTpl,El} from '../store';import type {Dev} from './d
 export {uid};
 export const noEls=():Record<Dev,El[]>=>({desktop:[],tablet:[],mobile:[]});
 export const mkBlock=(title:string,text=''):Block=>{const b=buildByName(title)??emptyBuild();return{id:uid(),title,text,h:b.h,els:autoGroupAll(b.els),...(b.quiz?{quiz:b.quiz}:{})}};
-export const mkFromTpl=(t:BlockTpl):Block=>({id:uid(),tp:t.id,title:t.name,text:t.text,h:{...t.h},els:fresh(t.els),...(t.quiz?{quiz:normalizeQuiz(t.quiz)}:{}),...blockExtras(t)});
+export const mkFromTpl=(t:BlockTpl):Block=>({id:uid(),tp:t.id,tr:t.rev??0,title:t.name,text:t.text,h:{...t.h},els:fresh(t.els),...(t.quiz?{quiz:normalizeQuiz(t.quiz)}:{}),...blockExtras(t)});
 /** v1 string blocks -> v2 objects -> v3 sheet.els -> v4 blocks own wireframes. Idempotent. */
 export function migrate(d:any):Data{
 if(d.schemaVersion===1){for(const p of d.projects)for(const s of p.sheets)s.blocks=s.blocks.map((b:unknown)=>typeof b==='string'?{id:uid(),title:b,text:''}:b);d.schemaVersion=2}

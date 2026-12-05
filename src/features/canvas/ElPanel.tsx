@@ -1,5 +1,5 @@
 import {useMemo,useState,useSyncExternalStore} from 'react';import {useLive} from '../../lib/live';
-import {ScaleSec} from './ScaleSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,ArrowUp,ArrowDown,Copy,Trash2,Smartphone,LayoutTemplate,Search} from 'lucide-react';
+import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,ArrowUp,ArrowDown,Copy,Trash2,Smartphone,LayoutTemplate,Search,Plus,Paintbrush,ClipboardPaste} from 'lucide-react';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
 import {useStore,FW} from '../../store';
 import type {El,Dev,Block} from '../../store';
 import {SHAPES,MOCKS,BULLETS,ROLES,FONTS,NAME_NEW,resolve} from '../../lib/art';
@@ -14,7 +14,7 @@ const HEX=/^#[0-9a-f]{6}$/i;
 const SHUT=new Set<string>((()=>{try{const v=localStorage.getItem('igp.shut');return v?JSON.parse(v) as string[]:['Слой и копии']}catch{return['Слой и копии']}})());
 /** вкладки правой панели: Элемент / Стиль / Эффекты; секция попадает во вкладку по названию */
 export type PTab='el'|'st'|'fx';
-const TAB_OF:Record<string,PTab>={'Вид':'st','Заливка':'st','Цвет иконки':'st','Обводка':'st','Цвета выделения':'st','Эффекты':'fx','Поворот и отражение':'fx'};
+const TAB_OF:Record<string,PTab>={'Вид':'st','Заливка':'st','Цвет иконки':'st','Обводка':'st','Цвета выделения':'st','Перенос стиля':'st','Эффекты':'fx','Поворот и отражение':'fx'};
 let ptab:PTab=(()=>{try{const v=localStorage.getItem('igp.ptab');return v==='st'||v==='fx'?v:'el'}catch{return'el'}})();
 const psubs=new Set<()=>void>();
 const setPtab=(v:PTab)=>{ptab=v;try{localStorage.setItem('igp.ptab',v)}catch{/* память недоступна */}psubs.forEach(f=>f())};
@@ -67,13 +67,14 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 <div className="btnrow">{([['t','Сверху'],['m','Середина'],['b','Снизу']] as const).map(([k,l])=><button key={k} className="btn" title="Выровнять по высоте блока" onClick={()=>alV(k)}>{l}</button>)}</div>
 <div className="mgh">Отступы до краёв блока</div><div className="grid2">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}
 <button className="btn" title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onClick={()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})}}>К шкале 4 px</button></Sec>
-<RotSec e={e} set={set}/><ScaleSec dev={dev} ids={[e.id]}/>
+<RotSec e={e} set={set}/><ScaleSec dev={dev} ids={[e.id]}/><SlotSec e={e} b={b} set={set}/>
 
 <LayPanel dev={dev} ids={[e.id]} single/>
 {hasText&&<div className="sec"><h4>{t==='list'?'Пункты (каждый с новой строки)':'Текст'}</h4><TextBox key={e.id} value={e.text??''} onText={t=>set({text:t,rt:undefined})}/>
 {t==='text'&&<div className="seg" title="Каждая строка текста становится пунктом списка. Жирный, курсив и ссылки в тексте: двойной клик по тексту на холсте">{([['ul','• Маркеры'],['ol','1. Номера'],['ck','☐ Чек-лист']] as const).map(([k,l])=><button key={k} className={e.lt===k?'on':''} onClick={()=>set({lt:e.lt===k?undefined:k})}>{l}</button>)}</div>}
 {checkText(e,st).map(m=><p key={m} className="warn">{m}</p>)}
-<label className="clr"><span>Стиль текста</span><select className="inp sl" value={e.role??''} title="Размер и жирность берутся из стиля проекта" onChange={ev=>{const v=ev.target.value as Role|'';set(v?{role:v,fs:undefined,b:undefined}:{role:undefined})}}><option value="">Свой</option>{ROLES.map(([k,l])=><option key={k} value={k}>{l} · {st.roles[k].fs} px</option>)}</select></label>
+<label className="clr"><span>Стиль текста</span><select className="inp sl" value={e.role??''} title="Размер и жирность берутся из стиля проекта" onChange={ev=>{const v=ev.target.value as Role|'';set(v?{role:v,fs:undefined,b:undefined,lh:undefined,ls:undefined,...(st.roles[v].c?{c:undefined}:{})}:{role:undefined})}}><option value="">Свой</option>{ROLES.map(([k,l])=><option key={k} value={k}>{l} · {st.roles[k].fs} px</option>)}</select></label>
+{e.role&&<button className="btn" title="Размер, жирность, интервалы и цвет этого текста станут стилем у всех текстов с этим стилем" onClick={()=>{const k=e.role!;s.setRole(k,{fs:r.fs??16,b:!!r.b,lh:r.lh,ls:r.ls,c:e.c??r.c});set({fs:undefined,b:undefined,lh:undefined,ls:undefined,c:undefined})}}>Обновить стиль «{ROLES.find(x=>x[0]===e.role)?.[1]}» везде</button>}
 <div className="btnrow fmt"><select className="inp" value={r.fs??16} onChange={ev=>set({fs:+ev.target.value})}>{sizes.map(n=><option key={n} value={n}>{n} px</option>)}</select>
 <button className={'btn ic'+(r.b?' on':'')} title="Жирный (Ctrl+B)" onClick={()=>set({b:!r.b})}><Bold size={15}/></button>
 {(['l','c','r'] as const).map(a=><button key={a} className={'btn ic'+((e.al??(t==='shape'?'c':'l'))===a?' on':'')} title="Выравнивание текста" onClick={()=>set({al:a})}>{a==='l'?<AlignLeft size={15}/>:a==='c'?<AlignCenter size={15}/>:<AlignRight size={15}/>}</button>)}</div>
@@ -91,11 +92,12 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {(hasR||t!=='line')&&<Sec t="Вид"><Range label="Прозрачность" value={Math.round((e.op??1)*100)} min={5} max={100} unit="%" onChange={v=>set({op:v>=100?undefined:v/100})}/>
 {hasR&&!e.rc&&<Range label="Скругление" value={e.r??defR} min={0} max={80} unit=" px" onChange={v=>set({r:v})}/>}
 <CornersRow e={e} def={defR} set={set}/></Sec>}
+<Sec t="Перенос стиля"><div className="btnrow"><button className="btn" title="Копировать стиль (Ctrl+Alt+C)" onClick={()=>copySty(e)}><Paintbrush size={16}/>Копировать</button><button className="btn" title="Вставить стиль в этот элемент (Ctrl+Alt+V)" onClick={()=>pasteSty(dev,[e.id])}><ClipboardPaste size={16}/>Вставить</button></div><p className="hint">Переносятся размер, жирность, цвета, обводка, скругление, тень, интервалы и стиль текста</p></Sec>
 {hasFill&&<Sec t="Заливка"><Color label="Цвет" value={e.fill} def={defFill} pal={pal} none onChange={v=>set({fill:v})}/></Sec>}
 {t==='icon'&&<Sec t="Цвет иконки"><Color label="Цвет" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/><Range label="Линия" value={e.sw??2} min={1} max={4} step={.25} onChange={v=>set({sw:v})}/></Sec>}
 {hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
 <FxSec e={e} set={set}/>
-{e.t==='btn'&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
+{(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
 {canBind(e)&&<BindSec e={e} set={set}/>}<ClipSec e={e} set={set}/>
 <SelColors dev={dev} ids={[e.id]}/>
 
@@ -111,8 +113,9 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 export function StylePanel({st}:{st:PStyle}){
 const s=useStore();
 return<div className="sec sty"><h4>Стиль проекта</h4>
-<div className="clr"><span>Палитра</span><div className="cs-row">{st.palette.map((c,i)=><label key={i} className="cs pick big" style={{background:c}} title={c}><input type="color" value={HEX.test(c)?c:'#000000'} onChange={ev=>s.setStyle({palette:st.palette.map((x,k)=>k===i?ev.target.value:x)})}/></label>)}</div></div>
+<div className="clr"><span>Палитра</span><div className="cs-row">{st.palette.map((c,i)=><label key={i} className="cs pick big" style={{background:c}} title={c}><input type="color" value={HEX.test(c)?c:'#000000'} onChange={ev=>s.setPalColor(i,ev.target.value)}/></label>)}{st.palette.length<16&&<button className="btn ic pal-add" title="Добавить цвет в палитру" aria-label="Добавить цвет в палитру" onClick={()=>s.addPalColor()}><Plus size={14}/></button>}</div><p className="hint">Меняешь цвет в палитре: он меняется у всех элементов и фонов проекта, где был этот цвет</p></div>
 <label className="clr"><span>Шрифт заголовков</span><select className="inp sl" value={st.head} onChange={ev=>s.setStyle({head:ev.target.value})}>{FONTS.map(f=><option key={f}>{f}</option>)}</select></label>
 <label className="clr"><span>Шрифт текста</span><select className="inp sl" value={st.body} onChange={ev=>s.setStyle({body:ev.target.value})}>{FONTS.map(f=><option key={f}>{f}</option>)}</select></label>
-<div className="roles">{ROLES.map(([k,l])=><div key={k} className="role"><span>{l}</span><input type="number" min={8} max={160} value={st.roles[k].fs} onChange={ev=>s.setRole(k,{fs:Math.max(8,Math.min(160,+ev.target.value||16))})}/><button className={'btn ic'+(st.roles[k].b?' on':'')} title="Жирный" onClick={()=>s.setRole(k,{b:!st.roles[k].b})}><Bold size={14}/></button></div>)}</div>
+<div className="roles">{ROLES.map(([k,l])=>{const ro=st.roles[k];return<div key={k} className="rolebox"><div className="role"><span>{l}</span><input type="number" min={8} max={160} value={ro.fs} onChange={ev=>s.setRole(k,{fs:Math.max(8,Math.min(160,+ev.target.value||16))})}/><button className={'btn ic'+(ro.b?' on':'')} title="Жирный" onClick={()=>s.setRole(k,{b:!ro.b})}><Bold size={14}/></button></div>
+<div className="role2"><label title="Интервал строк"><span>↕</span><input type="number" step={.05} min={.8} max={3} value={ro.lh??1.3} onChange={ev=>{const v=+ev.target.value;s.setRole(k,{lh:!v||v===1.3?undefined:Math.max(.8,Math.min(3,v))})}}/></label><label title="Интервал букв, px"><span>↔</span><input type="number" step={.5} min={-2} max={20} value={ro.ls??0} onChange={ev=>{const v=+ev.target.value;s.setRole(k,{ls:v?Math.max(-2,Math.min(20,v)):undefined})}}/></label><label className="cs pick" style={{background:ro.c??'var(--bg)'}} title={ro.c?'Цвет текста этого стиля':'Свой цвет текста стиля (сейчас у каждого элемента свой)'}><input type="color" value={HEX.test(ro.c??'')?ro.c!:'#0f172a'} onChange={ev=>s.setRole(k,{c:ev.target.value})}/></label><button className="btn ic" disabled={!ro.c} title="Убрать цвет из стиля" aria-label="Убрать цвет из стиля" onClick={()=>s.setRole(k,{c:undefined})}><X size={12}/></button></div></div>})}</div>
 <p className="hint">Назначь элементу стиль текста: размер и жирность возьмутся отсюда и поменяются у всех сразу</p></div>}

@@ -1,4 +1,4 @@
-import {AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal,AlignHorizontalSpaceBetween,AlignVerticalSpaceBetween,Group,Ungroup,Copy,Trash2,X,ArrowLeftRight,ArrowUpDown,FlipHorizontal,FlipVertical,Replace,Bold,AlignLeft,AlignCenter,AlignRight} from 'lucide-react';
+import {AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal,AlignHorizontalSpaceBetween,AlignVerticalSpaceBetween,Group,Ungroup,Copy,Trash2,X,ArrowLeftRight,ArrowUpDown,FlipHorizontal,FlipVertical,Replace,Bold,AlignLeft,AlignCenter,AlignRight,Paintbrush,ClipboardPaste} from 'lucide-react';import {copySty,pasteSty} from '../../lib/styClip';
 import {useStore} from '../../store';import {useLive} from '../../lib/live';import {VList} from './VList';
 import type {Dev,El} from '../../store';import {Color} from './ElPanel';import {SelColors} from './FxSecs';
 import {uid} from '../../lib/uid';import {ScaleSec} from './ScaleSec';
@@ -25,6 +25,7 @@ return<aside className="panel"><div className="ph"><b>Выбрано {ids.length
 {bx.length>0&&<><Color label="Заливка" value={same('fill',bx)} def="#FFFFFF" pal={pal} none onChange={v=>s.patchEls(dev,bx,{fill:v})}/><Rng label="Скругление" value={same('r',bx)??0} min={0} max={80} unit=" px" onChange={v=>s.patchEls(dev,bx,{r:v})}/></>}
 <Rng label="Прозрачность" value={Math.round((same('op',al)??1)*100)} min={5} max={100} unit="%" onChange={v=>s.patchEls(dev,al,{op:v>=100?undefined:v/100})}/>
 <p className="hint">Изменения применяются ко всем выбранным элементам. Если значения разные, поле показывает «разный»</p></div>
+<div className="sec"><h4>Перенос стиля</h4><div className="btnrow"><button className="btn" title="Копировать стиль первого из выбранных (Ctrl+Alt+C)" onClick={()=>copySty(els[0])}><Paintbrush size={16}/>Копировать</button><button className="btn" title="Вставить стиль во все выбранные (Ctrl+Alt+V)" onClick={()=>pasteSty(dev,ids)}><ClipboardPaste size={16}/>Вставить всем</button></div></div>
 <BindRow dev={dev} ids={ids} els={els}/>
 <div className="sec"><h4>Выравнивание</h4><div className="algrid">{AL.map(([m,t,I])=><button key={m} className="btn ic" title={t} onClick={()=>s.alignEls(dev,ids,m)}><I size={16}/></button>)}</div>
 <div className="btnrow"><button className="btn" disabled={ids.length<3} title="Равные промежутки по горизонтали (Ctrl+Alt+Shift+H)" onClick={()=>s.alignEls(dev,ids,'dh')}><AlignHorizontalSpaceBetween size={16}/>По горизонтали</button><button className="btn" disabled={ids.length<3} title="Равные промежутки по вертикали (Ctrl+Alt+Shift+V)" onClick={()=>s.alignEls(dev,ids,'dv')}><AlignVerticalSpaceBetween size={16}/>По вертикали</button></div></div>

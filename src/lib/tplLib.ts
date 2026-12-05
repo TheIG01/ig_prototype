@@ -3,7 +3,7 @@
 import type {Data,BlockTpl,Block} from '../store';
 import {fresh,blockExtras,EXTRA_KEYS} from './tplCore';
 import {uid} from './uid';
-import type {Dev} from './dev';
+import {DEVS} from './dev';import type {Dev} from './dev';
 
 /** группа для шаблонов без группы */
 export const NOCAT='Мои шаблоны';
@@ -49,7 +49,7 @@ export const stepTpl=(d:Data,id:string,dir:-1|1)=>{const a=d.blockTpls;const t=a
 export const dupTpl=(d:Data,id:string):string|null=>{const a=d.blockTpls;const i=a.findIndex(t=>t.id===id);if(i<0)return null;const c=JSON.parse(JSON.stringify(a[i])) as BlockTpl;c.id=uid();c.name=a[i].name+' (копия)';c.els=fresh(c.els);stamp(c);a.splice(i+1,0,c);bump(d);return c.id};
 /** обновить шаблон содержимым блока: имя, группа и теги остаются */
 /** dev задан: обновляется только это разрешение, остальные остаются как были; иначе все три */
-export const refreshTpl=(d:Data,id:string,b:Block,dev?:Dev):boolean=>{const t=d.blockTpls.find(x=>x.id===id);if(!t||t.set)return false;const c=JSON.parse(JSON.stringify(b)) as Block;t.text=c.text;if(dev){const f=fresh(c.els);t.h={...t.h,[dev]:c.h[dev]};t.els={...t.els,[dev]:f[dev]}}else{t.h=c.h;t.els=fresh(c.els)}if(c.quiz)t.quiz=c.quiz;else delete t.quiz;if(c.sv)t.st={v:c.sv.v,i:c.sv.i};else delete t.st;for(const k of EXTRA_KEYS)delete t[k];Object.assign(t,blockExtras(c));stamp(t);return true};
+export const refreshTpl=(d:Data,id:string,b:Block,dev?:Dev):boolean=>{const t=d.blockTpls.find(x=>x.id===id);if(!t||t.set)return false;for(const dv of DEVS)for(const e of b.els[dv])e.ti??=e.id;const c=JSON.parse(JSON.stringify(b)) as Block;t.text=c.text;if(dev){const f=fresh(c.els);t.h={...t.h,[dev]:c.h[dev]};t.els={...t.els,[dev]:f[dev]}}else{t.h=c.h;t.els=fresh(c.els)}if(c.quiz)t.quiz=c.quiz;else delete t.quiz;if(c.sv)t.st={v:c.sv.v,i:c.sv.i};else delete t.st;for(const k of EXTRA_KEYS)delete t[k];Object.assign(t,blockExtras(c));t.rev=(t.rev??0)+1;b.tr=t.rev;stamp(t);return true};
 /** отличается ли блок от шаблона, из которого он сделан (id элементов не считаются) */
 const plain=(o:unknown)=>JSON.stringify(o,(k,v)=>k==='id'?undefined:v);
 export const tplDiffers=(t:BlockTpl,b:Block):boolean=>{const c=JSON.parse(JSON.stringify(b)) as Block;return plain([t.h,t.els,t.quiz??null,blockExtras(t),t.text])!==plain([c.h,c.els,c.quiz??null,blockExtras(c),c.text])};

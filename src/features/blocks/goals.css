@@ -1,0 +1,17 @@
+/* подбор блоков: навигация по целям, нишам и наборам, подсказки «когда использовать» */
+.libn .gn{display:flex;flex-direction:column;gap:2px}
+.libn button.gnt{align-items:center;justify-content:flex-start;gap:var(--sp-2);font-weight:600}
+.libn button.gnt span{flex:1;min-width:0}
+.libn .gnl{display:flex;flex-direction:column;gap:2px;margin:0 0 var(--sp-2) var(--sp-3);padding-left:var(--sp-1);border-left:1px solid var(--line)}
+.libn .gnl[hidden]{display:none}
+.pchint.gwhen{line-height:1.5;color:var(--text)}
+.pchint.gwhen b{font-weight:600}
+.gset-b{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);margin:0 0 var(--sp-4);font:400 12px Inter;color:var(--mute)}
+.pcprev .pcwhen{max-width:100%;margin:0;font:400 12px/1.4 Inter;color:var(--mute);text-align:center;white-space:normal}
+.pcprev .pcwhen.tip{color:var(--text)}
+@media(max-width:560px){
+.libn button.gnt{display:none}
+.libn .gn{flex-direction:row}
+.libn .gnl,.libn .gnl[hidden]{display:flex;flex-direction:row;margin:0;padding:0;border:0}
+}
+@media(prefers-reduced-motion:reduce){.libn button.gnt{transition:none}}

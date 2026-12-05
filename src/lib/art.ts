@@ -5,7 +5,7 @@ import type {El} from '../store';
 import {ICONS} from './icons';import {ffHtml} from './ff';import {cmpHtml} from './cmp';
 
 export type Role='h1'|'h2'|'h3'|'p'|'sm';
-export interface PStyle{palette:string[];head:string;body:string;roles:Record<Role,{fs:number;b:boolean}>}
+export interface PStyle{palette:string[];head:string;body:string;roles:Record<Role,{fs:number;b:boolean;lh?:number;ls?:number;c?:string}>}
 export const ROLES:[Role,string][]=[['h1','Заголовок 1'],['h2','Заголовок 2'],['h3','Заголовок 3'],['p','Текст'],['sm','Мелкий текст']];
 export const FONTS=['Inter','Manrope','Montserrat','Playfair Display','JetBrains Mono'];
 export const defStyle=():PStyle=>({palette:['#0F172A','#2F6BFF','#64748B','#CBD5E1','#F1F5F9','#FFFFFF','#16A34A','#F59E0B'],head:'Inter',body:'Inter',
@@ -81,7 +81,7 @@ export const lineCss=(e:El):Record<string,string>=>{const w=e.sw??2;return{borde
 export const lineAttr=(e:El):string=>{if(e.sw===undefined&&!e.stroke&&!e.dash)return'';const o=lineCss(e);return` style="border-top:${o.borderTop};margin-top:${o.marginTop}"`};
 
 /** text styles of the project resolved into the element (role gives size and weight unless the element has its own) */
-export const resolve=(e:El,st?:PStyle):El=>{if(!e.role||!st)return e;const r=st.roles[e.role];return r?{...e,fs:e.fs??r.fs,b:e.b??r.b}:e};
+export const resolve=(e:El,st?:PStyle):El=>{if(!e.role||!st)return e;const r=st.roles[e.role];return r?{...e,fs:e.fs??r.fs,b:e.b??r.b,lh:e.lh??r.lh,ls:e.ls??r.ls,c:e.c??r.c}:e};
 
 /** extra CSS declarations (kebab-case) that come from the element's own style and the project style */
 export function styleMap(e0:El,st?:PStyle):Record<string,string>{
