@@ -98,6 +98,8 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
 <FxSec e={e} set={set}/>
 {(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
+{e.tg?.startsWith('ch_')&&(()=>{const g=e.tg.split(':')[0];const sib=b.els[dev].filter(x=>x.tg?.startsWith(g+':'));const isDef=sib.some(x=>x.dc)?!!e.dc:e.tg.endsWith(':0');
+return<Sec t="Выбор по умолчанию"><div className="btnrow"><button className={'btn'+(isDef?' on':'')} disabled={isDef} title="Эта кнопка будет выбрана, когда страница откроется" onClick={()=>sib.forEach(x=>s.updEl(dev,x.id,{dc:x.id===e.id?1:undefined}))}>{isDef?'Выбрана по умолчанию':'Сделать выбранной по умолчанию'}</button></div></Sec>})()}
 {canBind(e)&&<BindSec e={e} set={set}/>}<ClipSec e={e} set={set}/>
 <SelColors dev={dev} ids={[e.id]}/>
 
