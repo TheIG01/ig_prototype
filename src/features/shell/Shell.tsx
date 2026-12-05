@@ -23,7 +23,7 @@ import {briefMd,specJson,download} from '../../lib/export';
 import {toast,dismiss,useToast} from '../../lib/toast';
 import {BlockPicker,ContentPanel,Thumb} from '../blocks/blocks';import {runPageSet} from '../../lib/tplSetAdd';import {GroupPick} from '../blocks/GroupPick';import {userCats,tplDiffers} from '../../lib/tplLib';
 import {Canvas,RightPanel} from '../canvas/Canvas';
-import {Preview} from '../preview/Preview';
+import {Preview} from '../preview/Preview';import {PopupSettings} from './PopupSettings';
 import {buildHtml} from '../../lib/share';
 type Modal=''|'proj'|'sheet'|'block'|'type'|'set'|'ren'|'keys'|'cmd'|'rst'|'tpl'|'imp'|'add'|'share'|'pdf'|'check'|'letter'|'guide'|'ai'|'snap'|'map'|'find'|'more'|'share-old';
 const FORMS:Modal[]=['proj','sheet','block','type','ren','tpl'];
@@ -190,4 +190,4 @@ view==='canvas'?<Canvas dev={fr} W={FW[fr]} onAdd={openAdd}/>:<div className="fr
 {modal==='sheet'&&<div className="seg" style={{marginBottom:14}}>{(['page','popup'] as Kind[]).map(k=><button type="button" key={k} className={kind===k?'on':''} onClick={()=>setKind(k)}>{k==='page'?'Страница':'Попап'}</button>)}</div>}
 {!(modal==='block'&&!name.trim())&&<button className="btn pri" style={{width:'100%',justifyContent:'center'}} disabled={!name.trim()&&modal!=='block'}>{!name.trim()&&modal!=='block'?'Впиши название, чтобы создать':modal==='ren'||modal==='type'||modal==='tpl'?'Сохранить':modal==='block'?'Создать пустой блок «'+name.trim()+'»':'Создать'}</button>}</form></Ask>}
 {pv&&<Preview html={pv} onClose={()=>setPv('')}/>}
-<Onboard/>{tt&&<div className="toast" key={tt.id}><span>{tt.text}</span>{tt.act&&<button onClick={()=>{tt.act!.run();dismiss()}}>{tt.act.label}</button>}</div>}</div>}
+{sh?.kind==='popup'&&<PopupSettings sh={sh}/>}<Onboard/>{tt&&<div className="toast" key={tt.id}><span>{tt.text}</span>{tt.act&&<button onClick={()=>{tt.act!.run();dismiss()}}>{tt.act.label}</button>}</div>}</div>}

@@ -1,6 +1,6 @@
 // Лид-магниты: 15 вариантов (docs/refs/lead.md). ПК 1440x600, планшет 768, мобилка 390.
 // Правила: заголовок, вся форма и кнопка видны на одном экране (ПК 600, планшет до 952, мобилка до 780); ничего не накладывается.
-// ПК: форма слева, заголовок справа; или заголовок сверху, форма снизу; или форма слева, фото эксперта справа. Поля формы в две колонки.
+// ПК: текст слева, форма справа; или заголовок сверху, форма снизу. Форма никогда не стоит левее текста. Поля формы в две колонки.
 // Все элементы обычные (текст, поле, кнопка, плашка): правится каждая деталь. Поле «во сколько позвонить» открывается при выборе «По времени».
 import {uid} from './uid';
 import {ctx,r4} from './tplFirst';
@@ -31,12 +31,12 @@ const tx=(c:C,t:string,x:number,y:number,w:number,fs:number,more:{b?:boolean;al?
 
 /** ряд кнопок-вариантов: короткие в сетку, длинные («Не знаю / нужна консультация») отдельной строкой */
 function chips(c:C,x:number,y:number,w:number,a:string[],sel:number,hh:number){
-const g=8,fs=14;const it=a.map((s,i)=>({s,i,l:s.length>26}));const sh=it.filter(v=>!v.l),lg=it.filter(v=>v.l);
+const g=8,fs=14,tg='ch_'+uid();const it=a.map((s,i)=>({s,i,l:s.length>26}));const sh=it.filter(v=>!v.l),lg=it.filter(v=>v.l);
 const mx=Math.max(1,...sh.map(v=>v.s.length));let cc=Math.min(sh.length,4)||1;
 while(cc>1&&(w-(cc-1)*g)/cc<mx*fs*.55+8)cc--;
 const cw=(w-(cc-1)*g)/cc;let row=0;
-sh.forEach((v,j)=>{const r=Math.floor(j/cc),k=j%cc;row=r+1;c.add('btn',x+k*(cw+g),y+r*(hh+g),cw,hh,v.s,{fs,...(v.i===sel?{acc:true}:{})})});
-lg.forEach(v=>{c.add('btn',x,y+row*(hh+g),w,hh,v.s,{fs,...(v.i===sel?{acc:true}:{})});row++});
+sh.forEach((v,j)=>{const r=Math.floor(j/cc),k=j%cc;row=r+1;c.add('btn',x+k*(cw+g),y+r*(hh+g),cw,hh,v.s,{fs,tg:tg+':'+v.i})});
+lg.forEach(v=>{c.add('btn',x,y+row*(hh+g),w,hh,v.s,{fs,tg:tg+':'+v.i});row++});
 return y+row*(hh+g)-g}
 
 /** одно поле: подсказка в повелительном наклонении над ним, затем сам элемент. Возвращает низ поля без отступа */
@@ -91,7 +91,7 @@ if(s.gifts){const g=12,pw=(w-2*g)/3;s.gifts.forEach((t,i)=>c.plate(x+i*(pw+g),y,
 return artRow(c,s,x,y,w,lvl<2?128:96)}
 
 function formD(s:Spec):Out{let best:Out|null=null;
-for(let lvl=0;lvl<3;lvl++){const cl=ctx(),cr=ctx();const lx=s.flip?120:780,cx=s.flip?780:120;
+for(let lvl=0;lvl<3;lvl++){const cl=ctx(),cr=ctx();const lx=120,cx=780;
 const hl=textCol(cl,s,lx,540,lvl);const hr=card(cr,s,cx,0,620,'desktop',0);
 const m=Math.max(hl,hr);shiftAll(cl.els,r4((DH-hl)/2));shiftAll(cr.els,r4((DH-hr)/2));
 best={h:DH,els:[...cr.els,...cl.els]};if(m<=BOT-TOP)break}

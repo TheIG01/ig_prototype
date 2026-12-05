@@ -33,18 +33,20 @@ const inp=(c:C,dev:Dev,x:number,y:number,w:number,ph:string)=>{const h=sz(dev).i
 const cta=(c:C,dev:Dev,x:number,y:number,w:number,t:string)=>{const h=sz(dev).bh;c.add('btn',x,y,w,h,t,{fs:16,acc:true});return y+h};
 const note=(c:C,x:number,y:number,w:number,ctr=false)=>c.tx(CONSENT,x,y,w,13,ctr?{al:'c'}:{});
 /** ряд кнопок-вариантов, per в ряд */
-function chips(c:C,x:number,y:number,w:number,a:string[],sel:number,per:number){const g=8,h=44,cw=(w-(per-1)*g)/per;let r=0;
- a.forEach((s,i)=>{r=Math.floor(i/per);c.add('btn',x+(i%per)*(cw+g),y+r*(h+g),cw,h,s,{fs:14,...(i===sel?{acc:true}:{})})});return y+(r+1)*(h+g)-g}
+function chips(c:C,x:number,y:number,w:number,a:string[],sel:number,per:number){const g=8,h=44,cw=(w-(per-1)*g)/per,tg='ch_'+uid();let r=0;
+ a.forEach((s,i)=>{r=Math.floor(i/per);c.add('btn',x+(i%per)*(cw+g),y+r*(h+g),cw,h,s,{fs:14,tg:tg+':'+i})});return y+(r+1)*(h+g)-g}
 const head=(c:C,dev:Dev,x:number,y:number,w:number,t:string,s:string,ctr:boolean)=>{const{hf}=sz(dev),a=ctr?{al:'c' as const}:{};
  y=c.tx(t,x,y,w,hf,{b:true,...a})+8;return s?c.tx(s,x,y,w,dev==='mobile'?15:16,a)+20:y+12};
 
-// 1. лучший: лид-магнит при уходе. Обложка слева, выбор мессенджера, телефон, одна кнопка
+// 1. лучший: лид-магнит при уходе. ПК: текст и обложка слева, форма справа. Планшет и мобилка: текст сверху, форма снизу
 const v1:Fn=(c,dev,w)=>{const{m,d,P,top}=sz(dev),iw=w-2*P;let y=top;
- if(!m)y=c.tx('Перед уходом забери подарок',P,y,iw,14,{al:'c'})+8;
- y=c.tx('Как не переплатить подрядчику до 200 000 ₽: чек-лист из 12 ошибок',P,y,iw,sz(dev).hf,{b:true,al:'c'})+20;
  const form=(x:number,y0:number,fw:number)=>{let q=label(c,x,y0,fw,'Куда прислать чек-лист');q=chips(c,x,q,fw,['WhatsApp','Viber','Telegram','Email'],0,m||d?2:4)+16;
   q=label(c,x,q,fw,'Введи телефон');q=inp(c,dev,x,q,fw,'+7 (___) ___-__-__')+12;q=cta(c,dev,x,q,fw,'Получить чек-лист');return note(c,x,q+8,fw)};
- if(d){const lw=400,rx=P+lw+32,e=form(rx,y,iw-lw-32);c.add('img',P,y,lw,e-y,'Обложка чек-листа');return e+P}
+ if(d){const lw=420,rx=P+lw+40,rw=iw-lw-40;let ly=c.tx('Перед уходом забери подарок',P,y,lw,14)+8;
+  ly=c.tx('Как не переплатить подрядчику до 200 000 ₽: чек-лист из 12 ошибок',P,ly,lw,sz(dev).hf,{b:true})+16;
+  const e=form(rx,y,rw);c.add('img',P,ly,lw,Math.max(160,e-ly),'Обложка чек-листа');return Math.max(e,ly+160)+P}
+ if(!m)y=c.tx('Перед уходом забери подарок',P,y,iw,14)+8;
+ y=c.tx('Как не переплатить подрядчику до 200 000 ₽: чек-лист из 12 ошибок',P,y,iw,sz(dev).hf,{b:true})+16;
  const ih=m?96:160;c.add('img',P,y,iw,ih,'Обложка чек-листа');return form(P,y+ih+16,iw)+P};
 
 // 2. обратный звонок с фото менеджера: сейчас или по времени
@@ -87,12 +89,12 @@ const v6:Fn=(c,dev,w)=>{const{m,d,P,top}=sz(dev),iw=w-2*P;
 // 7. презентация в мессенджер: телефон и два значка
 const v7:Fn=(c,dev,w)=>{const{P,top,ih}=sz(dev),iw=w-2*P;
  let y=head(c,dev,P,top,iw,'Куда прислать полную презентацию?','Укажи номер и выбери мессенджер',true);
- const bw=ih,iy=y;inp(c,dev,P,iy,iw-2*(bw+8),'+7 (___) ___-__-__');c.add('btn',P+iw-2*bw-8,iy,bw,ih,'TG',{fs:13,acc:true});c.add('btn',P+iw-bw,iy,bw,ih,'WA',{fs:13});
+ const bw=ih,iy=y;inp(c,dev,P,iy,iw-2*(bw+8),'+7 (___) ___-__-__');const tg7='ch_'+uid();c.add('btn',P+iw-2*bw-8,iy,bw,ih,'TG',{fs:13,tg:tg7+':0'});c.add('btn',P+iw-bw,iy,bw,ih,'WA',{fs:13,tg:tg7+':1'});
  y=iy+ih+16;y=cta(c,dev,P,y,iw,'Получить цену и презентацию');return note(c,P,y+8,iw,true)+P};
 
 interface S{name:string;wd:number;fn:Fn;tips:string[]}
 const ALL:S[]=[
-{name:'Поп-апы: лид-магнит при уходе',wd:1120,fn:v1,tips:['Оценка: подходит почти всегда на выходе со страницы. Заголовок с цифрой выгоды, обложка подарка слева, один шаг справа','Выбор мессенджера до телефона снимает страх спама и поднимает долю заявок']},
+{name:'Поп-апы: лид-магнит при уходе',wd:1120,fn:v1,tips:['Оценка: подходит почти всегда на выходе со страницы. Слева заголовок с цифрой выгоды и обложка подарка, справа форма в один шаг','Выбор мессенджера до телефона снимает страх спама и поднимает долю заявок']},
 {name:'Поп-апы: звонок с фото менеджера',wd:1040,fn:v2,tips:['Оценка: подходит для услуг, где важно доверие. Живой менеджер с именем и должностью обещает звонок за 5 минут','Кнопки «Сейчас» и «По времени» экономят клиенту звонок не вовремя']},
 {name:'Поп-апы: компактная заявка',wd:560,fn:v3,tips:['Оценка: подходит, когда клиент уже готов и нужен только номер. Одно поле, одна кнопка','Срок звонка в заголовке (5 минут) работает лучше слов «в ближайшее время»']},
 {name:'Поп-апы: звонок со способом и временем',wd:640,fn:v4,tips:['Оценка: подходит, когда клиенты любят разные каналы: звонок, WhatsApp, Telegram. Поле времени открывается при выборе «По времени»','Три шага в одном окне: телефон, канал, время. Кнопка повторяет слова заголовка']},
