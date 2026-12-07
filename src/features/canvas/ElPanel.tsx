@@ -98,6 +98,11 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
 <FxSec e={e} set={set}/>
 {(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
+{<Sec t="Действия"><label className="fld"><span>Действие при нажатии</span><select className="inp" value={e.act?.k??''} onChange={ev=>{const k=ev.target.value as 'show'|'hide'|'toggle'|'';set({act:k?{k,target:e.act?.target??b.els[dev].find(x=>x.id!==e.id)?.id??''}:undefined})}}><option value="">Нет (обычное поведение)</option><option value="show">Показать элемент</option><option value="hide">Скрыть элемент</option><option value="toggle">Показать / скрыть</option></select></label>
+<label className="fld"><span>Какой элемент</span><select className="inp" value={e.act?.target??''} onChange={ev=>set({act:ev.target.value?{k:e.act?.k??'show',target:ev.target.value}:undefined})}><option value="">Не выбран</option>{b.els[dev].filter(x=>x.id!==e.id).map((x,i)=><option key={x.id} value={x.id}>{(x.text||NM[x.t]||x.t).slice(0,48)} · {i+1}</option>)}</select></label>
+<p className="hint">Например: настрой кнопку «Продолжить» на показ следующего шага. Сначала отметь целевой элемент как скрытый при открытии страницы.</p></Sec>}
+{e.t!=='line'&&<Sec t="Показ при открытии"><label className="chk"><input type="checkbox" checked={!!e.h0} onChange={ev=>set({h0:ev.target.checked?1:undefined})}/><span>Скрыть до действия</span></label><p className="hint">Элемент появится после действия другой кнопки, если она настроена на его показ.</p></Sec>}
+
 {e.tg?.startsWith('ch_')&&(()=>{const g=e.tg.split(':')[0];const sib=b.els[dev].filter(x=>x.tg?.startsWith(g+':'));const isDef=sib.some(x=>x.dc)?!!e.dc:e.tg.endsWith(':0');
 return<Sec t="Выбор по умолчанию"><div className="btnrow"><button className={'btn'+(isDef?' on':'')} disabled={isDef} title="Эта кнопка будет выбрана, когда страница откроется" onClick={()=>sib.forEach(x=>s.updEl(dev,x.id,{dc:x.id===e.id?1:undefined}))}>{isDef?'Выбрана по умолчанию':'Сделать выбранной по умолчанию'}</button></div></Sec>})()}
 {canBind(e)&&<BindSec e={e} set={set}/>}<ClipSec e={e} set={set}/>
