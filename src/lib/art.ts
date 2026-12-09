@@ -92,6 +92,8 @@ if(t==='input'&&e.ff&&(e.ff.hint||e.ff.err))o['overflow']='visible';
 if(e.op!==undefined&&e.op<1)o['opacity']=String(e.op);
 if(e.lh!==undefined)o['line-height']=String(e.lh);
 if(e.ls)o['letter-spacing']=e.ls+'px';
+if(e.tt)o['text-transform']=e.tt==='u'?'uppercase':e.tt==='c'?'capitalize':'lowercase';
+if(e.pad&&(t==='btn'||t==='input'||t==='text'||t==='rect'))o['padding']=e.pad[1]+'px '+e.pad[2]+'px '+e.pad[3]+'px '+e.pad[0]+'px';
 if(e.va&&(t==='text'||t==='rect'||t==='list'||t==='shape')){o['align-items']=e.va==='t'?'flex-start':e.va==='b'?'flex-end':'center'}
 if(e.c&&t!=='icon')o['color']=e.c;
 if(t==='btn'||t==='rect'||t==='input'||t==='img'){if(e.fill)o['background']=e.fill==='none'?'transparent':e.fill;if(e.stroke)o['border-color']=e.stroke==='none'?'transparent':e.stroke;if(e.sw!==undefined){o['border-width']=e.sw+'px';o['border-style']=e.sw?'solid':'none'}if(e.r!==undefined)o['border-radius']=e.r+'px'}

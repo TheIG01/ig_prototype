@@ -6,7 +6,7 @@ import type {El,Dev,Block} from '../../store';
 import {SHAPES,MOCKS,BULLETS,ROLES,FONTS,NAME_NEW,resolve} from '../../lib/art';
 import type {PStyle,Role} from '../../lib/art';
 import {ICON_LIST} from '../../lib/icons';
-import {checkText} from '../../lib/textcheck';import {Prev} from './Insert';import {RotSec,CornersRow,StrokeSec,FxSec,SelColors,HoverSec} from './FxSecs';import {LayPanel} from './LayPanel';import {NumField} from './NumField';import {BindSec,ClipSec} from './BindSecs';import {canBind} from '../../lib/arrowBind';import {FieldSec,CmpSec} from './FormSecs';import {ElSettings} from './ElSettings';import {LinkEditor} from './LinkEditor';import {linkOf} from '../../lib/rich';
+import {checkText} from '../../lib/textcheck';import {Prev} from './Insert';import {RotSec,CornersRow,StrokeSec,FxSec,SelColors,HoverSec} from './FxSecs';import {LayPanel} from './LayPanel';import {NumField} from './NumField';import {BindSec,ClipSec} from './BindSecs';import {canBind} from '../../lib/arrowBind';import {FieldSec,CmpSec} from './FormSecs';import {ElSettings} from './ElSettings';import {LinkEditor} from './LinkEditor';import {linkOf} from '../../lib/rich';import {getUi} from '../../lib/ui';
 
 const NM:Record<string,string>={text:'Текст',rect:'Прямоугольник',btn:'Кнопка',input:'Поле ввода',img:'Изображение',line:'Линия',...NAME_NEW};
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -42,6 +42,16 @@ return<label className="rng"><span>{label}</span><input type="range" min={min} m
 function TextBox({value,onText}:{value:string;onText:(t:string)=>void}){const [v,setV,flush]=useLive(value,onText,180);
 return<textarea id="el-text" className="inp" placeholder="Проще: двойной клик по элементу на холсте" value={v} onChange={ev=>setV(ev.target.value)} onBlur={flush} onKeyDown={ev=>{if(ev.key==='Escape')(ev.target as HTMLElement).blur()}}/>}
 
+/** внутренние отступы: по умолчанию две цифры (по бокам / сверху-снизу), по галочке отдельно для каждой стороны */
+function PadRow({e,set}:{e:El;set:(p:Partial<El>)=>void}){
+const hp=getUi().hp;const d:[number,number,number,number]=e.t==='input'?[hp[2],hp[3],hp[2],hp[3]]:e.t==='btn'?[hp[0],hp[1],hp[0],hp[1]]:[0,0,0,0];
+const p=e.pad??d;const sym=p[0]===p[2]&&p[1]===p[3];const [ex,setEx]=useState(!sym);
+const put=(i:number,v:number)=>{const n=[...p] as [number,number,number,number];const x=Math.max(0,v);if(ex)n[i]=x;else if(i===0){n[0]=x;n[2]=x}else{n[1]=x;n[3]=x}set({pad:n})};
+const nf=(i:number,l:string)=><NumField key={i} label={l} value={p[i]} min={0} max={400} onChange={v=>put(i,v)}/>;
+return<div className="pad-r"><div className="mgh">Внутренние отступы</div>
+{ex?<div className="k-mg">{nf(0,'←')}{nf(2,'→')}{nf(1,'↑')}{nf(3,'↓')}</div>:<div className="k-mg">{nf(0,'↔')}{nf(1,'↕')}</div>}
+<div className="btnrow"><label className="chk"><input type="checkbox" checked={ex} onChange={ev=>{setEx(ev.target.checked);if(!ev.target.checked&&!sym)set({pad:[p[0],p[1],p[0],p[1]]})}}/><span>Отдельно по сторонам</span></label>{e.pad&&<button type="button" className="btn ghost" onClick={()=>set({pad:undefined})}>Сбросить</button>}</div></div>}
+
 export function ElPanel({dev,e,b,st}:{dev:Dev;e:El;b:Block;st:PStyle}){
 const s=useStore();const set=(p:Partial<El>)=>s.updEl(dev,e.id,p);const [q,setQ]=useState('');const t=e.t;const r=resolve(e,st);
 const icons=useMemo(()=>{const f=q.trim().toLowerCase();return ICON_LIST.filter(([id,ru,c])=>!f||id.includes(f)||ru.toLowerCase().includes(f)||c.toLowerCase().includes(f))},[q]);
@@ -65,13 +75,14 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 <PanelTabs/><div className="sec"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={14}/>Блок: {b.title}</button></div>
 <Sec t="Положение и размер"><div className="grid2">{num('x','X')}{num('y','Y')}{num('w','Ш')}{num('h','В')}</div>
 <div className="k-al">{([[AlignStartVertical,'Влево',0],[AlignCenterVertical,'По центру по горизонтали',1],[AlignEndVertical,'Вправо',2]] as const).map(([I,l,i])=><button key={l} type="button" title={l+' (по ширине блока)'} onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}><I size={15}/></button>)}{([[AlignStartHorizontal,'Сверху','t'],[AlignCenterHorizontal,'По центру по вертикали','m'],[AlignEndHorizontal,'Снизу','b']] as const).map(([I,l,k])=><button key={k} type="button" title={l+' (по высоте блока)'} onClick={()=>alV(k)}><I size={15}/></button>)}</div>
-<div className="mgh">Отступы до краёв блока</div><div className="k-mg">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}
+<div className="mgh">Отступы до краёв блока</div><div className="k-mg">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}{(t==='btn'||t==='input'||t==='text'||t==='rect')&&<PadRow e={e} set={set}/>}
 <Toggle checked={false} title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onChange={v=>{if(v)(()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})})()}}>Привязать к шкале 4 px</Toggle></Sec>
 <RotSec e={e} set={set}/><ScaleSec dev={dev} ids={[e.id]}/><SlotSec e={e} b={b} set={set}/>
 
 <LayPanel dev={dev} ids={[e.id]} single/>
 {hasText&&<div className="sec"><h4>{t==='list'?'Пункты (каждый с новой строки)':'Текст'}</h4><TextBox key={e.id} value={e.text??''} onText={t=>set({text:t,rt:undefined})}/>
 {t==='text'&&<div className="seg" title="Каждая строка текста становится пунктом списка. Жирный, курсив и ссылки в тексте: двойной клик по тексту на холсте">{([['ul','• Маркеры'],['ol','1. Номера'],['ck','☐ Чек-лист']] as const).map(([k,l])=><button key={k} className={e.lt===k?'on':''} onClick={()=>set({lt:e.lt===k?undefined:k})}>{l}</button>)}</div>}
+<div className="seg" title="Регистр текста">{([['','Aa как есть'],['u','AA ЗАГЛАВНЫЕ'],['c','Аа С Заглавных'],['l','aa строчные']] as const).map(([k,l])=><button key={k} className={(e.tt??'')===k?'on':''} onClick={()=>set({tt:k||undefined})}>{l}</button>)}</div>
 {checkText(e,st).map(m=><p key={m} className="warn">{m}</p>)}
 <label className="clr"><span>Стиль текста</span><select className="inp sl" value={e.role??''} title="Размер и жирность берутся из стиля проекта" onChange={ev=>{const v=ev.target.value as Role|'';set(v?{role:v,fs:undefined,b:undefined,lh:undefined,ls:undefined,...(st.roles[v].c?{c:undefined}:{})}:{role:undefined})}}><option value="">Свой</option>{ROLES.map(([k,l])=><option key={k} value={k}>{l} · {st.roles[k].fs} px</option>)}</select></label>
 {e.role&&<button className="btn" title="Размер, жирность, интервалы и цвет этого текста станут стилем у всех текстов с этим стилем" onClick={()=>{const k=e.role!;s.setRole(k,{fs:r.fs??16,b:!!r.b,lh:r.lh,ls:r.ls,c:e.c??r.c});set({fs:undefined,b:undefined,lh:undefined,ls:undefined,c:undefined})}}>Обновить стиль «{ROLES.find(x=>x[0]===e.role)?.[1]}» везде</button>}

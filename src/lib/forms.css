@@ -3,7 +3,7 @@
 .ff-i{flex:1;min-width:0;width:100%;height:100%;border:0;outline:0;background:transparent;font:inherit;color:#0F172A;padding:0;margin:0;appearance:none;-webkit-appearance:none}
 .ff-i::placeholder{color:#64748B;opacity:1}
 textarea.ff-i{resize:none;padding:12px 0;line-height:1.35}
-.ff-c{position:absolute;right:0;top:50%;margin-top:-8px;width:16px;height:16px;pointer-events:none;color:#64748B}
+.ff-c{display:none!important;position:absolute;right:0;top:50%;margin-top:-8px;width:16px;height:16px;pointer-events:none;color:#64748B}
 .ff-g{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 0;color:#0F172A}
 .ff-g>b{font-weight:600}
 .ff-o{display:flex;align-items:center;gap:10px;color:#0F172A;cursor:pointer}

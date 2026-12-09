@@ -14,7 +14,7 @@ const KEEP=location.href.indexOf('about:')!==0;const qk=(id:string)=>'igq:'+P.na
 const qs:Record<string,QS>={};const qst=(b:B):QS=>{if(qs[b.id])return qs[b.id];let r:QS|null=null;if(KEEP)try{const j=sessionStorage.getItem(qk(b.id));if(j){const o=JSON.parse(j) as QS;if(o&&typeof o.pos==='number'&&Array.isArray(o.ans))r=o}}catch(e){r=null}return qs[b.id]=r||{pos:0,ans:[],phone:'',consent:true,err:'',li:0,t0:0}};
 const qsave=()=>{if(!KEEP)return;try{for(const id of Object.keys(qs)){const b=qfind(id);if(!b||!b.quiz)continue;const S=qs[id];const k=qkinds(b)[S.pos];sessionStorage.setItem(qk(id),JSON.stringify(k==='load'?{...S,pos:Math.max(0,S.pos-1),li:0,err:''}:S))}}catch(e){}};
 const geo=(b:B)=>{if(b.quiz){const o=QF(b.quiz,qst(b),dev);return{h:o.h,els:(o.els as unknown as E[]).filter(e=>!e.hid)}}return{h:b.h[dev],els:b.els[dev].filter(e=>!e.hid)}};
-type S={id:string;name:string;kind:string;blocks:B[];pp?:{w?:number;r?:number;ov?:number;oc?:string;bl?:number;pos?:string;an?:string;ms?:number;sh?:number;bg?:string;x0?:number;nc?:number;pd?:number;tr?:string;trv?:number;once?:string}};
+type S={id:string;name:string;kind:string;blocks:B[];pp?:{w?:number;r?:number;ov?:number;oc?:string;bl?:number;pos?:string;an?:string;ms?:number;sh?:number;bg?:string;x0?:number;nc?:number;pd?:number;tr?:string;trv?:number;once?:string;sc?:number}};
 type Nt={id:string;sheet:string;block:string;dev:string;x:number;y:number;text:string;by:string;at:number};
 const P=JSON.parse(document.getElementById('d')!.textContent||'{}') as {name:string;sheets:S[]};
 const app=document.getElementById('app') as HTMLElement;
@@ -93,7 +93,7 @@ return '<div class="fw" style="width:'+cw*k+'px;height:'+ch*k+'px"><div class="f
 const cml=(b:B)=>{const a=(b.cm||[]).filter(c=>c.dev===dev);return a.length?'<ul class="cl">'+a.map(c=>'<li class="'+(c.done?'dn':'')+'"><b>'+c.n+'.</b> '+esc(c.ln.join(' · '))+(c.done?' (решено)':'')+'</li>').join('')+'</ul>':''};
 const POSL:Record<string,string>={c:'по центру',t:'сверху',b:'снизу',l:'слева',r:'справа'};
 /** попап в PDF-отчёте: страница-фон, затемнение и окно в том положении, размере и стиле, что заданы в настройках листа */
-const repPop=(s:S,k:number)=>{const q=s.pp||{};const bl=s.blocks.filter(b=>(!b.dv||b.dv.indexOf(dev)>=0)&&vis(b));if(!bl.length)return '';const c=box(bl);const pd=q.pd??16;const kk=Math.min(Math.min(FW[dev]-2*pd,q.w||720)/(c.x1-c.x0),1)*k;const sw=FW[dev]*k;const th=Math.max((c.y1-c.y0)*kk+2*pd*k,sw*(dev==='desktop'?.5:dev==='tablet'?.9:1.6));
+const repPop=(s:S,k:number)=>{const q=s.pp||{};const bl=s.blocks.filter(b=>(!b.dv||b.dv.indexOf(dev)>=0)&&vis(b));if(!bl.length)return '';const c=box(bl);const pd=q.pd??16;const kk=(q.sc?Math.min((FW[dev]-2*pd)/(c.x1-c.x0),q.sc/100):Math.min(Math.min(FW[dev]-2*pd,q.w||720)/(c.x1-c.x0),1))*k;const sw=FW[dev]*k;const th=Math.max((c.y1-c.y0)*kk+2*pd*k,sw*(dev==='desktop'?.5:dev==='tablet'?.9:1.6));
 const ws='border-radius:'+(q.r??16)*k+'px;box-shadow:'+SHD[q.sh??1]+(q.bg?';background:'+q.bg:'');
 const cap='Окно: '+(POSL[q.pos||'c']||'по центру')+' · ширина '+(q.w||720)+' px · затемнение '+(q.ov??45)+'%'+(q.bl?' · размытие '+q.bl+' px':'')+(q.x0?' · без крестика':'')+(q.nc?' · не закрывается по фону':'');
 return '<figure><figcaption>'+esc(cap)+'</figcaption><div class="rps" style="width:'+sw+'px;min-height:'+th+'px;padding:'+pd*k+'px;place-items:'+(ALN[q.pos||'c']||'center')+'"><div class="rpb"'+(q.bl?' style="filter:blur('+q.bl*k+'px)"':'')+'></div><div class="rpo" style="background:'+rgba(q.oc||'#0F172A',(q.ov??45)/100)+'"></div><div class="pp rpw" style="'+ws+'">'+frame(bl,kk,false,c)+(q.x0?'':'<i class="rpx">×</i>')+'</div></div></figure>'};
@@ -128,7 +128,7 @@ const SHD=['none','0 10px 30px rgba(15,23,42,.25)','0 24px 64px rgba(15,23,42,.4
 const ALN:Record<string,string>={c:'center',t:'start center',b:'end center',l:'center start',r:'center end'};
 /** попап с настройками листа: ширина, углы, затемнение, размытие, положение, анимация, тень, фон, крестик */
 const popHtml=(ps:S)=>{const q=ps.pp||{};const pd=q.pd??16,ms=q.ms??240,an=q.an||'up';const c=box(ps.blocks.filter(vis));
-const k=Math.min(Math.min(innerWidth-2*pd,q.w||720)/(c.x1-c.x0),1);
+const k=q.sc?Math.min((innerWidth-2*pd)/(c.x1-c.x0),q.sc/100):Math.min(Math.min(innerWidth-2*pd,q.w||720)/(c.x1-c.x0),1);
 const ovs='background:'+rgba(q.oc||'#0F172A',(q.ov??45)/100)+';padding:'+pd+'px;place-items:'+(ALN[q.pos||'c']||'center')+';animation-duration:'+Math.min(ms,400)+'ms'+(q.bl?';backdrop-filter:blur('+q.bl+'px);-webkit-backdrop-filter:blur('+q.bl+'px)':'');
 const pps='border-radius:'+(q.r??16)+'px;box-shadow:'+SHD[q.sh??1]+(q.bg?';background:'+q.bg:'')+';animation:'+(an==='none'?'none':'pa-'+an+' '+ms+'ms cubic-bezier(.2,.8,.2,1)');
 return '<div class="ov" data-act="close"'+(q.nc?' data-nc="1"':'')+' style="'+ovs+'"><div class="pp" role="dialog" aria-modal="true" aria-label="'+esc(ps.name)+'" style="'+pps+'">'+frame(ps.blocks.filter(vis),k,false,c)+(q.x0?'':'<button class="x" data-act="close" aria-label="Закрыть">×</button>')+'</div></div>'};
@@ -283,14 +283,14 @@ main{padding:24px 0}@media(max-width:700px){main{padding:0}}
 .pb::after{content:'';position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:sh 3.4s ease-in-out infinite}
 #tt{position:fixed;left:50%;bottom:84px;transform:translate(-50%,12px);max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:#0F172A;color:#fff;font:500 13px/1.3 Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;text-align:center}
 #tt.on{opacity:1;transform:translate(-50%,0)}
-.ov{animation:ovf .2s ease}.pp{animation:ppi .24s ease}@keyframes ovf{from{opacity:0}to{opacity:1}}@keyframes ppi{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+html{scroll-behavior:smooth}.ov{animation:ovf .2s ease}.pp{animation:ppi .24s ease}@keyframes ovf{from{opacity:0}to{opacity:1}}@keyframes ppi{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.el.btn.big::after,.pb::after{animation:none;display:none}.ov,.pp{animation:none!important}.pin{transition:none}}
 body[data-mode=report] .pin,body[data-mode=report] .el.btn::after{display:none}
 .hint .el.tg:not(.chip){outline:2px dashed #2F6BFF;outline-offset:3px;animation:pl 1.6s infinite}.hint .el.go{outline:2px dashed #2F6BFF;outline-offset:3px;animation:pl 1.6s infinite}@keyframes pl{50%{outline-color:rgba(47,107,255,.25)}}
 @keyframes pa-fade{from{opacity:0}to{opacity:1}}@keyframes pa-zoom{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes pa-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}@keyframes pa-down{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}@keyframes pa-left{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}@keyframes pa-right{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 .el[data-qa]:not(input){cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}.el[data-qa]:not(input):hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,.14);border-color:#2F6BFF}.el[data-qa]:not(input):active{transform:scale(.98)}
 .el.btn.chip{cursor:pointer;transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .12s;user-select:none}.el.btn.chip:hover{border-color:#2F6BFF;background:#EEF4FF;outline:none;transform:translateY(-1px)}.el.btn.chip:active{transform:scale(.97)}
-.el.btn.chip.tgon{background:#2F6BFF;border-color:#2F6BFF;color:#fff;box-shadow:0 4px 14px rgba(47,107,255,.35)}.el.btn.chip.tgon:hover{background:#2459d6;transform:none}.el.btn.chip.tgon::before{content:'✓';margin-right:6px;font-weight:700}
+.el.btn.chip.tgon{background:#2F6BFF;border-color:#2F6BFF;color:#fff;box-shadow:0 4px 14px rgba(47,107,255,.35)}.el.btn.chip.tgon:hover{background:#2459d6;transform:none}
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:10;padding:16px;overflow:auto}
 .pp{position:relative;background:#fff;border-radius:16px;overflow:hidden}.pp .fw{box-shadow:none}
 .pp .x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:#0F172A;color:#fff;font-size:18px;cursor:pointer;z-index:2}

@@ -783,7 +783,7 @@ html,body{overflow:hidden}.app,.main,.work{min-height:0;overflow:hidden}
 /* кнопки-варианты (чипы) в лид-магнитах и попапах: первая выбрана по умолчанию */
 .el.btn.chip{background:#fff;color:#0F172A;border:1.5px solid #94A3B8;transition:background .18s,color .18s,border-color .18s}
 .el.btn.chip.tgon{background:#2F6BFF;border-color:#2F6BFF;color:#fff}
-.el.btn.chip.tgon::before{content:'✓';margin-right:6px;font-weight:700}
+
 
 /* настройки попапа */
 .pps-fab{position:fixed;left:16px;bottom:16px;z-index:40;display:flex;gap:6px;align-items:center;padding:9px 14px;border:0;border-radius:999px;background:#0F172A;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(15,23,42,.3)}
@@ -802,3 +802,6 @@ html,body{overflow:hidden}.app,.main,.work{min-height:0;overflow:hidden}
 .pps-k{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
 .pps-f{display:flex;gap:8px;margin-top:12px}.pps-f button{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;padding:9px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;cursor:pointer;font:600 13px Inter,sans-serif}
 .pps-f button.pri{background:#2F6BFF;border-color:#2F6BFF;color:#fff}
+
+/* элементы можно выносить за края холста: в редакторе видны, в просмотре и экспорте обрезаются */
+.cv{overflow:visible}

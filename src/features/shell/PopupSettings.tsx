@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState,useEffect} from 'react';
 import {SlidersHorizontal,X,RotateCcw,Eye} from 'lucide-react';
 import {useStore} from '../../store';
 import type {Sheet,PopCfg} from '../../store';
@@ -18,9 +18,10 @@ const ON:[string,string][]=[['','Каждый раз'],['s','Раз за виз�
 
 /** Настройки окна попапа для просмотра (интерактивная страница, ссылка, PDF-отчёт). Плавающая панель, видна только на листе-попапе. */
 export function PopupSettings({sh}:{sh:Sheet}){
- const [open,setOpen]=useState(false);const set=useStore(s=>s.setPopup);const q=sh.pp||{};const up=(p:PopCfg)=>set(sh.id,p);
- const rng=(l:string,k:'w'|'r'|'ov'|'bl'|'ms'|'pd'|'trv',def:number,min:number,max:number,step:number,u:string)=><label className="pps-r"><span>{l}<b>{(q[k]??def)+u}</b></span><input type="range" min={min} max={max} step={step} value={q[k]??def} onChange={e=>up({[k]:+e.target.value})}/></label>;
+ const [open,setOpen]=useState(false);const [pv,setPv]=useState(false);const set=useStore(s=>s.setPopup);const q=sh.pp||{};const up=(p:PopCfg)=>set(sh.id,p);
+ const rng=(l:string,k:'w'|'r'|'ov'|'bl'|'ms'|'pd'|'trv'|'sc',def:number,min:number,max:number,step:number,u:string)=><label className="pps-r"><span>{l}<b>{(q[k]??def)+u}</b></span><input type="range" min={min} max={max} step={step} value={q[k]??def} onChange={e=>up({[k]:+e.target.value})}/></label>;
  const seg=<T extends string|number>(l:string,a:[T,string][],cur:T,k:keyof PopCfg)=><div className="pps-g"><span>{l}</span><div className="pps-s">{a.map(([v,t])=><button type="button" key={String(v)} className={cur===v?'on':''} onClick={()=>up({[k]:v} as PopCfg)}>{t}</button>)}</div></div>;
+ useEffect(()=>{const n=document.querySelector<HTMLElement>('.stage');if(!n||!pv)return;const c=q.oc||'#0F172A';const m=/^#?([0-9a-f]{6})$/i.exec(c);const v=m?parseInt(m[1],16):0x0F172A;const old=n.style.background;n.style.background='rgba('+(v>>16)+','+((v>>8)&255)+','+(v&255)+','+(q.ov??45)/100+')';return()=>{n.style.background=old}},[pv,q.oc,q.ov]);
  return<>
   <button type="button" className="pps-fab" onClick={()=>setOpen(!open)} title="Размер, затемнение, положение и анимация попапа в просмотре"><SlidersHorizontal size={15}/>Окно попапа</button>
   {open&&<div className="pps" role="dialog" aria-label="Настройки попапа">
@@ -31,6 +32,7 @@ export function PopupSettings({sh}:{sh:Sheet}){
    {q.tr==='timer'&&rng('Через','trv',5,1,60,1,' с')}{q.tr==='scroll'&&rng('Прокрутка страницы','trv',50,10,100,5,'%')}
    {q.tr&&<div className="pps-g"><span>Не показывать повторно</span><div className="pps-s">{ON.map(([v,t])=><button type="button" key={v} className={(q.once??'')===v?'on':''} onClick={()=>up({once:(v||undefined) as PopCfg['once']})}>{t}</button>)}</div></div>}
    {seg('Положение',POS,q.pos??'c','pos')}
+   {rng('Масштаб окна (100% = как в макете)','sc',100,50,300,10,'%')}
    {rng('Макс. ширина','w',720,320,1440,10,' px')}
    {rng('Скругление углов','r',16,0,40,2,' px')}
    {rng('Отступ от края экрана','pd',16,0,64,4,' px')}
@@ -43,6 +45,7 @@ export function PopupSettings({sh}:{sh:Sheet}){
    {rng('Скорость анимации','ms',240,0,800,20,' мс')}
    <label className="pps-k"><input type="checkbox" checked={!q.x0} onChange={e=>up({x0:e.target.checked?undefined:1})}/>Показывать крестик</label>
    <label className="pps-k"><input type="checkbox" checked={!q.nc} onChange={e=>up({nc:e.target.checked?undefined:1})}/>Закрывать по клику на фон и Esc</label>
+   <label className="pps-k"><input type="checkbox" checked={pv} onChange={e=>setPv(e.target.checked)}/>Показать затемнение на холсте</label>
    <div className="pps-f"><button type="button" onClick={()=>set(sh.id,null)}><RotateCcw size={14}/>Сбросить всё</button>
    <button type="button" className="pri" onClick={()=>setOpen(false)}><Eye size={14}/>Готово</button></div>
   </div>}
