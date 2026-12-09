@@ -1,6 +1,6 @@
 import {StatesSec,RevealSec} from './StSec';
 import {ActSec} from './ActSec';import {useMemo,useState,useSyncExternalStore} from 'react';import {useLive} from '../../lib/live';
-import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,ArrowUp,ArrowDown,Copy,Trash2,Smartphone,LayoutTemplate,Search,Plus,Paintbrush,ClipboardPaste,AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal} from 'lucide-react';import {Seg,Toggle} from '../../ui-kit';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
+import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,LayoutTemplate,Search,Plus,AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal} from 'lucide-react';import {Seg,Toggle} from '../../ui-kit';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
 import {useStore,FW} from '../../store';
 import type {El,Dev,Block} from '../../store';
 import {SHAPES,MOCKS,BULLETS,ROLES,FONTS,NAME_NEW,resolve} from '../../lib/art';
@@ -75,7 +75,7 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {checkText(e,st).map(m=><p key={m} className="warn">{m}</p>)}
 <label className="clr"><span>Стиль текста</span><select className="inp sl" value={e.role??''} title="Размер и жирность берутся из стиля проекта" onChange={ev=>{const v=ev.target.value as Role|'';set(v?{role:v,fs:undefined,b:undefined,lh:undefined,ls:undefined,...(st.roles[v].c?{c:undefined}:{})}:{role:undefined})}}><option value="">Свой</option>{ROLES.map(([k,l])=><option key={k} value={k}>{l} · {st.roles[k].fs} px</option>)}</select></label>
 {e.role&&<button className="btn" title="Размер, жирность, интервалы и цвет этого текста станут стилем у всех текстов с этим стилем" onClick={()=>{const k=e.role!;s.setRole(k,{fs:r.fs??16,b:!!r.b,lh:r.lh,ls:r.ls,c:e.c??r.c});set({fs:undefined,b:undefined,lh:undefined,ls:undefined,c:undefined})}}>Обновить стиль «{ROLES.find(x=>x[0]===e.role)?.[1]}» везде</button>}
-<div className="btnrow fmt"><select className="inp" value={r.fs??16} onChange={ev=>set({fs:+ev.target.value})}>{sizes.map(n=><option key={n} value={n}>{n} px</option>)}</select>
+<div className="btnrow fmt"><input className="inp" list="fs-list" type="text" inputMode="numeric" key={r.fs??16} defaultValue={r.fs??16} aria-label="Размер текста" title="Своё значение: число и Enter" onFocus={ev=>ev.target.select()} onKeyDown={ev=>{if(ev.key==='Enter')(ev.target as HTMLInputElement).blur()}} onBlur={ev=>{const n=Math.round(+ev.target.value.replace(',','.'));if(n>=4&&n<=400&&n!==(r.fs??16))set({fs:n});else ev.target.value=String(r.fs??16)}}/><datalist id="fs-list">{sizes.map(n=><option key={n} value={n}/>)}</datalist>
 <button className={'btn ic'+(r.b?' on':'')} title="Жирный (Ctrl+B)" onClick={()=>set({b:!r.b})}><Bold size={15}/></button>
 {(['l','c','r'] as const).map(a=><button key={a} className={'btn ic'+((e.al??(t==='shape'?'c':'l'))===a?' on':'')} title="Выравнивание текста" onClick={()=>set({al:a})}>{a==='l'?<AlignLeft size={15}/>:a==='c'?<AlignCenter size={15}/>:<AlignRight size={15}/>}</button>)}</div>
 <Color label="Цвет текста" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/>
@@ -92,7 +92,7 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {(hasR||t!=='line')&&<Sec t="Вид"><Range label="Прозрачность" value={Math.round((e.op??1)*100)} min={5} max={100} unit="%" onChange={v=>set({op:v>=100?undefined:v/100})}/>
 {hasR&&!e.rc&&<Range label="Скругление" value={e.r??defR} min={0} max={80} unit=" px" onChange={v=>set({r:v})}/>}
 <CornersRow e={e} def={defR} set={set}/></Sec>}
-<Sec t="Перенос стиля"><div className="btnrow"><button className="btn" title="Копировать стиль (Ctrl+Alt+C)" onClick={()=>copySty(e)}><Paintbrush size={16}/>Копировать</button><button className="btn" title="Вставить стиль в этот элемент (Ctrl+Alt+V)" onClick={()=>pasteSty(dev,[e.id])}><ClipboardPaste size={16}/>Вставить</button></div><p className="hint">Переносятся размер, жирность, цвета, обводка, скругление, тень, интервалы и стиль текста</p></Sec>
+<Sec t="Перенос стиля"><div className="btnrow"><button className="btn" title="Копировать стиль (Ctrl+Alt+C)" onClick={()=>copySty(e)}>Копировать</button><button className="btn" title="Вставить стиль в этот элемент (Ctrl+Alt+V)" onClick={()=>pasteSty(dev,[e.id])}>Вставить</button></div><p className="hint">Переносятся размер, жирность, цвета, обводка, скругление, тень, интервалы и стиль текста</p></Sec>
 {hasFill&&<Sec t="Заливка"><Color label="Цвет" value={e.fill} def={defFill} pal={pal} none onChange={v=>set({fill:v})}/></Sec>}
 {t==='icon'&&<Sec t="Цвет иконки"><Color label="Цвет" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/><Range label="Линия" value={e.sw??2} min={1} max={4} step={.25} onChange={v=>set({sw:v})}/></Sec>}
 {hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
@@ -109,9 +109,9 @@ return<Sec t="Выбор по умолчанию"><div className="btnrow"><butto
 <Sec t="Ссылка"><LinkEditor value={linkOf(e)} onChange={v=>set({ln:v,go:undefined})}/></Sec>
 <ElSettings dev={dev} e={e} set={set}/>
 <Sec t="Для нейросети"><button className={'btn'+(e.acc?' on':'')} title="Важный элемент: ИИ сделает на нём акцент" onClick={()=>set({acc:!e.acc})}>★ Сделать акцентом</button></Sec>
-<Sec t="Слой и копии"><div className="btnrow"><button className="btn" title="Слой выше (Ctrl+])" onClick={()=>s.moveEl(dev,e.id,1)}><ArrowUp size={16}/>Выше</button><button className="btn" title="Слой ниже (Ctrl+[)" onClick={()=>s.moveEl(dev,e.id,-1)}><ArrowDown size={16}/>Ниже</button></div>
-<button className="btn" title="Добавить копии в два других фрейма с пересчётом по ширине" onClick={()=>s.copyEl(dev,e.id)}><Smartphone size={16}/>На другие размеры</button>
-<div className="btnrow"><button className="btn" title="Дублировать (Ctrl+D)" onClick={()=>s.dupEl(dev,e.id)}><Copy size={16}/>Дублировать</button><button className="btn danger" title="Удалить (Delete)" onClick={()=>s.delEl(dev,e.id)}><Trash2 size={16}/>Удалить</button></div></Sec>
+<Sec t="Слой и копии"><div className="btnrow"><button className="btn" title="Слой выше (Ctrl+])" onClick={()=>s.moveEl(dev,e.id,1)}>Выше</button><button className="btn" title="Слой ниже (Ctrl+[)" onClick={()=>s.moveEl(dev,e.id,-1)}>Ниже</button></div>
+<button className="btn" title="Добавить копии в два других фрейма с пересчётом по ширине" onClick={()=>s.copyEl(dev,e.id)}>На другие размеры</button>
+<div className="btnrow"><button className="btn" title="Дублировать (Ctrl+D)" onClick={()=>s.dupEl(dev,e.id)}>Дублировать</button><button className="btn danger" title="Удалить (Delete)" onClick={()=>s.delEl(dev,e.id)}>Удалить</button></div></Sec>
 </aside>}
 
 /** project style: palette, fonts and base text sizes shared by every element of the project */

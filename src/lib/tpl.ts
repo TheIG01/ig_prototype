@@ -76,6 +76,10 @@ if(dev==='desktop'){els.push(mk('text',P,14,200,28,'Логотип',{fs:20,b:tru
 if(dev==='tablet'){els.push(mk('text',P,20,160,32,'Логотип',{fs:20,b:true}));els.push(mk('text',W-P-44-16-200,24,200,24,'+7 (000) 000-00-00',{fs:16,b:true,al:'r'}));els.push(mk('rect',W-P-44,14,44,44,'≡',{fs:16}));return{h:72,els}}
 els.push(mk('text',P,16,160,32,'Логотип',{fs:20,b:true}));els.push(mk('rect',W-P-44,10,44,44,'≡',{fs:16}));return{h:64,els}};
 
+const header2=(dev:Dev)=>{const W=FW[dev],P=PAD[dev];const els:El[]=[];const L={fill:'none',stroke:'none',fs:15} as Partial<El>;const nav=['Главная','О нас','Услуги','Кейсы','Контакты'];
+if(dev==='desktop'){els.push(mk('text',P,18,200,28,'Название',{fs:20,b:true}));nav.forEach((t,i)=>els.push(mk('btn',380+i*104,14,96,36,t,L)));els.push(mk('btn',W-P-170,10,170,44,'Заказать звонок',{fs:14,acc:true}));els.push(mk('text',P,64,600,20,'Главная / Услуги / Текущая страница',{fs:13}));return{h:96,els}}
+if(dev==='tablet'){els.push(mk('text',P,18,200,28,'Название',{fs:20,b:true}));nav.slice(0,4).forEach((t,i)=>els.push(mk('btn',300+i*90,14,86,36,t,L)));els.push(mk('text',P,56,500,20,'Главная / Услуги / Текущая страница',{fs:13}));return{h:88,els}}
+els.push(mk('text',P,16,200,28,'Название',{fs:20,b:true}));els.push(mk('rect',W-P-44,10,44,44,'≡',{fs:16}));els.push(mk('text',P,56,W-2*P,20,'Главная / Услуги / Страница',{fs:13}));return{h:84,els}};
 const H2=(t:string,al?:Al):Node=>({k:'h2',t,al});
 const SUB=(t:string,al?:Al):Node=>({k:'p',t,al});
 const card=(...item:Node[]):Node=>({k:'card',item});
@@ -86,7 +90,7 @@ const formCard=card({k:'sm',t:'Введите телефон'},{k:'inp',t:'+7 (_
 const SCR:Record<Dev,number>={desktop:820,tablet:952,mobile:780};
 const screen=(ns:Node[])=>(d:Dev)=>{const r=render(ns,d);if(r.h<SCR[d]){shift(r.els,0,r8((SCR[d]-r.h)/2));r.h=SCR[d]}return r};
 export const TPLS:Tpl[]=[
-{name:'Шапка',cat:'Шапка и подвал',spec:header},
+{name:'Шапка',cat:'Шапка и подвал',spec:header},{name:'Шапка: меню и хлебные крошки',cat:'Шапка и подвал',spec:header2},
 {name:'Подвал',cat:'Шапка и подвал',spec:[{k:'cols',n:3,items:[[{k:'h3',t:'Логотип'},{k:'sm',t:'© 2026. Название компании'}],[{k:'sm',t:'Политика конфиденциальности'},{k:'sm',t:'Реквизиты'}],[{k:'p',t:'+7 (000) 000-00-00'},{k:'sm',t:'info@company.ru'}]]}]},
 ...FIRST,
 {name:'Баннер',cat:'Первый экран',spec:[card(H2('Акция: выгода в цифрах','c'),{k:'p',t:'Условия и срок действия',al:'c'},{k:'btn',t:'Получить предложение',al:'c'})]},

@@ -45,7 +45,7 @@ const openLib=(save=false)=>{setLibN(n=>n+1);if(save)setLibSave(n=>n+1);setIns(t
 const putLib=(es:El[],w:number,name:string)=>{if(!editB)return;s.putEls(dev,es,w);setIns(false);toast(`«${name}» добавлен в блок. Ctrl+Alt+B отсоединяет, K меняет размер вместе с текстом`)};
 const sb=selIds.length>1?(()=>{const a=flat.filter(f=>selSet.has(f.e.id));const x=Math.min(...a.map(f=>f.e.x)),y=Math.min(...a.map(f=>f.e.y));return{x,y,w:Math.max(...a.map(f=>f.e.x+f.e.w))-x,h:Math.max(...a.map(f=>f.e.y+(f.e.t==='line'?0:f.e.h)))-y,top:a[0].top}})():undefined;
 const selBi=selIds.length?-1:vis.findIndex(b=>b.id===s.blockId);const selB=selBi>=0?vis[selBi]:undefined;
-const H=editing?total+72:vis.length?total+136:300;
+const H=editing?total+72:vis.length?total+200:300;
 const rr:Rg|undefined=(():Rg|undefined=>{if(sel)return{x:[sel.e.x,sel.e.x+sel.e.w],y:[sel.top+sel.e.y,sel.top+sel.e.y+(sel.e.t==='line'?0:sel.e.h)]};if(sb)return{x:[sb.x,sb.x+sb.w],y:[sb.top+sb.y,sb.top+sb.y+sb.h]};if(selB)return{x:[0,W],y:[tops[selBi],tops[selBi]+selB.h[dev]]};return undefined})();
 const stage=()=>wrap.current?.closest('.stage') as HTMLElement|null;
 const [alt,setAlt]=useState(false);const [ied,setIed]=useState<string|null>(null);
@@ -224,7 +224,7 @@ else s.updEl(dev,d.id,{w:Math.max(16,d.w),h:ln?0:Math.max(d.t==='text'?24:16,d.h
 pick('sel');if(d.t==='text'){const nid=d.id||useStore.getState().elId;if(nid)setTimeout(()=>setIed(nid),60)}}};
 const downSc=(ev:React.PointerEvent,dir:string)=>{if(ev.button!==0)return;ev.stopPropagation();const snap=captureScale(dev,selIds);if(!snap)return;scRef.current={snap,dir};drag.current={id:'',m:'sc',dir,sx:ev.clientX,sy:ev.clientY,x:0,y:0,w:0,h:0};wrap.current!.setPointerCapture(ev.pointerId)};
 const downRot=(e:React.PointerEvent,el:El,top:number)=>{if(!editing||e.button!==0)return;e.stopPropagation();drag.current={id:el.id,m:'rot',sx:e.clientX,sy:e.clientY,x:el.x+el.w/2,y:top+(el.t==='line'?el.y:el.y+el.h/2),w:0,h:0};wrap.current!.setPointerCapture(e.pointerId)};
-const hugEl=(e:El,k:string)=>{if(!(e.t==='text'||e.t==='btn'||e.t==='input')){toast('Размер по содержимому: текст, кнопка и поле');return}s.updEl(dev,e.id,{hug:e.t==='text'&&(k==='n'||k==='s')?'h':'w'})};
+const hugEl=(e:El,k:string)=>{if(!(e.t==='text'||e.t==='btn'||e.t==='input')){toast('Размер по содержимому: текст, кнопка и поле');return}s.updEl(dev,e.id,{hug:e.t==='text'?'w':(k==='n'||k==='s')?'h':'w'})};
 const dbl=()=>{if(!editing&&s.blockId)s.enterEdit(s.blockId)};
 return<><div className="cvw"><div className="cv-head">{editing&&editB?`Блок ${all.indexOf(editB)+1} · ${editB.title}`:sh?.name} · {{desktop:'Desktop',tablet:'Tablet',mobile:'Mobile'}[dev]} · {W}{ing&&' · внутри группы, Esc: выйти'}</div>
 {editing&&editB?.quiz&&<div className="qstrip" onPointerDown={e=>e.stopPropagation()}><b>Экран квиза:</b>{quizFlow(editB.quiz).map((l,i)=><button type="button" key={i} className={editB.quiz!.view===i?'on':''} onClick={()=>s.setQuiz(editB.id,q=>{q.view=i})}>{l}</button>)}<span className="hint">Свои элементы рисуются на выбранном экране и сохраняются. Макет квиза правится в «Настроить квиз»</span></div>}
