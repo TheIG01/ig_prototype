@@ -7,10 +7,10 @@ import {ICONS} from './icons';import {ffHtml} from './ff';import {cmpHtml} from 
 export type Role='h1'|'h2'|'h3'|'p'|'sm';
 export interface PStyle{palette:string[];head:string;body:string;roles:Record<Role,{fs:number;b:boolean;lh?:number;ls?:number;c?:string}>}
 export const ROLES:[Role,string][]=[['h1','Заголовок 1'],['h2','Заголовок 2'],['h3','Заголовок 3'],['p','Текст'],['sm','Мелкий текст']];
-export const FONTS=['Inter','Manrope','Montserrat','Playfair Display','JetBrains Mono'];
+export const FONTS=['Inter','Manrope','Montserrat','Roboto','JetBrains Mono'];
 export const defStyle=():PStyle=>({palette:['#0F172A','#2F6BFF','#64748B','#CBD5E1','#F1F5F9','#FFFFFF','#16A34A','#F59E0B'],head:'Inter',body:'Inter',
 roles:{h1:{fs:56,b:true},h2:{fs:40,b:true},h3:{fs:24,b:true},p:{fs:16,b:false},sm:{fs:13,b:false}}});
-const stack=(f:string)=>`'${f}',${f==='Playfair Display'?'Georgia,serif':f==='JetBrains Mono'?'ui-monospace,monospace':'system-ui,sans-serif'}`;
+const stack=(f0:string)=>{const f=f0==='Playfair Display'?'Inter':f0;return`'${f}',${f==='JetBrains Mono'?'ui-monospace,monospace':'system-ui,sans-serif'}`};
 
 export const SHAPES:[string,string][]=[['rect','Квадрат'],['round','Скруглённая'],['pill','Пилюля'],['circle','Круг'],['tri','Треугольник'],['diamond','Ромб'],['poly','Многоугольник'],['star','Звезда'],['arrow','Стрелка'],['bubble','Облачко'],['tag','Плашка-указатель'],['ribbon','Лента'],['fold','Уголок'],['para','Параллелограмм'],['cross','Крест'],['ellipse','Эллипс'],['capsule','Капсула'],['arr1','Стрелка'],['arr2','Двойная стрелка'],['elbow','Стрелка с изломом'],['arc','Стрелка дугой']];
 export const MOCKS:[string,string][]=[['phone','Телефон'],['browser','Окно браузера'],['laptop','Ноутбук'],['tablet','Планшет']];

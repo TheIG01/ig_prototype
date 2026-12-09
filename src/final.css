@@ -157,3 +157,18 @@ div.lib>.libn{height:auto;max-height:none;flex-direction:row;overflow-x:auto;ove
 
 /* ---------- 11. Правая панель: вложенные секции без двойного отступа ---------- */
 .panel .sec .sec,.panel .sec .dvsec{padding-left:0;padding-right:0;border:0}
+
+/* v1.95: превью форм, без тряски панели, без случайного выделения, шрифты без засечек */
+.ins-g .cell .prev-f{height:50px;line-height:1.25}
+.ins-g .cell .prev-f .prev,.zoom-in .prev{line-height:1.25;display:block}
+.ins-g .cell .prev-f .prev *{line-height:1.25;white-space:nowrap}
+.zoom-in{line-height:1.25}
+.panel{animation:none!important}
+.sec.fold .sb{animation:none}
+.panel .sec>h4::after{display:none}
+.panel .sec>h4{cursor:default}
+.stage,.cvw,.cv-head,.tools,.panel,.side{-webkit-user-select:none;user-select:none}
+.stage .ied,.stage [contenteditable=true],.panel input,.panel textarea,.ins-p input,.modal input,.modal textarea{-webkit-user-select:text;user-select:text}
+.panel,.stage{scrollbar-gutter:stable}
+.panel{overflow-anchor:none}
+html,body,button,input,textarea,select,.el{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}

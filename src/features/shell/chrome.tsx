@@ -4,7 +4,7 @@ const KEY='igp.fold';
 const load=():string[]=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
 const save=(a:string[])=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch{/* память недоступна */}};
 /** Секции правой панели сворачиваются по клику на заголовок; состояние помнится */
-export function useSecFold(){useEffect(()=>{
+export function useSecFold(){useEffect(()=>{if(1)return;
 const apply=()=>{const shut=load();document.querySelectorAll<HTMLElement>('.panel .sec').forEach(sec=>{const h=sec.querySelector(':scope>h4');if(!h)return;h.setAttribute('role','button');h.setAttribute('tabindex','0');const k=(h.textContent||'').split(':')[0].split('·')[0].trim();const on=shut.includes(k);sec.classList.toggle('shut',on);h.setAttribute('aria-expanded',String(!on))})};
 const flip=(h:Element)=>{const sec=h.parentElement;if(!sec)return;const k=(h.textContent||'').split(':')[0].split('·')[0].trim();const a=load();const i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);save(a);apply()};
 const click=(e:MouseEvent)=>{const h=(e.target as HTMLElement).closest('.panel .sec>h4');if(h)flip(h)};
