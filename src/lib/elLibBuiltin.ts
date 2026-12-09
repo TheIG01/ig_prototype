@@ -46,6 +46,8 @@ c.tx('Шаг 2 из 2',400,0,360,13);c.tx('Куда отправить расч�
 ['Пунктирная линия','Разделители',['линия','пунктир'],c=>c.add('line',0,0,560,0,'',{stroke:'#CBD2DE',sw:2,dash:'dashed'})],
 ['Линия с заголовком','Разделители',['заголовок','секция'],c=>{c.add('line',0,12,200,0,'',{stroke:'#CBD2DE',sw:1});c.tx('Как мы работаем',216,0,200,16,{b:true,al:'c'});c.add('line',432,12,200,0,'',{stroke:'#CBD2DE',sw:1})}]];
 
+/** наборы из нескольких кадров (шаги формы): в превью показывается только первый кадр заданной ширины */
+const PV:Record<string,number>={'Форма в два шага':360};
 let cache:LibItem[]|null=null;
 /** готовые наборы собираются один раз; id стабильные, чтобы работали «недавние» */
-export const builtinItems=():LibItem[]=>cache??(cache=[...DEFS,...NEW_DEFS].map(([name,cat,tags,fn],i)=>{const c=ctx();fn(c);const p=pack(c.els)!;return{id:'b'+i,name,cat,tags,w:p.w,h:p.h,els:p.els,ts:0}}));
+export const builtinItems=():LibItem[]=>cache??(cache=[...DEFS,...NEW_DEFS].map(([name,cat,tags,fn],i)=>{const c=ctx();fn(c);const p=pack(c.els)!;const pv=PV[name];return{id:'b'+i,name,cat,tags,w:p.w,h:p.h,els:p.els,ts:0,...(pv?{pv}:{})}}));

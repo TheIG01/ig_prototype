@@ -1,5 +1,6 @@
-import {useMemo,useState,useSyncExternalStore} from 'react';import {useLive} from '../../lib/live';
-import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,ArrowUp,ArrowDown,Copy,Trash2,Smartphone,LayoutTemplate,Search,Plus,Paintbrush,ClipboardPaste} from 'lucide-react';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
+import {StatesSec,RevealSec} from './StSec';
+import {ActSec} from './ActSec';import {useMemo,useState,useSyncExternalStore} from 'react';import {useLive} from '../../lib/live';
+import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,ArrowUp,ArrowDown,Copy,Trash2,Smartphone,LayoutTemplate,Search,Plus,Paintbrush,ClipboardPaste,AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal} from 'lucide-react';import {Seg,Toggle} from '../../ui-kit';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
 import {useStore,FW} from '../../store';
 import type {El,Dev,Block} from '../../store';
 import {SHAPES,MOCKS,BULLETS,ROLES,FONTS,NAME_NEW,resolve} from '../../lib/art';
@@ -50,7 +51,7 @@ const alV=(m:'t'|'m'|'b')=>set({y:Math.max(0,m==='t'?0:m==='m'?Math.round((bh-eh
 const canHug=t==='text'||t==='btn'||t==='input';
 const isT=t==='text';const wH=e.hug==='w'||e.hug==='b';const hH=e.hug==='h'||e.hug==='b'||(isT&&e.hug==='w');
 const setHug=(w:boolean,h:boolean)=>{const k:El['hug']=isT?(w?'w':h?'h':undefined):w&&h?'b':w?'w':h?'h':undefined;set({hug:k,mh:k&&k!=='w'&&!isT?(e.mh??e.h):undefined})};
-const hugRow=canHug?<div className="hugg" title="Hug: размер сам подстраивается под текст, отступы сохраняются. Fixed: размер задаёшь ты"><div className="hg"><span>Ширина</span><div className="seg hug">{([[true,'Hug'],[false,'Fixed']] as const).map(([v,l])=><button key={l} className={wH===v?'on':''} onClick={()=>setHug(v,hH&&!(isT&&v))}>{l}</button>)}</div></div><div className="hg"><span>Высота</span><div className="seg hug">{([[true,'Hug'],[false,'Fixed']] as const).map(([v,l])=><button key={l} className={hH===v?'on':''} onClick={()=>setHug(wH&&!(isT&&!v),v)}>{l}</button>)}</div></div></div>:null;
+const hugRow=canHug?<div className="k-field" title="Hug: размер сам подстраивается под текст, отступы сохраняются. Fixed: размер задаёшь ты"><span>Ширина</span><Seg value={wH} items={[[true,'Hug'],[false,'Fixed']] as const} onChange={v=>setHug(v,hH&&!(isT&&v))}/><span>Высота</span><Seg value={hH} items={[[true,'Hug'],[false,'Fixed']] as const} onChange={v=>setHug(wH&&!(isT&&!v),v)}/></div>:null;
 const ARR=t==='shape'&&['arr1','arr2','elbow','arc'].includes(e.sh??'');
 const hasFill=!ARR&&(t==='shape'||t==='rect'||t==='btn'||t==='input'||t==='mock'||t==='img');
 const hasStroke=t==='line'||t==='shape'||t==='rect'||t==='btn'||t==='input'||t==='mock';
@@ -63,10 +64,9 @@ const sizes=[...new Set([12,13,14,16,18,20,24,32,40,48,56,72,r.fs??16])].sort((a
 return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Элемент</span><button className="btn ic" onClick={()=>s.setBlock(b.id)} aria-label="Снять выделение"><X size={14}/></button></div>
 <PanelTabs/><div className="sec"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={14}/>Блок: {b.title}</button></div>
 <Sec t="Положение и размер"><div className="grid2">{num('x','X')}{num('y','Y')}{num('w','Ш')}{num('h','В')}</div>
-<div className="btnrow">{(['Влево','Центр','Вправо'] as const).map((l,i)=><button key={l} className="btn" title="Выровнять по ширине блока" onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}>{l}</button>)}</div>
-<div className="btnrow">{([['t','Сверху'],['m','Середина'],['b','Снизу']] as const).map(([k,l])=><button key={k} className="btn" title="Выровнять по высоте блока" onClick={()=>alV(k)}>{l}</button>)}</div>
-<div className="mgh">Отступы до краёв блока</div><div className="grid2">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}
-<button className="btn" title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onClick={()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})}}>К шкале 4 px</button></Sec>
+<div className="k-al">{([[AlignStartVertical,'Влево',0],[AlignCenterVertical,'По центру по горизонтали',1],[AlignEndVertical,'Вправо',2]] as const).map(([I,l,i])=><button key={l} type="button" title={l+' (по ширине блока)'} onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}><I size={15}/></button>)}{([[AlignStartHorizontal,'Сверху','t'],[AlignCenterHorizontal,'По центру по вертикали','m'],[AlignEndHorizontal,'Снизу','b']] as const).map(([I,l,k])=><button key={k} type="button" title={l+' (по высоте блока)'} onClick={()=>alV(k)}><I size={15}/></button>)}</div>
+<div className="mgh">Отступы до краёв блока</div><div className="k-mg">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}
+<Toggle checked={false} title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onChange={v=>{if(v)(()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})})()}}>Привязать к шкале 4 px</Toggle></Sec>
 <RotSec e={e} set={set}/><ScaleSec dev={dev} ids={[e.id]}/><SlotSec e={e} b={b} set={set}/>
 
 <LayPanel dev={dev} ids={[e.id]} single/>
@@ -97,10 +97,8 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {t==='icon'&&<Sec t="Цвет иконки"><Color label="Цвет" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/><Range label="Линия" value={e.sw??2} min={1} max={4} step={.25} onChange={v=>set({sw:v})}/></Sec>}
 {hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
 <FxSec e={e} set={set}/>
-{(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
-{<Sec t="Действия"><label className="fld"><span>Действие при нажатии</span><select className="inp" value={e.act?.k??''} onChange={ev=>{const k=ev.target.value as 'show'|'hide'|'toggle'|'';set({act:k?{k,target:e.act?.target??b.els[dev].find(x=>x.id!==e.id)?.id??''}:undefined})}}><option value="">Нет (обычное поведение)</option><option value="show">Показать элемент</option><option value="hide">Скрыть элемент</option><option value="toggle">Показать / скрыть</option></select></label>
-<label className="fld"><span>Какой элемент</span><select className="inp" value={e.act?.target??''} onChange={ev=>set({act:ev.target.value?{k:e.act?.k??'show',target:ev.target.value}:undefined})}><option value="">Не выбран</option>{b.els[dev].filter(x=>x.id!==e.id).map((x,i)=><option key={x.id} value={x.id}>{(x.text||NM[x.t]||x.t).slice(0,48)} · {i+1}</option>)}</select></label>
-<p className="hint">Например: настрой кнопку «Продолжить» на показ следующего шага. Сначала отметь целевой элемент как скрытый при открытии страницы.</p></Sec>}
+{(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}{!e.tg&&<StatesSec e={e} set={set}/>}<RevealSec e={e} set={set}/>
+{<Sec t="Действия"><ActSec e={e} b={b} els={b.els[dev]} set={set}/></Sec>}
 {e.t!=='line'&&<Sec t="Показ при открытии"><label className="chk"><input type="checkbox" checked={!!e.h0} onChange={ev=>set({h0:ev.target.checked?1:undefined})}/><span>Скрыть до действия</span></label><p className="hint">Элемент появится после действия другой кнопки, если она настроена на его показ.</p></Sec>}
 
 {e.tg?.startsWith('ch_')&&(()=>{const g=e.tg.split(':')[0];const sib=b.els[dev].filter(x=>x.tg?.startsWith(g+':'));const isDef=sib.some(x=>x.dc)?!!e.dc:e.tg.endsWith(':0');

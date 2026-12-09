@@ -74,3 +74,16 @@
 .lgh .lgb{opacity:0;transition:opacity var(--t-fast)}.lgh:hover .lgb,.lgh:focus-within .lgb{opacity:1}
 @media (pointer:coarse){.lgh .lgb{opacity:1}}
 .pchint{font-size:12px}
+
+/* режим «Список»: строки без превью, превью — по наведению */
+.libm.lst .pg{display:flex;flex-direction:column;gap:6px}
+.libm.lst .pcw{width:100%;max-width:none}
+.libm.lst .pc{flex-direction:row;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 14px;text-align:left}
+.libm.lst .pc .th{display:none}
+.libm.lst .pc>span:first-of-type{flex:1;min-width:0}
+.libm.lst .pc{justify-content:flex-start}.libm.lst .pc>span{text-align:left;flex:1}.libm.lst .pc>span+span{flex:none}
+/* S14: перетаскивание карточки библиотеки на холст */
+body.lib-drag .modal{opacity:0;pointer-events:none;transition:opacity .15s}
+.ldz{position:absolute;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:center;border:2px dashed var(--acc,#6c5ce7);border-radius:8px;background:color-mix(in srgb,var(--acc,#6c5ce7) 8%,transparent);color:var(--acc,#6c5ce7);font:600 calc(13px/var(--z,1)) system-ui;opacity:.55}
+.ldz.on{opacity:1;background:color-mix(in srgb,var(--acc,#6c5ce7) 22%,transparent)}
+.ldz span{pointer-events:none}

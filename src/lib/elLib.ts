@@ -3,7 +3,7 @@ import {useSyncExternalStore} from 'react';
 import type {El} from '../store';
 import {uid} from './uid';
 
-export interface LibItem{id:string;name:string;cat:string;tags:string[];w:number;h:number;els:El[];ts:number}
+export interface LibItem{id:string;name:string;cat:string;tags:string[];w:number;h:number;els:El[];ts:number;pv?:number}
 const KEY='ig.elib.v1',RKEY='ig.elib.recent',VER=1;
 const num=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
 const okEl=(e:unknown):e is El=>!!e&&typeof e==='object'&&typeof (e as El).t==='string'&&['x','y','w','h'].every(k=>num((e as unknown as Record<string,unknown>)[k]));

@@ -1,8 +1,10 @@
+import {hk} from '../../lib/hotkeys';
 import {useState,useRef,useEffect,lazy,Suspense} from 'react';
+import {useLibDrag} from '../../lib/libDrag';
 import Onboard from './Onboard';
 const ago=(ts:number)=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return'только что';if(m<60)return m+' мин назад';const h=Math.round(m/60);if(h<24)return h+' ч назад';const d=Math.round(h/24);return d<8?d+' дн. назад':new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
 import {parseTags} from '../../lib/elLib';import {TplUpdate} from '../blocks/TplUpdate';import {useTplUpd} from '../../lib/tplInstUi';
-import {LayersTab} from './LayersTab';import {useLayerUi} from '../../lib/layerUi';
+import {LayersTab} from './LayersTab';import {useLayerUi} from '../../lib/layerUi';import {HELP} from '../../lib/hotkeys';import {HistBody} from './HistBody';
 import {Plus,FileText,AppWindow,X,Download,Upload,Monitor,Tablet,Smartphone,Menu,BookmarkPlus,Undo2,Redo2,Settings,ArrowUp,ArrowDown,Copy,Sparkles,PanelLeft,Keyboard,Search,ChevronLeft,Pencil,LayoutTemplate,Eye,Share2,ListChecks,Mail,BookOpen,Command,MoreHorizontal,Camera,Network,Replace,Library,PanelRight,Minimize2,Maximize2} from 'lucide-react';
 import {useSecFold,Crumbs,KeysBody,SideGrip} from './chrome';
 import {useStore,PRESETS,FW,onDev} from '../../store';
@@ -25,19 +27,10 @@ import {BlockPicker,ContentPanel,Thumb} from '../blocks/blocks';import {runPageS
 import {Canvas,RightPanel} from '../canvas/Canvas';
 import {Preview} from '../preview/Preview';import {PopupSettings} from './PopupSettings';
 import {buildHtml} from '../../lib/share';
-type Modal=''|'proj'|'sheet'|'block'|'type'|'set'|'ren'|'keys'|'cmd'|'rst'|'tpl'|'imp'|'add'|'share'|'pdf'|'check'|'letter'|'guide'|'ai'|'snap'|'map'|'find'|'more'|'share-old';
+type Modal=''|'proj'|'sheet'|'block'|'type'|'set'|'ren'|'keys'|'hist'|'cmd'|'rst'|'tpl'|'imp'|'add'|'share'|'pdf'|'check'|'letter'|'guide'|'ai'|'snap'|'map'|'find'|'more'|'share-old';
 const FORMS:Modal[]=['proj','sheet','block','type','ren','tpl'];
 const TITLE:Record<string,string>={proj:'Новый проект',sheet:'Новый лист',block:'Новый блок',type:'Сохранить как тип сайта',ren:'Переименовать',tpl:'Сохранить блок как шаблон'};
 const DEVS:Dev[]=['desktop','tablet','mobile'];
-const HELP:[string,[string,string][]][]=[
-['Инструменты',[['V','Выбор'],['T','Текст'],['R','Прямоугольник'],['B','Кнопка'],['F','Фрейм (Ctrl+Alt+G: во фрейм)'],['U','Поле ввода'],['I','Изображение'],['L','Линия'],['O','Круг']]],
-['Комментарии',[['C','Режим комментариев: клик по холсту ставит пин'],['Esc','Закрыть ветку и режим']]],
-['Библиотека элементов',[['Alt+2 или Shift+I','Открыть'],['Ctrl+Alt+K','Сохранить выделенное'],['Ctrl+Alt+B','Отсоединить от библиотеки']]],
-['Правка',[['Ctrl+Z','Отменить'],['Ctrl+Shift+Z','Повторить'],['Ctrl+C / X / V','Копировать, вырезать, вставить'],['Ctrl+D','Дублировать'],['Ctrl+Alt+C / V','Копировать и вставить стиль'],['Shift+H / V','Отразить выбранное слева направо / сверху вниз'],['Ctrl+Shift+стрелки','Перенести выбранное на другую сторону блока'],['Alt+Shift+H / V','Равные промежутки (от трёх элементов)'],['Alt+A / D / W / S / H / V','Выровнять влево, вправо, вверх, вниз, по центру'],['Shift+X','Поменять заливку и обводку'],['Alt+/','Убрать заливку'],['Shift+/','Убрать обводку'],['1 … 9, 0','Прозрачность 10% … 90%, 0 это 100%'],['Shift при масштабе','Сохранять пропорции'],['Alt при масштабе','Менять размер от центра'],['Alt + перетаскивание','Скопировать элемент'],['Ctrl+Alt+Shift+H / V','Равные промежутки (от трёх элементов)'],['Delete','Удалить'],['Двойной клик / Enter','Править текст прямо на элементе'],['Esc / Ctrl+Enter','Закончить правку текста'],['Tab','Следующий элемент'],['Esc','Снять выделение'],['Shift+клик','Добавить в выделение или убрать'],['Рамка по пустому месту','Выделить несколько'],['Ctrl+A','Выделить всё в блоке'],['Ctrl+G / Ctrl+Shift+G','Сгруппировать / разгруппировать'],['Ctrl+клик','Элемент внутри группы'],['Alt+перетаскивание','Копия элемента'],['Shift+A','Авто-лейаут: включить или убрать'],['Ctrl+перетаскивание','Переставить элемент внутри авто-лейаута'],['Удерживать Alt','Расстояния до соседних элементов и краёв блока'],['Alt+A / D / W / S','Выровнять влево / вправо / вверх / вниз'],['Alt+H / V','Выровнять по центру'],['Ctrl+Alt+H / V','Равные промежутки'],['Shift+угол','Менять размер с пропорциями'],['Ctrl+R','Переименовать слой'],['Enter / Shift+Enter','В группу / на уровень выше'],['Ctrl+Alt+A','Выделить такие же'],['Ctrl+Shift+A','Выделить всё, кроме выбранного']]],
-['Блоки',[['A','Добавить блок: с нуля или из библиотеки'],['Enter','Войти в блок (редактировать)'],['Ctrl+Enter','Сохранить и выйти из блока'],['Alt+↑ / ↓','Блок выше / ниже'],['Ctrl+D','Дублировать блок или элемент'],['Esc','Шаг вверх: элемент → блок → ничего']]],
-['Текст (двойной клик по тексту)',[['Ctrl+B / I / U','Жирный, курсив, подчёркнутый'],['Ctrl+Shift+X','Зачёркнутый'],['Ctrl+K','Ссылка на выделенное слово'],['Enter','Новая строка'],['Ctrl+Enter или Esc','Закончить правку']]],
-['Положение',[['Ctrl+B','Жирный текст (элемент целиком)'],['Стрелки','Сдвиг на 1 px'],['Shift+стрелки','Сдвиг на 10 px (шаг меняется в Настройках)'],['Shift при перетаскивании','Двигать строго по одной оси'],['Alt при перетаскивании','Без привязки'],['Ctrl+]','Слой выше'],['Ctrl+[','Слой ниже'],['Ctrl+Shift+]','На передний план'],['Ctrl+Shift+[','На задний план']]],
-['Вид и команды',[['P','Просмотр для заказчика'],['Пробел + перетаскивание','Панорама'],['Ctrl + колесо','Масштаб'],['+ / −','Масштаб'],['Shift+0','100%'],['Shift+1','Вписать'],['Shift+2','Приблизить выделенное'],['Shift+R','Линейки'],["Ctrl+'",'Точечная сетка'],['Ctrl+;','Направляющие'],["Ctrl+Shift+'",'Колонки'],['Alt+Shift+1 / 2 / 3','Desktop, Tablet, Mobile'],['Alt+1 или Alt+L','Панель «Слои»'],['Alt+8','Свойства элемента'],['Shift+H / Shift+V','Отразить элемент или группу'],['Ctrl+\\','Панель проектов'],['Ctrl+Shift+\\','Правая панель: скрыть или показать'],['Ctrl+.','Режим фокуса: только холст'],['Ctrl+K','Команды'],['?','Горячие клавиши']]]];
 try{const pw=localStorage.getItem('igp.pw');if(pw)document.documentElement.style.setProperty('--pw',pw+'px')}catch{/* память недоступна */}
 /** тонкая линия слева от правой панели: потяни, чтобы изменить ширину; двойной клик: вернуть */
 function PanelGrip(){const down=(e:React.PointerEvent)=>{e.preventDefault();const p=document.querySelector<HTMLElement>('.work>.panel');if(!p)return;const sx=e.clientX,w0=p.offsetWidth,r=document.documentElement;let w=w0;
@@ -53,7 +46,7 @@ const [modal,setModal]=useState<Modal>('');const [name,setName]=useState('');con
 const [ren,setRen]=useState<{k:'proj'|'sheet';id:string}|null>(null);const [q,setQ]=useState('');const [ci,setCi]=useState(0);const [pend,setPend]=useState<File|null>(null);const [outline,setOutline]=useState('');const [after,setAfter]=useState<string|undefined>(undefined);const [pv,setPv]=useState('');const [group,setGroup]=useState('');const [tagsIn,setTagsIn]=useState('');const [descIn,setDescIn]=useState('');const updId=useTplUpd();const [whole,setWhole]=useState(false);
 const file=useRef<HTMLInputElement>(null);
 const types=[...PRESETS,...d.siteTypes];
-const close=()=>{setModal('');setName('');setRen(null);setQ('');setCi(0);setPend(null);setOutline('');setGroup('');setTagsIn('');setDescIn('')};
+const close=()=>{setModal('');setName('');setRen(null);setQ('');setCi(0);setPend(null);setOutline('');setGroup('');setTagsIn('');setDescIn('')};const ldDone=useLibDrag(x=>x.done),ldOn=useLibDrag(x=>!!x.on);useEffect(()=>{if(ldDone)close()},[ldDone]);useEffect(()=>{document.body.classList.toggle('lib-drag',ldOn);return()=>document.body.classList.remove('lib-drag')},[ldOn]);
 const openForm=(m:Modal)=>{setName('');setModal(m)};
 const openAdd=(a?:string)=>{setAfter(a);setName('');setModal('add')};
 const eb=sh?.blocks.find(b=>b.id===s.editId);const ed=!!eb;
@@ -93,7 +86,7 @@ const cmds:Cmd[]=[{l:'Новый проект',run:()=>openForm('proj')},{l:'И�
 {l:'Размер: Desktop 1440',k:'Alt+Shift+1',run:()=>setFr('desktop')},{l:'Размер: Tablet 768',k:'Alt+Shift+2',run:()=>setFr('tablet')},{l:'Размер: Mobile 390',k:'Alt+Shift+3',run:()=>setFr('mobile')},
 {l:'Отменить',k:'Ctrl+Z',run:()=>s.undo()},{l:'Повторить',k:'Ctrl+Shift+Z',run:()=>s.redo()},
 {l:'Скачать копию',run:backup},{l:'Загрузить копию',run:()=>tabMode==='ro'?toast('Проект открыт в другой вкладке: забери управление'):file.current?.click()},
-{l:'Показать или скрыть панель проектов',k:'Ctrl+\\',run:()=>setHide(v=>!v)},{l:'Показать или скрыть правую панель',k:'Ctrl+Shift+\\',run:togRp},{l:'Режим фокуса: только холст',k:'Ctrl+.',run:()=>setFocus(v=>!v)},{l:'Горячие клавиши',k:'?',run:()=>setModal('keys')},{l:'Настройки',run:()=>setModal('set')},{l:'Версии проекта (снимки)',run:()=>setModal('snap')},
+{l:'Показать или скрыть панель проектов',k:'Ctrl+\\',run:()=>setHide(v=>!v)},{l:'Показать или скрыть правую панель',k:'Ctrl+Shift+\\',run:togRp},{l:'Режим фокуса: только холст',k:'Ctrl+.',run:()=>setFocus(v=>!v)},{l:'История изменений',k:'Ctrl+Alt+Z',run:()=>setModal('hist')},{l:'Горячие клавиши',k:'?',run:()=>setModal('keys')},{l:'Настройки',run:()=>setModal('set')},{l:'Версии проекта (снимки)',run:()=>setModal('snap')},
 ...d.projects.map(p=>({l:`Проект: ${p.name}`,run:()=>s.openProject(p.id)})),
 ...(pr?pr.sheets.map(x=>({l:`Лист: ${x.name}`,run:()=>s.setSheet(x.id)})):[])];
 const qw=q.trim().toLowerCase().split(/\s+/).filter(Boolean);const list=cmds.filter(c=>{const t=c.l.toLowerCase();return qw.every(w=>t.includes(w))});const cur=Math.max(0,Math.min(ci,list.length-1));
@@ -101,19 +94,21 @@ const exec=(c?:Cmd)=>{if(!c)return;close();c.run()};
 useEffect(()=>{const h=(e:KeyboardEvent)=>{
 const typing=/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)||!!(e.target as HTMLElement).isContentEditable;const mod=e.ctrlKey||e.metaKey;
 if(e.key==='Escape'&&modal){close();return}
-if(mod&&(e.code==='KeyK'||e.code==='Slash')){e.preventDefault();if(modal==='cmd')close();else{setQ('');setCi(0);setModal('cmd')}return}
-if(mod&&e.code==='KeyS'){e.preventDefault();toast('Сохраняется автоматически');return}
-if(mod&&e.shiftKey&&e.code==='Backslash'){e.preventDefault();togRp();return}
-if(mod&&e.code==='Backslash'){e.preventDefault();setHide(v=>!v);return}
-if(mod&&e.code==='Period'){e.preventDefault();setFocus(v=>!v);return}
+if(hk(e,'keys')){e.preventDefault();if(modal==='keys')close();else setModal('keys');return}
+if(hk(e,'cmd')){e.preventDefault();if(modal==='cmd')close();else{setQ('');setCi(0);setModal('cmd')}return}
+if(hk(e,'save')){e.preventDefault();toast('Сохраняется автоматически');return}
+if(hk(e,'rpanel')){e.preventDefault();togRp();return}
+if(hk(e,'lpanel')){e.preventDefault();setHide(v=>!v);return}
+if(hk(e,'focus')){e.preventDefault();setFocus(v=>!v);return}
 if(pv)return;
 if(typing||(modal&&modal!=='more'))return;
-if(e.code==='KeyP'&&!mod&&!e.altKey&&!e.shiftKey){e.preventDefault();openPreview();return}
-if(mod&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?s.redo():s.undo();return}
-if(mod&&e.code==='KeyY'){e.preventDefault();s.redo();return}
-if(e.altKey&&!mod&&!e.shiftKey&&e.code==='KeyL'){e.preventDefault();setLt(v=>v==='layers'?'blocks':'layers');setHide(false);setOpen(true);return}
-if(e.altKey&&!mod&&!e.shiftKey&&e.code==='Digit8'){e.preventDefault();setHide(false);setOpen(true);setTimeout(()=>{const i=document.querySelector<HTMLInputElement>('.panel.ep input[type=number]');if(i)i.focus();else toast('Выдели элемент, чтобы открыть его свойства')},60);return}
-if(e.altKey&&!mod&&!e.shiftKey&&e.code==='Digit1'){e.preventDefault();setLt('layers');setHide(false);setOpen(true);return}
+if(hk(e,'preview')){e.preventDefault();openPreview();return}
+if(hk(e,'hist')){e.preventDefault();setModal('hist');return}
+if(hk(e,'undo')||hk(e,'redo')){e.preventDefault();e.shiftKey?s.redo():s.undo();return}
+if(hk(e,'redoY')){e.preventDefault();s.redo();return}
+if(hk(e,'layers')){e.preventDefault();setLt(v=>v==='layers'?'blocks':'layers');setHide(false);setOpen(true);return}
+if(hk(e,'props')){e.preventDefault();setHide(false);setOpen(true);setTimeout(()=>{const i=document.querySelector<HTMLInputElement>('.panel.ep input[type=number]');if(i)i.focus();else toast('Выдели элемент, чтобы открыть его свойства')},60);return}
+if(hk(e,'layers1')){e.preventDefault();setLt('layers');setHide(false);setOpen(true);return}
 if(e.altKey&&e.shiftKey&&!mod){const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0){e.preventDefault();setFr(DEVS[i]);return}}
 if(e.key==='?'&&!mod)setModal('keys')};
 addEventListener('keydown',h);return()=>removeEventListener('keydown',h)});
@@ -160,8 +155,9 @@ view==='canvas'?<Canvas dev={fr} W={FW[fr]} onAdd={openAdd}/>:<div className="fr
 <DelDialog/>{modal==='set'&&<Ask title="Настройки" onClose={close}><Suspense fallback={<div className="skel"/>}><SettingsBody onBackup={backup}/></Suspense></Ask>}
 {modal==='guide'&&<Ask title="Гид по функциям" wide onClose={close}><Suspense fallback={<div className="skel"/>}><GuideBody/></Suspense></Ask>}
 {modal==='keys'&&<Ask title="Горячие клавиши" wide onClose={close}><KeysBody help={HELP}/></Ask>}
+{modal==='hist'&&<Ask title="История изменений" onClose={close}><HistBody/></Ask>}
 {modal==='rst'&&<Ask title="Загрузить копию" onClose={close}><p className="txt">Данные на этом устройстве заменятся данными из файла «{pend?.name}». Перед этим скачай текущую копию, если она нужна</p><div className="btnrow"><button className="btn" onClick={close}>Отмена</button><button className="btn pri" onClick={restore}>Заменить данные</button></div></Ask>}
-{modal==='cmd'&&<div className="modal top" onMouseDown={e=>e.target===e.currentTarget&&close()}><div className="pal"><div className="pal-in"><Search size={16}/><input autoFocus placeholder="Команда, проект или лист" value={q} onChange={e=>{setQ(e.target.value);setCi(0)}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setCi(Math.min(cur+1,list.length-1))}else if(e.key==='ArrowUp'){e.preventDefault();setCi(Math.max(cur-1,0))}else if(e.key==='Enter'){e.preventDefault();exec(list[cur])}}}/></div>
+{modal==='cmd'&&<div className="modal cmdk" onMouseDown={e=>e.target===e.currentTarget&&close()}><div className="pal"><div className="pal-in"><Search size={16}/><input autoFocus placeholder="Команда, проект или лист" value={q} onChange={e=>{setQ(e.target.value);setCi(0)}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setCi(Math.min(cur+1,list.length-1))}else if(e.key==='ArrowUp'){e.preventDefault();setCi(Math.max(cur-1,0))}else if(e.key==='Enter'){e.preventDefault();exec(list[cur])}}}/></div>
 <div className="pal-list">{list.map((c,i)=><button key={c.l} className={i===cur?'on':''} onMouseEnter={()=>setCi(i)} onClick={()=>exec(c)}><span>{c.l}</span>{c.k&&<kbd>{c.k}</kbd>}</button>)}{!list.length&&<p className="hint">Ничего не найдено</p>}</div></div></div>}
 {modal==='add'&&<Ask title="Новый блок" onClose={close}><div className="addm"><button type="button" className="am dash" onClick={()=>{addAndEdit('Блок');close()}}><span className="amic"><Plus size={20}/></span><b>Создать с нуля</b><small>Пустой блок. Откроется редактор: рисуй элементы сам</small></button><button type="button" className="am" onClick={()=>setModal('block')}><span className="amic"><LayoutTemplate size={20}/></span><b>Из библиотеки</b><small>Готовые макеты и твои шаблоны по группам</small></button></div></Ask>}
 {(modal==='check'||modal==='letter')&&pr&&<Suspense fallback={null}><CheckDialog pr={pr} tab0={modal==='letter'?'letter':'check'} onGo={i=>{s.setSheet(i.sheetId);s.enterEdit(i.blockId);if(i.elId)s.setEl(i.elId);if(i.dev)setFr(i.dev);close()}} onClose={close}/></Suspense>}

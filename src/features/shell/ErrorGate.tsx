@@ -18,6 +18,6 @@ return<div style={box}><div style={card}>
 <button style={btn(true)} onClick={()=>this.setState({err:null})}>Попробовать снова</button>
 <button style={btn(false)} onClick={()=>location.reload()}>Перезагрузить</button>
 <button style={btn(false)} onClick={()=>void navigator.clipboard?.writeText(String(this.state.err?.stack||this.state.err?.message))}>Скопировать ошибку</button>
-<button style={btn(false)} onClick={()=>download('ig_prototype_backup.json',exportBackup(),'application/json')}>Скачать копию</button>
+<button style={btn(false)} onClick={()=>void exportBackup().then(t=>download('ig_prototype_backup.json',t,'application/json'))}>Скачать копию</button>
 <button style={btn(false)} onClick={()=>this.resetCache()}>Сбросить кэш</button>
 </div></div></div>}}

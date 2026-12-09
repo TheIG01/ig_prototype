@@ -9,12 +9,10 @@
 .top .status{flex:none;padding:4px 10px;border-radius:999px;background:#F1F5F9;white-space:nowrap}
 .top .status i{box-shadow:0 0 0 3px rgba(22,163,74,.15)}
 .top .status.s i{box-shadow:0 0 0 3px rgba(245,158,11,.2)}
-.top .vr{align-self:center}
 @container (max-width:1080px){.top .btn .tl{display:none}.top .btn:has(.tl){width:36px;padding:0;justify-content:center}}
 @container (max-width:900px){.top .crumb{display:none}}
 
 /* --- левая колонка и панель свойств --- */
-.side{gap:2px;scrollbar-width:thin}
 .side h3{margin:18px 8px 6px;text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700}
 .row{min-width:0;min-height:36px}
 .row>svg{flex:none}
@@ -28,8 +26,8 @@
 .panel .sec{border-bottom:1px solid var(--line)}
 .panel .sec:last-child{border-bottom:0}
 .panel .inp,.panel .num,.panel select{min-width:0;max-width:100%}
-.panel .grid2,.panel .grid4{min-width:0}
-.panel .grid2>*,.panel .grid4>*{min-width:0}
+.panel .grid2{min-width:0}
+.panel .grid2>*{min-width:0}
 .panel .fld{min-width:0}
 .panel .fld span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .panel .btn{max-width:100%}
@@ -79,8 +77,6 @@ textarea.inp{resize:vertical;min-height:64px}
 
 /* --- единый фокус и скроллбары --- */
 button:focus-visible,.row:focus-visible,.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:10px}
-.stage{scrollbar-width:thin}
-html{scroll-behavior:smooth}
 
 /* --- окно PDF-отчёта --- */
 .rp-sheet{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh}
@@ -127,8 +123,6 @@ html{scroll-behavior:smooth}
 :root{--fs-1:12px;--fs-2:13px;--fs-3:14px;--fs-4:16px;--fs-5:20px;--h-row:36px;--h-ctl:32px;--tap:44px}
 /* касание 44 px на сенсорных экранах */
 @media (pointer:coarse){
-.btn,.row,.tools button,.seg button,.libn button,.pcs{min-height:var(--tap)}
-.btn.ic,.tools button,.pcs{min-width:var(--tap)}
 .inp,.num,select{min-height:var(--tap);font-size:var(--fs-4)}
 }
 /* клавиатурный фокус виден везде, мышью не мешает */
@@ -178,5 +172,5 @@ button,.btn,.row,.seg button,.tools button{touch-action:manipulation;-webkit-tap
 .qsw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .qstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;margin:0 auto 8px;max-width:1100px;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 2px 10px rgba(15,23,42,.08)}
 .qstrip>b{font-size:12px;color:var(--mute);margin-right:4px}.qstrip button{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px}.qstrip button.on{background:var(--acc);border-color:var(--acc);color:#fff}.qstrip .go{margin-left:auto;background:var(--acc-s);border-color:var(--acc);color:var(--acc)}
-.qfld input[type=range],.fld input[type=range]{width:100%}
+.fld input[type=range]{width:100%}
 .qstrip.flat{box-shadow:none;border:0;padding:0;margin:0}

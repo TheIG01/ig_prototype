@@ -8,7 +8,7 @@ import {bakDone,bakDue,bakLater,bakGet,writeDir} from '../../lib/autobak';
 /** скачать копию из памяти: работает, даже когда запись в браузер не проходит */
 export async function downloadCopy(){
 const own=useTab.getState().mode==='own';
-try{const t=own?await exportCurrent(useStore.getState().data):exportBackup();
+try{const t=own?await exportCurrent(useStore.getState().data):await exportBackup();
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ig_prototype_backup.json';a.click();bakDone();
 setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 catch{toast('Копия не скачалась: попробуй ещё раз')}}

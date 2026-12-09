@@ -1,24 +1,31 @@
 import {useState,useRef,useEffect,useMemo} from 'react';
-import {Printer,X,Download,Upload,Trash2,RotateCcw} from 'lucide-react';
+import {Printer,X,Download,Upload,Trash2,RotateCcw,ChevronUp,ChevronDown,GripVertical} from 'lucide-react';
 import type {Project,Dev} from '../../store';
 import {DEVN} from '../../lib/dev';
 import {buildReport,SIZES,RC0,FONTS} from '../../lib/report';import type {PageSize,ReportMode,RepCfg} from '../../lib/report';
+import {EXTRA} from '../../lib/repExtra';import {loadSnaps,ofProject,fmtAt} from '../../lib/snaps';import type {Snap} from '../../lib/snaps';
 import {useUi} from '../../lib/ui';import {toast} from '../../lib/toast';
 const VK='igp.rver',CK='igp.rcfg',PK='igp.rpre';
 const fix=(c:RepCfg):RepCfg=>({...c,cols:Array.isArray(c.cols)?c.cols:RC0.cols});
 const loadC=():RepCfg=>{try{return fix({...RC0,...JSON.parse(localStorage.getItem(CK)||'{}')})}catch{return{...RC0}}};
 const loadP=():Record<string,RepCfg>=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch{return{}}};
-type Tab='content'|'cover'|'brand'|'look';
-const TABS:[Tab,string][]=[['content','Содержимое'],['cover','Обложка'],['brand','Бренд'],['look','Вид']];
+type Tab='content'|'sect'|'cover'|'brand'|'look';
+const XK='igp.rx';interface XS{extra:string[];pre:string[];next:string;terms:string}
+const loadX=():XS=>{try{const o=JSON.parse(localStorage.getItem(XK)||'{}');return{extra:Array.isArray(o.extra)?o.extra.filter((k:unknown)=>EXTRA.some(e=>e[0]===k)):[],pre:Array.isArray(o.pre)?o.pre.filter((k:unknown)=>EXTRA.some(e=>e[0]===k)):[],next:typeof o.next==='string'?o.next:'',terms:typeof o.terms==='string'?o.terms:''}}catch{return{extra:[],pre:[],next:'',terms:''}}};
+const TABS:[Tab,string][]=[['content','Содержимое'],['sect','Разделы'],['cover','Обложка'],['brand','Бренд'],['look','Вид']];
 /** окно PDF-отчёта: настройки слева (4 вкладки), живой предпросмотр справа, печать в PDF */
 export function ReportDialog({pr,dev,onClose}:{pr:Project;dev:Dev;onClose:()=>void}){
 const [size,setSize]=useState<PageSize>('a4');const [d,setD]=useState<Dev>(dev);const [notes,setNotes]=useState(false);const [mode,setMode]=useState<ReportMode>('full');const [toc,setToc]=useState(true);const [sty,setSty]=useState(true);const [par,setPar]=useState(true);const [txt,setTxt]=useState(true);const [tbl,setTbl]=useState(true);
 const [tab,setTab]=useState<Tab>('content');const [C,setC]=useState<RepCfg>(loadC);const [pre,setPre]=useState(loadP);
 const [ver,setVer]=useState(()=>{try{return localStorage.getItem(VK)||'1.0'}catch{return'1.0'}});
+const [XQ,setX]=useState<XS>(loadX);const [snaps,setSnaps]=useState<Snap[]>([]);const [oldId,setOldId]=useState('');const [drag,setDrag]=useState('');
 const [pick,setPick]=useState<string[]>(()=>pr.sheets.map(s=>s.id));
+useEffect(()=>{let on=true;loadSnaps().then(a=>{if(on)setSnaps(ofProject(a,pr.id))}).catch(()=>{});return()=>{on=false}},[pr.id]);
+useEffect(()=>{try{localStorage.setItem(XK,JSON.stringify(XQ))}catch{/* ok */}},[XQ]);
+const old=snaps.find(x=>x.id===oldId);
 const ui=useUi();const fr=useRef<HTMLIFrameElement>(null);const pane=useRef<HTMLDivElement>(null);const lf=useRef<HTMLInputElement>(null);const jf=useRef<HTMLInputElement>(null);const jf2=useRef<HTMLInputElement>(null);const [z,setZ]=useState(.7);const [html,setHtml]=useState('');const [err,setErr]=useState('');
 const set=(k:keyof RepCfg,v:unknown)=>setC(c=>({...c,[k]:v}));
-useEffect(()=>{const t=setTimeout(()=>{try{setHtml(buildReport(pr,{size,dev:d,notes,sheets:pick,ver:ver.trim()||'1.0',mode,toc,style:sty,params:par,texts:txt,table:tbl,cfg:C}));setErr('')}catch(e){setErr(e instanceof Error?e.message:'Не получилось собрать отчёт')}},150);return()=>clearTimeout(t)},[pr,size,d,notes,pick,ver,mode,toc,sty,par,txt,tbl,C,ui.ag,ui.ty]);
+useEffect(()=>{const t=setTimeout(()=>{try{setHtml(buildReport(pr,{size,dev:d,notes,sheets:pick,ver:ver.trim()||'1.0',mode,toc,style:sty,params:par,texts:txt,table:tbl,cfg:C,extra:XQ.extra,xpre:XQ.pre,next:XQ.next,terms:XQ.terms,old:old?{name:old.name,p:old.p}:undefined}));setErr('')}catch(e){setErr(e instanceof Error?e.message:'Не получилось собрать отчёт')}},150);return()=>clearTimeout(t)},[pr,size,d,notes,pick,ver,mode,toc,sty,par,txt,tbl,C,XQ,old,ui.ag,ui.ty]);
 useEffect(()=>{try{localStorage.setItem(VK,ver)}catch{/* хранилище недоступно */}},[ver]);
 useEffect(()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch{/* логотип мог не влезть */}},[C]);
 useEffect(()=>{const f=()=>{const w=pane.current?.clientWidth;if(w)setZ(Math.min(1,Math.max(.3,(w-24)/SIZES[size].w)))};f();addEventListener('resize',f);return()=>removeEventListener('resize',f)},[size]);
@@ -36,6 +43,15 @@ w.addEventListener('afterprint',kill);setTimeout(()=>{w.focus();w.print();setTim
 f.srcdoc=html;document.body.appendChild(f)};
 const tgl=(id:string)=>setPick(a=>a.includes(id)?a.filter(x=>x!==id):[...a,id]);
 const none=!pick.length;
+const setXk=(extra:string[])=>setX(x=>({...x,extra}));
+const mv=(k:string,dir:-1|1)=>setX(x=>{const a=[...x.extra];const i=a.indexOf(k);const j=i+dir;if(i<0||j<0||j>=a.length)return x;[a[i],a[j]]=[a[j],a[i]];return{...x,extra:a}});
+const tgX=(k:string)=>setX(x=>({...x,extra:x.extra.includes(k)?x.extra.filter(v=>v!==k):[...x.extra,k]}));
+const dropOn=(to:string)=>{if(!drag||drag===to)return;setX(x=>{if(!x.extra.includes(drag)||!x.extra.includes(to))return x;const a=x.extra.filter(v=>v!==drag);a.splice(a.indexOf(to),0,drag);return{...x,extra:a}});setDrag('')};
+const PRE:[string,string,()=>void][]=[
+['Короткий','Только макеты страниц, карта сайта и статусы',()=>{setMode('pages');setToc(true);setSty(false);setXk(['map','status']);set('sign',false)}],
+['Полный','Всё: макеты, параметры, квиз, вопросы, шаги',()=>{setMode('full');setToc(true);setSty(true);setXk(['goal','map','status','popups','quiz','ask','next','terms']);set('sign',false)}],
+['Для согласования','Макеты, статусы, вопросы, шаги и подписи',()=>{setMode('pages');setToc(true);setSty(false);setXk(['status','ask','next','terms']);set('sign',true)}]];
+const xOrder=[...XQ.extra,...EXTRA.map(e=>e[0]).filter(k=>!XQ.extra.includes(k))];
 /* --- маленькие конструкторы полей (функции, а не компоненты, чтобы не терять фокус) --- */
 const tx=(l:string,k:keyof RepCfg,ph='',area=false)=><><label className="rp-l">{l}</label>{area?<textarea className="inp" rows={3} value={String(C[k])} placeholder={ph} onChange={e=>set(k,e.target.value)}/>:<input className="inp" value={String(C[k])} placeholder={ph} onChange={e=>set(k,e.target.value)}/>}</>;
 const sg=(l:string,k:keyof RepCfg,o:[string,string][])=><><label className="rp-l">{l}</label><div className="seg hug">{o.map(([v,n])=><button key={v} className={C[k]===v?'on':''} onClick={()=>set(k,v)}>{n}</button>)}</div></>;
@@ -55,7 +71,7 @@ return<div className="modal" onMouseDown={e=>e.target===e.currentTarget&&onClose
 <div className="rp"><div className="rp-o">
 <div className="seg hug" style={{marginBottom:6}}>{TABS.map(([k,l])=><button key={k} className={tab===k?'on':''} onClick={()=>setTab(k)}>{l}</button>)}</div>
 {tab==='content'&&<>
-<label className="rp-l">Размер страницы</label><div className="seg">{(['a4','letter'] as const).map(k=><button key={k} className={size===k?'on':''} onClick={()=>setSize(k)}>{SIZES[k].name}</button>)}</div>
+<label className="rp-l">Размер страницы</label><div className="seg">{(['a4','letter','wide'] as const).map(k=><button key={k} className={size===k?'on':''} onClick={()=>setSize(k)}>{SIZES[k].name}</button>)}</div>
 <label className="rp-l">Размер экрана</label><div className="seg">{(['desktop','tablet','mobile'] as const).map(k=><button key={k} className={d===k?'on':''} onClick={()=>setD(k)}>{DEVN[k]}</button>)}</div>
 <label className="rp-l">Версия отчёта</label><input className="inp" maxLength={12} value={ver} onChange={e=>setVer(e.target.value)}/>
 <label className="rp-l">Что в отчёте</label><div className="seg hug">{([['full','Полный'],['pages','Макеты по страницам']] as const).map(([k,l])=><button key={k} className={mode===k?'on':''} onClick={()=>setMode(k)}>{l}</button>)}</div>
@@ -74,6 +90,17 @@ return<div className="modal" onMouseDown={e=>e.target===e.currentTarget&&onClose
 {ck('Страница согласования (подписи)','sign')}</div>
 {rg('Высота макета блока','shot',25,85,'% страницы')}
 <label className="rp-l">Листы в отчёте</label><div className="rp-sh">{pr.sheets.map(s=><label key={s.id} className="rp-c"><input type="checkbox" checked={pick.includes(s.id)} onChange={()=>tgl(s.id)}/><span>{s.kind==='popup'?'Попап: ':''}{s.name}</span></label>)}</div>
+</>}
+{tab==='sect'&&<>
+<label className="rp-l">Шаблон отчёта</label><div className="seg hug">{PRE.map(([n,t,f])=><button key={n} title={t} onClick={f}>{n}</button>)}</div>
+<p className="txt" style={{margin:'6px 0 0',fontSize:12}}>Шаблон выставляет режим, разделы и страницу подписей. Дальше можно поправить галочками.</p>
+<label className="rp-l" style={{marginTop:10}}>Разделы отчёта (порядок — перетаскиванием или стрелками; у каждого можно выбрать: до экранов или после)</label>
+<div className="rp-sh" style={{maxHeight:'none'}}>{xOrder.map(k=>{const on=XQ.extra.includes(k);const lb=EXTRA.find(e=>e[0]===k)?.[1]||k;return<div key={k} className="rp-c" draggable={on} onDragStart={()=>setDrag(k)} onDragOver={e=>{if(on&&drag)e.preventDefault()}} onDrop={()=>dropOn(k)} style={{justifyContent:'space-between',gap:6,opacity:drag===k?.5:1}}>
+<span style={{display:'flex',alignItems:'center',gap:6,flex:1}}>{on&&<GripVertical size={14} style={{cursor:'grab',flex:'none'}}/>}<input type="checkbox" checked={on} onChange={()=>tgX(k)}/><span>{lb}</span></span>
+{on&&<span style={{display:'flex',gap:2,alignItems:'center'}}><button type="button" className="btn" style={{padding:'0 8px',minHeight:26,fontSize:12}} title="Где поставить раздел: до экранов или после них" aria-label={'Положение раздела «'+lb+'»: '+(XQ.pre.includes(k)?'до экранов':'после экранов')} onClick={()=>setX(x=>({...x,pre:x.pre.includes(k)?x.pre.filter(v=>v!==k):[...x.pre,k]}))}>{XQ.pre.includes(k)?'До экранов':'После экранов'}</button><button className="btn ic" title="Выше" aria-label="Выше" onClick={()=>mv(k,-1)}><ChevronUp size={14}/></button><button className="btn ic" title="Ниже" aria-label="Ниже" onClick={()=>mv(k,1)}><ChevronDown size={14}/></button></span>}</div>})}</div>
+{XQ.extra.includes('diff')&&<><label className="rp-l">Сравнить с версией («до/после»)</label><select className="inp" value={oldId} onChange={e=>setOldId(e.target.value)}><option value="">— выбери снимок —</option>{snaps.map(sn=><option key={sn.id} value={sn.id}>{sn.name} · {fmtAt(sn.at)}</option>)}</select>{!snaps.length&&<p className="txt" style={{margin:'6px 0 0',fontSize:12}}>Снимков нет. Зафиксируй версию в меню «Версии».</p>}</>}
+{XQ.extra.includes('next')&&<><label className="rp-l">Текст «Следующие шаги»</label><textarea className="inp" rows={4} value={XQ.next} placeholder={'1. Согласовать структуру\n2. Утвердить тексты\n3. Перейти к дизайну'} onChange={e=>setX(x=>({...x,next:e.target.value}))}/></>}
+{XQ.extra.includes('terms')&&<><label className="rp-l">Текст «Сроки и стоимость»</label><textarea className="inp" rows={4} value={XQ.terms} placeholder={'Срок: 10 рабочих дней\nСтоимость: 000 000 ₽\nОплата: 50% предоплата'} onChange={e=>setX(x=>({...x,terms:e.target.value}))}/></>}
 </>}
 {tab==='cover'&&<>
 {sg('Стиль обложки','cover',[['classic','Классика'],['band','Плашка'],['dark','Тёмная'],['center','По центру']])}

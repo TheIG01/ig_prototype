@@ -29,7 +29,7 @@ export const linkOk=(s?:string):boolean=>{const l=parseLink(s);return !!l&&!!l.v
 /** ссылка элемента: новая `ln` или старый переход `go` на лист */
 export const linkOf=(e:{ln?:string;go?:string}):string|undefined=>e.ln!==undefined?e.ln:e.go?mkLink('sheet',e.go):undefined;
 /** настоящий адрес для внешних ссылок */
-export const hrefOf=(l:{k:LK;v:string}):string=>{const v=l.v.trim();return l.k==='tel'?'tel:'+v.replace(/[^\d+]/g,''):l.k==='mail'?'mailto:'+v:/^[a-z][a-z0-9+.-]*:/i.test(v)?v:'https://'+v};
+export const hrefOf=(l:{k:LK;v:string}):string=>{const v=l.v.trim();if(l.k==='url'&&v.charAt(0)==='#')return v;return l.k==='tel'?'tel:'+v.replace(/[^\d+]/g,''):l.k==='mail'?'mailto:'+v:/^[a-z][a-z0-9+.-]*:/i.test(v)?v:'https://'+v};
 /** описание ссылки для ТЗ: nm — имена листов и блоков по id */
 export function linkInfo(s:string|undefined,nm:Record<string,string>):{label:string;short:string;json:Record<string,string>}|null{
 const l=parseLink(s);if(!l||!l.v.trim())return null;const v=l.v.trim();

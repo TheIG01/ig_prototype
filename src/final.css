@@ -9,7 +9,6 @@
 .app.nosb{grid-template-columns:var(--rail-w) minmax(0,1fr)}
 .app.focus,.app.focus.nosb{grid-template-columns:minmax(0,1fr)}
 }
-.app{min-width:0}
 .rail{box-sizing:border-box;width:var(--rail-w);min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:12px 6px;gap:4px}
 .rail::-webkit-scrollbar{display:none}
 .rail .logo{flex:none;display:grid;place-items:center;margin:2px 0 10px}
@@ -19,7 +18,6 @@
 
 /* плашка «Сохранено» дублирует индикатор в шапке: на десктопе прячем, чтобы не лезла на рейку */
 @media(min-width:861px){.savechip{display:none}}
-@media(max-width:860px){.savechip{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 
 /* ---------- 2. Шапка ---------- */
 .top{box-sizing:border-box;min-height:52px;height:auto;padding:0 14px;gap:6px;flex-wrap:nowrap;overflow:visible;position:relative;z-index:12;align-items:center}
@@ -133,7 +131,6 @@ div.lib>.libn{height:auto;max-height:none;flex-direction:row;overflow-x:auto;ove
 /* ---------- 8. Подсказки и мелочи ---------- */
 .modal{padding:16px;box-sizing:border-box}
 .sheet{box-sizing:border-box}
-.stage,.stagew{min-width:0}
 
 /* ---------- 9. Окно «Новый блок»: поиск сверху, библиотека тянется, кнопка снизу не обрезается ---------- */
 .sheet:has(div.lib)>form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px;overflow:hidden}

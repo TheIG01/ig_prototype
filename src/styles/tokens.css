@@ -1,0 +1,2 @@
+/* Токены S1: единое место размеров панелей и z-index. Цвета/радиусы остаются в styles.css (--acc, --line, --rad-*) */
+:root{--k-gap:8px;--k-gap-s:4px;--k-h:32px;--k-h-s:28px;--k-fs:12.5px;--k-panel-w:300px;--k-z-pop:60;--k-z-sticky:5;--k-r:var(--rad-m,10px)}

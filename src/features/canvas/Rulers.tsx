@@ -12,7 +12,7 @@ if(big&&(!vertical||v>0))out.push(vertical?<text key={'t'+i} transform={`transla
 const band=range?(vertical?<rect className="rl-band" x={0} y={range[0]*z} width={22} height={Math.max(1,(range[1]-range[0])*z)}/>:<rect className="rl-band" x={range[0]*z} y={0} width={Math.max(1,(range[1]-range[0])*z)} height={22}/>):null;
 return<div className={'rl '+(vertical?'rl-v':'rl-h')} style={vertical?{height:size+1}:{width:size+1}} onPointerDown={onGuide} title={onGuide?'Потяни, чтобы создать направляющую':undefined}>
 <svg width={vertical?22:size+1} height={vertical?size+1:22} aria-hidden="true">{band}{out}</svg></div>}
-const ITEMS:[keyof Ui,string,string][]=[['rulers','Линейки','Shift+R'],['grid','Точечная сетка',"Ctrl+'"],['guides','Направляющие','Ctrl+;'],['cols','Колонки',"Ctrl+Shift+'"],['smart','Умные направляющие',''],['snap','Привязка к сетке',''],['hover','Подсветка при наведении',''],['dims','Размеры у выделения','']];
+const ITEMS:[keyof Ui,string,string][]=[['rulers','Линейки','Shift+R'],['grid','Точечная сетка',"Ctrl+'"],['guides','Направляющие','Ctrl+;'],['cols','Колонки',"Ctrl+Shift+'"],['smart','Умные направляющие',''],['snap','Привязка к сетке',''],['hover','Подсветка при наведении',''],['dims','Размеры у выделения',''],['sh0','Показывать скрытые до действия','']];
 /** меню «Вид» над панелью инструментов, как в Figma */
 export function ViewMenu({onClose}:{onClose:()=>void}){const u=useUi();
 return<><div className="vm-bg" onPointerDown={onClose}/><div className="vmenu" role="menu">

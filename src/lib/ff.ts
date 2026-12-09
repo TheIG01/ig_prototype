@@ -15,13 +15,15 @@ export const FF_KINDS:FFKind[]=[
 {k:'date',l:'Дата',ph:'ДД.ММ.ГГГГ'},
 {k:'time',l:'Время',ph:'ЧЧ:ММ'},
 {k:'num',l:'Количество',ph:'Количество'},
-{k:'hidden',l:'Скрытое',ph:'Скрытое поле'}];
+{k:'multi',l:'Несколько вариантов (галочки)',ph:'Отметь подходящее',opts:true,h:132},
+{k:'hidden',l:'Скрытое',ph:'Скрытое поле'},
+{k:'utm',l:'Скрытое: метка из ссылки (utm)',ph:'Метка utm'}];
 export const ffKind=(k?:string):FFKind|undefined=>FF_KINDS.find(x=>x.k===k);
 export const ffLabel=(k?:string)=>ffKind(k)?.l??'Поле';
 const OPTS=['Вариант 1','Вариант 2','Вариант 3'];
 /** что менять у элемента, когда выбран вид поля: текст-подсказка, размер, настройки */
 export const ffPatch=(k:string,old?:FF):Partial<El>=>{const d=ffKind(k);if(!d)return{};
-const ff:FF={k,...(old?.nm?{nm:old.nm}:{}),...(old?.hint?{hint:old.hint}:{}),...(old?.req?{req:1 as const}:{}),...(old?.err?{err:old.err}:{}),...(d.mask?{mask:d.mask}:{}),...(d.opts?{opts:old?.opts?.length?old.opts:[...OPTS]}:{})};
+const ff:FF={k,...(old?.nm?{nm:old.nm}:{}),...(old?.hint?{hint:old.hint}:{}),...(old?.req?{req:1 as const}:{}),...(old?.err?{err:old.err}:{}),...(k==='utm'&&!old?.nm?{nm:'utm_source'}:{}),...(d.mask?{mask:d.mask}:{}),...(d.opts?{opts:old?.opts?.length?old.opts:[...OPTS]}:{})};
 return{ff,text:d.ph,...(d.h?{h:d.h}:{h:44})}};
 export const maskSlots=(m:string)=>(m.match(/[_#9]/g)||[]).length;
 const esc=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'} as Record<string,string>)[c]);
@@ -40,12 +42,14 @@ if(k==='file')return`${CLIP}<span style="margin-left:8px">${t}</span>`;
 if(k==='area')return`<span style="align-self:flex-start;padding:12px 0">${t}</span>`;
 if(k==='check')return`<span style="display:flex;align-items:center;gap:10px;color:#0F172A"><i class="ff-r sq${def==='1'?' on':''}"></i><span>${esc(text)}${f.req?'<b style="color:#DC2626;font-weight:600"> *</b>':''}</span></span>`;
 if(k==='choice')return`<span class="ff-g"><b>${esc(text)}${f.req?'<b style="color:#DC2626"> *</b>':''}</b>${o.map(x=>`<span class="ff-o"><i class="ff-r rd${x===def?' on':''}"></i>${esc(x)}</span>`).join('')}</span>`;
-if(k==='hidden')return`<span class="ff-hid">скрытое поле: ${esc(f.nm||'без названия')}${def?' = '+esc(def):''}</span>`;
+if(k==='multi')return`<span class="ff-g"><b>${esc(text)}${f.req?'<b style="color:#DC2626"> *</b>':''}</b>${o.map(x=>`<span class="ff-o"><i class="ff-r sq${x===def?' on':''}"></i>${esc(x)}</span>`).join('')}</span>`;
+if(k==='hidden'||k==='utm')return`<span class="ff-hid">${k==='utm'?'метка из ссылки':'скрытое поле'}: ${esc(f.nm||'без названия')}${def?' = '+esc(def):''}</span>`;
 return t}
 const at=` data-k="${esc(k)}" data-nm="${esc(f.nm||'')}"${f.req?' data-req="1"':''}${f.mask?` data-mask="${esc(f.mask)}"`:''}${f.err?` data-err="${esc(f.err)}"`:''}`;
 const hint=`<span class="ff-h" data-h="${esc(f.hint||'')}">${esc(f.hint||'')}</span>`;
 const nmA=f.nm?` name="${esc(f.nm)}"`:'';const w=(x:string)=>`<span class="ff-w"${at}>${x}${hint}</span>`;
-if(k==='hidden')return`<span class="ff-w"${at}><input type="hidden"${nmA} value="${esc(def)}"></span>`;
+if(k==='hidden'||k==='utm')return`<span class="ff-w"${at}><input type="hidden"${nmA}${k==='utm'?` data-utm="${esc(f.nm||'')}"`:''} value="${esc(def)}"></span>`;
+if(k==='multi')return w(`<span class="ff-g"><b>${esc(text+star)}</b>${o.map(x=>`<label class="ff-o"><input type="checkbox" value="${esc(x)}"${x===def?' checked':''}>${esc(x)}</label>`).join('')}</span>`);
 if(k==='area')return w(`<textarea class="ff-i"${nmA} placeholder="${esc(text+star)}">${esc(def)}</textarea>`);
 if(k==='select')return w(`<select class="ff-i"${nmA}><option value=""${def?'':' selected'} disabled hidden>${esc(text+star)}</option>${o.map(x=>`<option${x===def?' selected':''}>${esc(x)}</option>`).join('')}</select><span class="ff-c">${CHEV}</span>`);
 if(k==='choice')return w(`<span class="ff-g"><b>${esc(text+star)}</b>${o.map(x=>`<label class="ff-o"><input type="radio" name="r${esc(e.id)}" value="${esc(x)}"${x===def?' checked':''}>${esc(x)}</label>`).join('')}</span>`);

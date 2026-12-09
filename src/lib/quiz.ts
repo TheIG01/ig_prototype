@@ -5,14 +5,14 @@ import type {El} from '../store';
 import type {Dev} from './dev';
 
 /** вариант ответа: t текст, img подпись к фото, res решение «Название | цена», ic эмодзи, sub пояснение, bd метка («Хит», «−10%») */
-export interface QOpt{t:string;img?:string;res?:string;ic?:string;sub?:string;bd?:string}
+export interface QOpt{t:string;img?:string;res?:string;ic?:string;sub?:string;bd?:string;pr?:number;mu?:number;go?:string;pt?:number}
 /** Свои блоки на шаге. slot: top над заголовком, after под заголовком, before над вариантами, below под вариантами, bottom над кнопкой, side боковая колонка (на ПК; на других экранах идёт под вариантами) */
 export type QSlot='top'|'after'|'before'|'below'|'bottom'|'side';
-export type QExKind='chips'|'gifts'|'note'|'badge'|'steps'|'timer'|'proof'|'image'|'space';
+export type QExKind='chips'|'gifts'|'note'|'badge'|'steps'|'timer'|'proof'|'image'|'space'|'calc';
 export type QExSt='soft'|'line'|'dark'|'accent'|'plain';
 export interface QEx{id:string;k:QExKind;slot:QSlot;title:string;items:string[];st:QExSt;al:'l'|'c';cols:number;ic:string;h:number;mins:number;dev:Dev[]}
 export const EX_SLOTS:[QSlot,string][]=[['top','Вверху, над заголовком'],['after','Под заголовком'],['before','Над вариантами'],['below','Под вариантами'],['bottom','Внизу, над кнопкой'],['side','Сбоку (на ПК)']];
-export const EX_KINDS:[QExKind,string,string][]=[['chips','Выгоды плашками','Ряд коротких плашек: «Бесплатный замер», «Гарантия 3 года»'],['gifts','Подарки карточками','Карточки с иконкой: «Название | пояснение»'],['note','Текстовый блок','Заголовок и текст в рамке или без'],['badge','Стикер','Одна заметная плашка'],['steps','Шаги по пунктам','Нумерованный список: что будет дальше'],['timer','Таймер скидки','Обратный отсчёт с текстом'],['proof','Соцдоказательство','Звёзды и строка: «4,9 · 1 200 отзывов»'],['image','Фото','Заглушка под фото или картинку'],['space','Отступ','Пустое место заданной высоты']];
+export const EX_KINDS:[QExKind,string,string][]=[['chips','Выгоды плашками','Ряд коротких плашек: «Бесплатный замер», «Гарантия 3 года»'],['gifts','Подарки карточками','Карточки с иконкой: «Название | пояснение»'],['note','Текстовый блок','Заголовок и текст в рамке или без'],['badge','Стикер','Одна заметная плашка'],['steps','Шаги по пунктам','Нумерованный список: что будет дальше'],['timer','Таймер скидки','Обратный отсчёт с текстом'],['proof','Соцдоказательство','Звёзды и строка: «4,9 · 1 200 отзывов»'],['image','Фото','Заглушка под фото или картинку'],['space','Отступ','Пустое место заданной высоты'],['calc','Итог расчёта','Крупная цифра стоимости по ответам: {sum}']];
 const rid=()=>Math.random().toString(36).slice(2,8);
 /** новый блок с готовым наполнением под тип */
 export const exNew=(k:QExKind,slot?:QSlot):QEx=>{const b:QEx={id:rid(),k,slot:'below',title:'',items:[],st:'soft',al:'l',cols:0,ic:'',h:0,mins:15,dev:[]};
@@ -25,9 +25,17 @@ if(k==='timer'){b.slot='after';b.al='c';b.title='Скидка закреплен
 if(k==='proof'){b.slot='below';b.al='c';b.title='4,9 из 5 · уже 1 200 довольных клиентов';b.st='plain'}
 if(k==='image'){b.title='Фото';b.h=0}
 if(k==='space'){b.h=24}
+if(k==='calc'){b.slot='after';b.al='c';b.st='accent';b.title='Ориентировочная стоимость';b.items=['{sum}','Точную смету подтвердит мастер после замера']}
 if(slot)b.slot=slot;return b};
 export interface QLook{acc:string;ink:string;soft:string;line:string;mute:string;r:number;br:number;bd:number;sel:'outline'|'fill';ta:'c'|'l';badge:boolean;badgeText:string}
-export interface QStep{id?:string;q:string;sub?:string;tag?:string;nx?:string;img?:'none'|'sm'|'md'|'lg';auto?:0|1;max?:number;msg:string;lay:'cards'|'list'|'pills'|'big';cols:2|3|4;multi?:boolean;skip?:boolean;left:number;opts:QOpt[];ex?:QEx[]}
+/** правило перехода: если выбраны ответы (c: шаг по id и номер варианта), И/ИЛИ, то перейти на шаг go (id шага или @end: к финалу) */
+export interface QRule{c:{s:string;o:number}[];op:'and'|'or';go:string}
+/** калькулятор: итог = (base + сумма цен ответов) × произведение множителей; f своя формула (base, add, mu, a1..a8 цены по шагам, m1..m8 множители), disc скидка %, spread разброс ±% для «от–до», round шаг округления */
+export interface QCalc{on:boolean;base:number;unit:string;spread:number;round:number;disc:number;live:boolean;liveText:string;f:string}
+export const baseCalc=():QCalc=>({on:false,base:0,unit:'₽',spread:0,round:100,disc:0,live:true,liveText:'Ориентировочно: {sum}',f:''});
+export interface QStep{go?:string;rl?:QRule[];id?:string;q:string;sub?:string;tag?:string;nx?:string;img?:'none'|'sm'|'md'|'lg';auto?:0|1;max?:number;msg:string;lay:'cards'|'list'|'pills'|'big';cols:2|3|4;multi?:boolean;skip?:boolean;left:number;opts:QOpt[];ex?:QEx[];kind?:'num'|'text'|'slider';other?:string;sp?:number;ph?:string;unit?:string;lo?:number;hi?:number;pu?:number}
+/** экран-результат: показывается на «Спасибо», если набранные баллы (QOpt.pt) попали в диапазон from–to; url — страница/сайт, rd — авто-переход через N секунд (0 — только кнопка) */
+export interface QRes{id:string;from:number;to:number;title:string;text:string;cta:string;url:string;rd:number}
 export interface QuizCfg{
 v:1;gen:string;title:string;sub:string;sticker:string;
 progress:'bar'|'tabs'|'none';giftsTop:boolean;giftsSide:boolean;giftsTitle:string;gifts:string[];
@@ -36,22 +44,23 @@ counter:boolean;card:boolean;chips:boolean;noun:[string,string,string];total:num
 bonus:{kind:'percent'|'discount'|'gift'|'steps';per:number;unit:string;text:string;done:string};
 txt:{next:string;back:string;skip:string};auto:boolean;back:boolean;
 look:QLook;side:{l:boolean;w:number};
-steps:QStep[];exq:QEx[];
+steps:QStep[];exq:QEx[];promo?:{on:boolean;mins:number;text:string;end:string;st:QExSt};
 bridge:{on:boolean;q:string;msg:string;opts:string[];ex:QEx[]};
 phone:{title:string;sub:string;hint:string;ph:string;cta:string;consent:string;remind:string;msg:string;matchTitle:string;timer:boolean;mins:number;timerText:string;stock:string;proof:string;msgr:boolean;ex:QEx[]};
 load:{on:boolean;title:string;sub:string;lines:string[];ans:boolean;ms:number;bar:boolean;counter:boolean;counterText:string;found:boolean;doneTitle:string;auto:boolean;cta:string;ex:QEx[]};
-thanks:{title:string;text:string;steps:string[];msg:string;cta:string;ex:QEx[]};
+thanks:{title:string;text:string;steps:string[];msg:string;cta:string;copy:string;ex:QEx[]};
 /** свои элементы, нарисованные на холсте: по экранам (ключ screenKey) и устройствам */
 ov?:Record<string,Partial<Record<Dev,El[]>>>;
+calc?:QCalc;results?:QRes[];
 view:number}
 /** состояние прохождения: pos позиция в потоке (вопросы, прокладка, телефон, загрузка, спасибо), ans выбранные варианты по шагам, li шаг «подбора» */
-export interface QState{pos:number;ans:number[][];phone?:string;consent?:boolean;err?:string;li?:number;demo?:boolean}
+export interface QState{pos:number;ans:number[][];phone?:string;consent?:boolean;err?:string;li?:number;demo?:boolean;hist?:number[];val?:string[];oth?:string[]}
 export interface QOut{h:number;els:El[];kinds:string[];ln:number}
 
 export const UNKNOWN=/не знаю|консульт|затрудня|не определ|пока присматр/i;
 export const BONUS_TXT:Record<QuizCfg['bonus']['kind'],string>={percent:'Расчёт пройден на {p}%',discount:'Скидка за ответы: {d}',gift:'До секретного подарка: {ra}',steps:'Шаг {n} из {all}'};
 export const BONUS_NAME:Record<QuizCfg['bonus']['kind'],string>={percent:'Процент прохождения',discount:'Скидка растёт с каждым ответом',gift:'Сколько ответов до подарка',steps:'Номер шага'};
-export const TOKENS:[string,string][]=[['{q}','число вопросов'],['{qw}','«4 вопроса»'],['{n}','номер шага'],['{all}','всего шагов'],['{p}','процент'],['{k}','дано ответов'],['{r}','осталось ответов'],['{ra}','«3 ответа»'],['{d}','скидка сейчас'],['{dmax}','скидка в конце'],['{left}','решений осталось'],['{noun}','слово «решений»'],['{via}','куда отправить'],['{t}','время таймера (в тексте таймера)'],['{c}','счётчик на экране подбора'],['{cn}','слово к счётчику подбора']];
+export const TOKENS:[string,string][]=[['{q}','число вопросов'],['{qw}','«4 вопроса»'],['{n}','номер шага'],['{all}','всего шагов'],['{p}','процент'],['{k}','дано ответов'],['{r}','осталось ответов'],['{ra}','«3 ответа»'],['{d}','скидка сейчас'],['{dmax}','скидка в конце'],['{left}','решений осталось'],['{noun}','слово «решений»'],['{via}','куда отправить'],['{ans}','ответы одной строкой — для заявки'],['{t}','время таймера (в тексте таймера)'],['{c}','счётчик на экране подбора'],['{cn}','слово к счётчику подбора']];
 
 const mkStep=(q:string,opts:string[],o:Partial<QStep>={}):QStep=>({id:rid(),q,msg:'',lay:'cards',cols:3,left:10,opts:opts.map(t=>({t})),...o});
 export const baseLook=():QLook=>({acc:'#0F172A',ink:'#0F172A',soft:'#F1F5F9',line:'#CBD5E1',mute:'#64748B',r:14,br:10,bd:1.5,sel:'outline',ta:'c',badge:true,badgeText:'Вопрос {n} из {q}'});
@@ -65,7 +74,7 @@ steps:[mkStep('Первый простой вопрос',['Вариант 1','В
 bridge:{on:true,q:'Куда отправить расчёт?',msg:'Выбери, как удобнее получить результат',opts:['WhatsApp','SMS','Бесплатная консультация по телефону: хочу узнать подробнее об акциях'],ex:[]},
 phone:{title:'Система подобрала {left} {noun} под твои ответы',sub:'Оставь номер: сразу откроем персональный расчёт и закрепим подарок',hint:'Введи номер телефона',ph:'+7',cta:'Получить результат + бонусы',consent:'Согласен с политикой конфиденциальности',remind:'Скидка {d} и подарок закрепятся за этим номером',msg:'Остался последний шаг, подарок уже ждёт',matchTitle:'Уже подобрано для тебя:',timer:true,mins:15,timerText:'Подарок закреплён за номером ещё {t}',stock:'Сегодня осталось 3 места на бесплатный расчёт',proof:'За сегодня расчёт получили 17 человек',msgr:true,ex:[]},
 load:{on:true,title:'Подбираем решение под твои ответы',sub:'Сверяем ответы с каталогом, это займёт несколько секунд',lines:['Считаем стоимость и сроки…','Закрепляем скидку и подарок…'],ans:true,ms:900,bar:true,counter:true,counterText:'Осталось подходящих вариантов: {c}',found:true,doneTitle:'Подобрано: {left} {noun}',auto:true,cta:'Показать результат',ex:[]},
-thanks:{title:'Результат отправлен, подарок закреплён за тобой',text:'Менеджер свяжется в течение 15 минут и пришлёт персональный расчёт',steps:['Менеджер позвонит и уточнит детали','Пришлём расчёт стоимости и сроков','Зафиксируем скидку и подарок'],msg:'Спасибо за ответы, всё уже в работе',cta:'Пройти квиз заново',ex:[]},view:0});
+thanks:{title:'Результат отправлен, подарок закреплён за тобой',text:'Менеджер свяжется в течение 15 минут и пришлёт персональный расчёт',steps:['Менеджер позвонит и уточнит детали','Пришлём расчёт стоимости и сроков','Зафиксируем скидку и подарок'],msg:'Спасибо за ответы, всё уже в работе',cta:'Пройти квиз заново',copy:'',ex:[]},view:0});
 
 const cleanEx=(raw:unknown):QEx[]=>{if(!Array.isArray(raw))return[];const KS=EX_KINDS.map(x=>x[0]),SL=EX_SLOTS.map(x=>x[0]);const SS=['soft','line','dark','accent','plain'];
 return raw.slice(0,12).filter((x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object').map(x=>{const k=KS.includes(x.k as QExKind)?x.k as QExKind:'note';const b=exNew(k);
@@ -73,6 +82,15 @@ return{id:typeof x.id==='string'&&x.id?x.id.slice(0,12):b.id,k,slot:SL.includes(
 const cleanOv=(raw:unknown):QuizCfg['ov']=>{if(!raw||typeof raw!=='object')return undefined;const out:NonNullable<QuizCfg['ov']>={};for(const [k,v] of Object.entries(raw as Record<string,unknown>)){if(!v||typeof v!=='object')continue;const o:Partial<Record<Dev,El[]>>={};for(const d of ['desktop','tablet','mobile'] as Dev[]){const a=(v as Record<string,unknown>)[d];if(Array.isArray(a)){const l=a.filter((e:unknown):e is El=>!!e&&typeof e==='object'&&typeof (e as El).t==='string'&&['x','y','w','h'].every(q=>typeof (e as unknown as Record<string,unknown>)[q]==='number')).slice(0,60);if(l.length)o[d]=l}}if(Object.keys(o).length)out[k]=o}return Object.keys(out).length?out:undefined};
 
 /** приводит любые настройки к рабочему виду: ничего не ломается при ручной правке или импорте */
+export const resNew=():QRes=>({id:rid(),from:0,to:10,title:'Твой результат: {score} баллов',text:'',cta:'Перейти',url:'',rd:0});
+function cleanRes(raw:unknown):QRes[]{if(!Array.isArray(raw))return[];return raw.slice(0,8).map((x:unknown)=>{const r=(x&&typeof x==='object'?x:{}) as Record<string,unknown>;const d=resNew();const n=(v:unknown,f:number)=>isFinite(+(v as number))&&v!==''&&v!==null&&v!==undefined?Math.max(-1e6,Math.min(1e6,+(v as number))):f;const f=n(r.from,0),t=n(r.to,10);return{id:typeof r.id==='string'&&r.id?r.id.slice(0,12):d.id,from:Math.min(f,t),to:Math.max(f,t),title:typeof r.title==='string'?r.title.slice(0,120):d.title,text:typeof r.text==='string'?r.text.slice(0,300):'',cta:typeof r.cta==='string'?r.cta.slice(0,40):d.cta,url:typeof r.url==='string'&&/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(r.url.trim())?r.url.trim().slice(0,300):'',rd:Math.max(0,Math.min(60,Math.round(n(r.rd,0))))}})}
+/** баллы за ответы (сумма QOpt.pt выбранных вариантов); в демо без ответов берётся первый вариант */
+export const QH_SRC="const score=(c,s)=>{let sum=0;c.steps.forEach((st,i)=>{const a=s.ans[i];const sl=a&&a.length?a:(s.demo?[0]:[]);if(!st.kind)for(const j of sl){const o=st.opts[j];if(o&&o.pt)sum+=o.pt}});return sum};const summary=(c,s,sep)=>{sep=sep||'; ';const o=[];c.steps.forEach((st,i)=>{let a;if(st.kind)a=(s.val?.[i]||'').trim()+(s.val?.[i]&&st.unit?' '+st.unit:'');else a=(s.ans[i]||[]).map(j=>j===st.opts.length&&st.other?(st.other+(s.oth?.[i]?': '+s.oth[i]:'')):st.opts[j]?.t||'').filter(Boolean).join(', ');if(a)o.push((st.tag||st.q)+': '+a)});return o.join(sep)};const result=(c,s)=>{const rs=c.results;if(!rs||!rs.length)return undefined;const v=score(c,s);return rs.find(r=>v>=r.from&&v<=r.to)};";
+export const QH:{score:(c:QuizCfg,s:QState)=>number;summary:(c:QuizCfg,s:QState,sep?:string)=>string;result:(c:QuizCfg,s:QState)=>QRes|undefined}=new Function(QH_SRC+'return{score,summary,result}')();(globalThis as unknown as {QH:unknown}).QH=QH;
+export function quizScore(c:QuizCfg,s:QState):number{return QH.score(c,s)}
+/** итог прохождения одной строкой — для заявки: «Вопрос: ответ; …» (num/text/ползунок — введённое значение, «Другое» — текст) */
+export function quizSummary(c:QuizCfg,s:QState,sep='; '):string{return QH.summary(c,s,sep)}
+export function quizResult(c:QuizCfg,s:QState):QRes|undefined{return QH.result(c,s)}
 export function normalizeQuiz(raw:unknown):QuizCfg{
 const b=baseCfg();const o=(raw&&typeof raw==='object'?raw:{}) as Record<string,unknown>;
 const mg=<T extends object>(d:T,s:unknown):T=>{const r={...d} as Record<string,unknown>;if(s&&typeof s==='object')for(const k of Object.keys(d)){const v=(s as Record<string,unknown>)[k];if(v!==undefined&&typeof v===typeof (d as Record<string,unknown>)[k]&&!Array.isArray(v)===!Array.isArray((d as Record<string,unknown>)[k]))r[k]=v}return r as T};
@@ -82,12 +100,15 @@ lk.r=Math.max(0,Math.min(32,Math.round(+lk.r)));lk.br=Math.max(0,Math.min(32,Mat
 c.side.w=Math.max(260,Math.min(480,Math.round(+c.side.w||360)));
 const st=Array.isArray(o.steps)?o.steps:b.steps;
 c.steps=st.slice(0,8).map((x:unknown)=>{const m=mg(mkStep('',[]),x);const xr=(x&&typeof x==='object'?x:{}) as Record<string,unknown>;const os=xr.opts;
-m.opts=(Array.isArray(os)?os:[]).slice(0,8).map((q:unknown)=>mg({t:'',img:'',res:'',ic:'',sub:'',bd:''},q) as QOpt).map(q=>{const r:QOpt={t:q.t};if(q.img)r.img=q.img;if(q.res)r.res=q.res;if(q.ic)r.ic=q.ic.slice(0,4);if(q.sub)r.sub=q.sub.slice(0,80);if(q.bd)r.bd=q.bd.slice(0,14);return r});
+m.opts=(Array.isArray(os)?os:[]).slice(0,8).map((q:unknown)=>mg({t:'',img:'',res:'',ic:'',sub:'',bd:'',pr:0,mu:0,go:'',pt:0},q) as QOpt).map(q=>{const r:QOpt={t:q.t};if(q.pr)r.pr=Math.max(-1e9,Math.min(1e9,+q.pr));if(q.mu&&q.mu>0&&q.mu!==1)r.mu=Math.min(1000,+q.mu);if(q.pt&&isFinite(+q.pt))r.pt=Math.max(-1e6,Math.min(1e6,+q.pt));if(q.go)r.go=String(q.go).slice(0,12);if(q.img)r.img=q.img;if(q.res)r.res=q.res;if(q.ic)r.ic=q.ic.slice(0,4);if(q.sub)r.sub=q.sub.slice(0,80);if(q.bd)r.bd=q.bd.slice(0,14);return r});
 while(m.opts.length<2)m.opts.push({t:'Вариант '+(m.opts.length+1)});m.cols=m.cols===2||m.cols===4?m.cols:3;m.lay=m.lay==='list'||m.lay==='pills'||m.lay==='big'?m.lay:'cards';m.left=Math.max(0,Math.round(+m.left||0));
 m.id=typeof xr.id==='string'&&xr.id?xr.id.slice(0,12):rid();
 const ss=mg({sub:'',tag:'',nx:''},x);if(ss.sub)m.sub=ss.sub.slice(0,160);else delete m.sub;if(ss.tag)m.tag=ss.tag.slice(0,60);else delete m.tag;if(ss.nx)m.nx=ss.nx.slice(0,40);else delete m.nx;
-if(xr.img==='none'||xr.img==='sm'||xr.img==='lg')m.img=xr.img;else delete m.img;if(xr.auto===0||xr.auto===1)m.auto=xr.auto;else delete m.auto;const mx=Math.round(+(xr.max as number)||0);if(mx>=2&&mx<=8)m.max=mx;else delete m.max;
-const ex=cleanEx(xr.ex);if(ex.length)m.ex=ex;else delete m.ex;return m});
+if(xr.img==='none'||xr.img==='sm'||xr.img==='lg')m.img=xr.img;else delete m.img;if(xr.auto===0||xr.auto===1)m.auto=xr.auto;else delete m.auto;if(xr.kind==='slider'&&+(xr.sp as number)>0)m.sp=Math.min(1e6,+(xr.sp as number));else delete m.sp;const mx=Math.round(+(xr.max as number)||0);if(mx>=2&&mx<=8)m.max=mx;else delete m.max;if(xr.kind==='num'||xr.kind==='text'||xr.kind==='slider')m.kind=xr.kind;else delete m.kind;if(!m.kind&&typeof xr.other==='string'&&xr.other.trim())m.other=xr.other.trim().slice(0,40);else delete m.other;const sx=mg({ph:'',unit:''},x);if(m.kind&&sx.ph)m.ph=String(sx.ph).slice(0,60);else delete m.ph;if((m.kind==='num'||m.kind==='slider')&&sx.unit)m.unit=String(sx.unit).slice(0,12);else delete m.unit;for(const k of ['lo','hi','pu'] as const){const v=+(xr[k] as number);if((m.kind==='num'||m.kind==='slider')&&xr[k]!==undefined&&xr[k]!==''&&isFinite(v)&&(k!=='pu'||v!==0))m[k]=Math.max(-1e9,Math.min(1e9,v));else delete m[k]};
+const ex=cleanEx(xr.ex);if(ex.length)m.ex=ex;else delete m.ex;
+if(typeof xr.go==='string'&&xr.go)m.go=xr.go.slice(0,12);else delete m.go;
+const rls:QRule[]=(Array.isArray(xr.rl)?xr.rl:[]).slice(0,6).map((z:unknown)=>{const zr=(z&&typeof z==='object'?z:{}) as Record<string,unknown>;const cs=(Array.isArray(zr.c)?zr.c:[]).slice(0,4).map((y:unknown)=>{const yr=(y&&typeof y==='object'?y:{}) as Record<string,unknown>;return{s:String(yr.s||'').slice(0,12),o:Math.max(0,Math.round(+(yr.o as number)||0))}}).filter((y:{s:string})=>!!y.s);return{c:cs,op:zr.op==='or'?'or' as const:'and' as const,go:String(zr.go||'').slice(0,12)}}).filter((z:QRule)=>z.c.length>0&&!!z.go);
+if(rls.length)m.rl=rls;else delete m.rl;return m});
 if(!c.steps.length)c.steps=b.steps.slice(0,1);
 const seen=new Set<string>();for(const s2 of c.steps){if(!s2.id||seen.has(s2.id))s2.id=rid();seen.add(s2.id)}
 const nn=Array.isArray(o.noun)&&o.noun.length===3&&o.noun.every(v=>typeof v==='string')?o.noun as string[]:b.noun;c.noun=[nn[0],nn[1],nn[2]];
@@ -96,11 +117,12 @@ c.bridge.opts=(Array.isArray(c.bridge.opts)?c.bridge.opts.filter(v=>typeof v==='
 c.load.lines=(Array.isArray(c.load.lines)?c.load.lines.filter(v=>typeof v==='string'):[]).slice(0,4);if(!c.load.lines.length&&!c.load.ans)c.load.lines=b.load.lines.slice(0,1);
 c.load.ms=Math.max(300,Math.min(4000,Math.round(+c.load.ms||900)));
 c.thanks.steps=(Array.isArray(c.thanks.steps)?c.thanks.steps.filter(v=>typeof v==='string'):b.thanks.steps).slice(0,4);
-c.exq=cleanEx(o.exq);const sub=(k:'bridge'|'phone'|'load'|'thanks')=>{const r=(o[k]&&typeof o[k]==='object'?o[k]:{}) as Record<string,unknown>;c[k].ex=cleanEx(r.ex)};sub('bridge');sub('phone');sub('load');sub('thanks');
+c.results=cleanRes(o.results);c.exq=cleanEx(o.exq);{const p=(o.promo&&typeof o.promo==='object'?o.promo:{}) as Record<string,unknown>;const tx=(v:unknown,d:string)=>typeof v==='string'?v.slice(0,160):d;c.promo={on:!!p.on,mins:Math.max(1,Math.min(9999,Math.round(+(p.mins as number)||15))),text:tx(p.text,'Акция заканчивается через {t}'),end:tx(p.end,'Акция закончилась'),st:(['soft','accent','dark','line','plain'] as string[]).includes(p.st as string)?p.st as QExSt:'accent'}}c.thanks.copy=c.thanks.copy.slice(0,60);const sub=(k:'bridge'|'phone'|'load'|'thanks')=>{const r=(o[k]&&typeof o[k]==='object'?o[k]:{}) as Record<string,unknown>;c[k].ex=cleanEx(r.ex)};sub('bridge');sub('phone');sub('load');sub('thanks');
 c.progress=c.progress==='tabs'||c.progress==='none'?c.progress:'bar';
 if(!(c.bonus.kind in BONUS_TXT))c.bonus.kind='percent';
 c.bonus.per=Math.max(0,Math.min(100000,Math.round(+c.bonus.per||0)));c.total=Math.max(1,Math.min(9999,Math.round(+c.total||1)));c.phone.mins=Math.max(1,Math.min(9999,Math.round(+c.phone.mins||15)));
 const ov=cleanOv(o.ov);if(ov)c.ov=ov;else delete c.ov;
+if(o.calc&&typeof o.calc==='object'){const k=mg(baseCalc(),o.calc);k.base=Math.max(0,Math.min(1e9,+k.base||0));k.unit=String(k.unit).slice(0,6);k.spread=Math.max(0,Math.min(50,+k.spread||0));k.round=[1,10,50,100,500,1000,10000].includes(k.round)?k.round:1;k.disc=Math.max(0,Math.min(90,+k.disc||0));k.liveText=String(k.liveText).slice(0,80);k.f=String(k.f).slice(0,200);c.calc=k}else delete c.calc;
 c.view=Math.max(0,Math.min(c.steps.length+(c.bridge.on?1:0)+1+(c.load.on?1:0),Math.round(+c.view||0)));
 return c}
 
@@ -126,6 +148,15 @@ const out:Chk[]=[
 {ok:c.gifts.length>=3||c.exq.some(e=>e.k==='gifts')||c.steps.some(s=>s.ex?.some(e=>e.k==='gifts')),t:c.gifts.length>=3?`Подарков в конце: ${c.gifts.length}`:`Подарков ${c.gifts.length}. Покажи в начале хотя бы 3`},
 {ok:c.load.on,t:c.load.on?'После последнего вопроса идёт экран «подбираем решение»':'Нет экрана «подбираем решение»: человек не видит, что ответы пошли в дело',fix:'Включи «Подбор» на вкладке «Подбор»'},
 {ok:true,t:'Ручной ввод только в телефоне, одно поле'}];
+{const idx=(id:string)=>id==='@end'?n:c.steps.findIndex(x=>x.id===id);const ed:number[][]=c.steps.map(()=>[]);let br=false,badRef=0;
+c.steps.forEach((st,i)=>{const ts:string[]=[];if(st.go)ts.push(st.go);st.opts.forEach(o=>{if(o.go)ts.push(o.go)});(st.rl||[]).forEach(r=>{ts.push(r.go);r.c.forEach(d=>{if(idx(d.s)<0)badRef++})});if(ts.length)br=true;for(const t of ts){const j=idx(t);if(j<0)badRef++;else if(j!==i)ed[i].push(j)}if(!st.go&&i+1<=n)ed[i].push(i+1)});
+if(br){const seen=new Set<number>([0]),q=[0];while(q.length){const a=q.shift() as number;for(const b of (ed[a]||[]))if(!seen.has(b)){seen.add(b);q.push(b)}}
+const dead=c.steps.map((_,i)=>i).filter(i=>!seen.has(i)).map(i=>i+1);
+let loop=false;const col=new Map<number,number>();const dfs=(a:number)=>{col.set(a,1);for(const b of (ed[a]||[]))if(b<n){const k=col.get(b)||0;if(k===1)loop=true;else if(!k)dfs(b)}col.set(a,2)};dfs(0);
+out.push({ok:!badRef,t:badRef?`Переходы ведут на удалённые вопросы: ${badRef}`:'Все переходы ведут на существующие вопросы',fix:'Исправь на вкладке «Вопросы», раздел «Куда дальше»'},{ok:!dead.length,t:dead.length?`Недостижимые вопросы (на них не ведёт ни один переход): ${dead.join(', ')}`:'Все вопросы достижимы по переходам'},{ok:!loop,t:loop?'В переходах есть цикл: человек может ходить по кругу':'Циклов в переходах нет'})}}
+if(c.calc?.on){const f=c.calc.f.trim();const ids=(f.toLowerCase().match(/[a-z]\w*/g)||[]).filter(v=>!/^(base|add|mu|[am][1-8])$/.test(v));const sy=/[^\d\s.,a-z+\-*/()]/i.test(f)||(f.match(/\(/g)||[]).length!==(f.match(/\)/g)||[]).length;
+const pr=c.calc.base>0||c.steps.some(s=>s.opts.some(o=>!!o.pr||!!o.mu));
+out.push({ok:pr,t:pr?'Калькулятор: цены заданы':'Калькулятор включён, но нет ни базы, ни цен у ответов',fix:'Задай цены на вкладке «Расчёт цены» и у вариантов ответа'});if(f)out.push({ok:!ids.length&&!sy,t:ids.length?`В формуле неизвестные переменные: ${ids.join(', ')}`:sy?'В формуле лишние символы или не парные скобки':'Формула разобрана без ошибок'})}
 if(h?.mobile!==undefined)out.push({ok:h.mobile<=844,t:h.mobile<=844?`Мобилка: блок ${h.mobile} px, помещается в экран`:`Мобилка: блок ${h.mobile} px, выше экрана 844. Убери вариант, подзаголовок или лишний блок`});
 return out}
 
@@ -154,14 +185,27 @@ const add=(t:El['t'],x:number,y:number,w:number,h:number,text='',more:Partial<El
 const k=Math.min(pos,units-1);const pct=kind==='thanks'?100:kind==='load'?99:Math.round((k+1)/units*100);
 const disc=c.bonus.per*k,r=units-1-k;
 const leftNow=pos===0?c.total:c.steps[Math.min(pos,nq)-1].left;
-const sel=(i:number):number[]=>{const a=s.ans[i];if(a&&a.length)return a;if(i<Math.min(pos,nq+(hb?1:0))||(s.demo&&i===pos))return[0];return[]};
+const sel=(i:number):number[]=>{const a=s.ans[i];if(a&&a.length)return a;if((!s.hist&&i<Math.min(pos,nq+(hb?1:0)))||(s.demo&&i===pos))return[0];return[]};
+/* калькулятор: считается только по реальным ответам (в демо первый вариант); весь код внутри quizFrame, он вставляется в страницу как текст */
+const ca=c.calc;const cv:Record<string,string|number>={};
+if(ca&&ca.on){const cu=ca.unit||'₽';const upto=Math.min(kind==='q'?pos+1:nq,nq);const va:Record<string,number>={base:ca.base};let ad=0,mu=1;
+for(let i=0;i<nq;i++){let sa=0,sm=1;if(i<upto){const a=s.ans[i];const cs=c.steps[i];if((cs.kind==='num'||cs.kind==='slider')&&a&&a.length){const v=parseFloat(((s.val&&s.val[i])||(cs.kind==='slider'?String(cs.lo??0):'')).replace(',','.'));if(isFinite(v))sa+=v*(cs.pu||0)} for(const j of (cs.kind?[]:(a&&a.length?a:(s.demo&&i<=pos?[0]:[])))){const o=c.steps[i].opts[j];if(o){sa+=o.pr||0;sm*=o.mu||1}}}ad+=sa;mu*=sm;va['a'+(i+1)]=sa;va['m'+(i+1)]=sm}
+va.add=ad;va.mu=mu;let tot=(ca.base+ad)*mu;
+if(ca.f.trim()){const tk=ca.f.toLowerCase().replace(/,/g,'.').match(/\d+\.?\d*|[a-z]\w*|[-+*/()]/g)||[];let p=0;
+const ex=():number=>{let v=tm();while(tk[p]==='+'||tk[p]==='-'){const o=tk[p++];const r=tm();v=o==='+'?v+r:v-r}return v};
+const tm=():number=>{let v=fc();while(tk[p]==='*'||tk[p]==='/'){const o=tk[p++];const r=fc();v=o==='*'?v*r:(r?v/r:0)}return v};
+const fc=():number=>{const t=tk[p++];if(t===undefined)return 0;if(t==='-')return -fc();if(t==='+')return fc();if(t==='('){const v=ex();if(tk[p]===')')p++;return v}if(/^\d/.test(t))return parseFloat(t);return va[t]||0};
+tot=ex()}
+if(!isFinite(tot))tot=0;const old=Math.max(0,tot);tot=old*(1-ca.disc/100);const rq=ca.round||1;const rd=(n:number)=>Math.round(n/rq)*rq;
+const lo=rd(tot*(1-ca.spread/100)),hi=rd(tot*(1+ca.spread/100)),one=rd(tot);
+cv.sum=ca.spread>0&&hi!==lo?'от '+money(lo,cu)+' до '+money(hi,cu):money(one,cu);cv.from=money(lo,cu);cv.to=money(hi,cu);cv.old=money(rd(old),cu);cv.save=money(Math.max(0,rd(old)-one),cu);cv.base=money(ca.base,cu)}
 const via=hb?(c.bridge.opts[sel(nq)[0]]??c.bridge.opts[0]).split(':')[0].trim():'';
-const rep=(t:string,x:Record<string,string|number>={}):string=>t.replace(/\{(\w+)\}/g,(m,key:string)=>{const all:Record<string,string|number>={q:nq,qw:nq+' '+pl(nq,['вопрос','вопроса','вопросов']),n:Math.min(pos+1,units),all:units,p:pct,k,r,ra:r+' '+pl(r,['ответ','ответа','ответов']),d:money(disc,c.bonus.unit),dmax:money(c.bonus.per*(units-1),c.bonus.unit),left:leftNow,noun:pl(leftNow,c.noun),via,...x};const v=all[key];return v===undefined?m:String(v)});
+const rep=(t:string,x:Record<string,string|number>={}):string=>t.replace(/\{(\w+)\}/g,(m,key:string)=>{const all:Record<string,string|number>={q:nq,qw:nq+' '+pl(nq,['вопрос','вопроса','вопросов']),n:Math.min(pos+1,units),all:units,p:pct,k,r,ra:r+' '+pl(r,['ответ','ответа','ответов']),d:money(disc,c.bonus.unit),dmax:money(c.bonus.per*(units-1),c.bonus.unit),left:leftNow,noun:pl(leftNow,c.noun),via,ans:(globalThis as unknown as {QH:typeof QH}).QH.summary(c,s),...cv,...x};const v=all[key];return v===undefined?m:String(v)});
 /* подобранные решения: свежие по ответам, без повторов */
 const found:string[][]=[];for(let i=Math.min(pos,nq)-1;i>=0;i--)for(const j of sel(i)){const o=c.steps[i].opts[j];if(o&&o.res&&!found.some(f=>f[0]===sp(o.res!)[0]))found.push(sp(o.res))}
 if(!found.length)found.push(sp(c.cardDef));
 /* свои блоки этого экрана: общие для всех вопросов и только для этого шага */
-const exList:QEx[]=[...(kind==='q'?c.exq:[]),...(kind==='q'?(c.steps[qi].ex||[]):kind==='bridge'?c.bridge.ex:kind==='phone'?c.phone.ex:kind==='load'?c.load.ex:c.thanks.ex)];
+const exList:QEx[]=[...(c.promo?.on&&kind!=='thanks'?[{id:'promo',k:'timer' as QExKind,slot:'top' as QSlot,title:c.promo.text,items:[] as string[],st:c.promo.st,al:'c' as const,cols:0,ic:'',h:0,mins:c.promo.mins,dev:[] as Dev[]}]:[]),...(kind==='q'?c.exq:[]),...(kind==='q'?(c.steps[qi].ex||[]):kind==='bridge'?c.bridge.ex:kind==='phone'?c.phone.ex:kind==='load'?c.load.ex:c.thanks.ex)];
 const sideOK=hasSide&&kind!=='load';
 const stl=(st:string):{fill:string;stroke:string;sw:number;c:string}=>st==='dark'?{fill:AC,stroke:'none',sw:0,c:'#FFFFFF'}:st==='accent'?{fill:LT,stroke:AC,sw:1.5,c:AC}:st==='line'?{fill:'#FFFFFF',stroke:GR,sw:1.5,c:DK}:st==='plain'?{fill:'none',stroke:'none',sw:0,c:DK}:{fill:LT,stroke:GR,sw:1,c:DK};
 const exOne=(ex:QEx,x:number,y:number,w:number):number=>{
@@ -170,8 +214,9 @@ const ttl=ex.title?rep(ex.title):'';const its=ex.items.filter(Boolean).map(v=>re
 const head=(yy:number):number=>ttl?add('text',x,yy,w,th(ttl,16,w,true),ttl,{fs:16,b:true,al})+8:yy;
 if(k2==='space')return y+(ex.h||16);
 if(k2==='image'){const yy=head(y);return add('img',x,yy,w,ex.h||(M?120:D?180:150),ex.title?'':'Фото',{r:RD})}
+if(k2==='calc'){const yy=head(y);const bt=its[0]||rep('{sum}'),sm=its.slice(1);const bh=M?64:76,sh=sm.map(t=>th(t,13,w-32));const hh=bh+(sh.length?sh.reduce((a,v)=>a+v+4,4):0);add('rect',x,yy,w,hh,'',{r:RD,fill:st.fill,stroke:st.stroke,sw:st.sw});add('text',x+16,yy+(bh-(M?32:40))/2,w-32,M?32:40,bt,{fs:M?24:30,b:true,al:'c',c:st.c});let ty=yy+bh;sm.forEach((t,i)=>{add('text',x+16,ty,w-32,sh[i],t,{fs:13,al:'c',c:st.c===DK?MU:st.c});ty+=sh[i]+4});return yy+hh}
 if(k2==='badge'){const t=ttl||'Акция';const h=M?32:36,bw=Math.min(w,Math.max(120,Math.ceil(t.length*14*.62)+32)),bx=ex.al==='c'?x+(w-bw)/2:x;add('rect',bx,y,bw,h,'',{r:h/2,fill:st.fill,stroke:st.stroke,sw:st.sw});add('text',bx+10,y,bw-20,h,t,{fs:14,b:true,al:'c',c:st.c});return y+h}
-if(k2==='timer'){const t=rep(ex.title||'{t}',{t:String(ex.mins).padStart(2,'0')+':00'});const h=M?40:44,bw=Math.min(w,Math.max(200,Math.ceil(t.length*15*.62)+40)),bx=ex.al==='c'?x+(w-bw)/2:x;add('rect',bx,y,bw,h,'',{r:h/2,fill:st.fill,stroke:st.stroke,sw:st.sw});add('text',bx+14,y,bw-28,h,t,{fs:15,b:true,al:'c',c:st.c,qa:'timer:'+ex.mins});return y+h}
+if(k2==='timer'){const t=rep(ex.title||'{t}',{t:String(ex.mins).padStart(2,'0')+':00'});const h=M?40:44,bw=Math.min(w,Math.max(200,Math.ceil(t.length*15*.62)+40)),bx=ex.al==='c'?x+(w-bw)/2:x;add('rect',bx,y,bw,h,'',{r:h/2,fill:st.fill,stroke:st.stroke,sw:st.sw});add('text',bx+14,y,bw-28,h,t,{fs:15,b:true,al:'c',c:st.c,qa:'timer:'+ex.mins+(ex.id==='promo'?':p':'')});return y+h}
 if(k2==='proof'){const t=(ex.ic===''?'★★★★★ ':ex.ic?ex.ic+' ':'★★★★★ ')+(ttl||'4,9 из 5');return add('text',x,y,w,th(t,fs,w,true),t,{fs,b:true,al,c:st.c})}
 if(k2==='note'){const box=ex.st!=='plain',p=box?14:0,tw2=w-2*p,body=its.join('\n');const ht=ttl?th(ttl,fs+1,tw2,true):0,hbd=body?th(body,fs,tw2):0;const hh=p*2+ht+(ttl&&body?4:0)+hbd;
 if(box)add('rect',x,y,w,hh,'',{r:RD,fill:st.fill,stroke:st.stroke,sw:st.sw});let yy=y+p;if(ttl)yy=add('text',x+p,yy,tw2,ht,ttl,{fs:fs+1,b:true,c:st.c,al})+(body?4:0);if(body)add('text',x+p,yy,tw2,hbd,body,{fs,c:box&&ex.st!=='soft'&&ex.st!=='line'?st.c:DK,al});return y+hh}
@@ -234,7 +279,7 @@ const fh=D?56:52;
 const btnFx:Partial<El>={fill:AC,r:BR};
 if(kind==='q'||kind==='bridge'){
 const isB=kind==='bridge';const st=isB?null:c.steps[qi];
-const opts:QOpt[]=isB?c.bridge.opts.map(t=>({t})):st!.opts;
+const opts:QOpt[]=isB?c.bridge.opts.map(t=>({t})):st!.other?[...st!.opts,{t:st!.other}]:st!.opts;
 const lay:'cards'|'list'|'pills'|'big'=isB?'list':st!.lay==='pills'?'pills':(M&&opts.length>4)?'list':st!.lay;const multi=!isB&&!!st!.multi;
 const qt=isB?c.bridge.q:st!.q,qfs=D?28:T?24:20;let yy=bodyY;
 const showBt=isB||LK.badge;const bt=isB?'Почти готово':rep(st!.tag||LK.badgeText);
@@ -249,7 +294,7 @@ const onC=(on:boolean)=>on&&SELF?'#FFFFFF':undefined,onS=(on:boolean)=>on&&SELF?
 const mark=(on:boolean,x:number,y2:number,i:number)=>add('btn',x,y2,24,24,on?'✓':'',{fs:14,r:12,fill:on?(SELF?'#FFFFFF':AC):'#FFFFFF',stroke:on?'none':GR,sw:on?0:1.5,c:on&&SELF?AC:'#FFFFFF',qa:'o:'+i});
 const txt=(o:QOpt)=>(o.ic?o.ic+'  ':'')+o.t;
 const badge=(o:QOpt,rx:number,by:number)=>{if(!o.bd)return 0;const bw=Math.min(120,Math.ceil(o.bd.length*12*.62)+18);add('rect',rx-bw,by,bw,22,'',{r:11,fill:AC,stroke:'none',sw:0});add('text',rx-bw+4,by,bw-8,22,o.bd,{fs:12,b:true,al:'c',c:'#FFFFFF'});return bw};
-if(lay==='cards'||lay==='big'){const nc=D?st!.cols:T?Math.min(st!.cols,3):2,g=M?12:16,cw=(LW-(nc-1)*g)/nc;const im=st?.img;const ih=im==='none'?0:im==='sm'?(D?90:T?80:44):im==='lg'||lay==='big'?(D?200:T?170:96):(D?140:T?120:64);const lt=cw-60,fs=M?14:15;
+if(st&&st.kind){const ih=M?56:64;const hh=st.kind==='num'||st.kind==='slider'?[st.lo!==undefined?'от '+st.lo:'',st.hi!==undefined?'до '+st.hi:'',st.unit||''].filter(Boolean).join(' '):'';if(hh)yy=add('text',LX,yy,LW,22,hh,{fs:15,c:MU})+6;const vv=(s.val&&s.val[pos])||'';if(st.kind==='slider'){const cv=vv||String(st.lo??0);yy=add('text',LX,yy,LW,34,cv+(st.unit?' '+st.unit:''),{fs:26,b:true,al:'c',qa:'vlab'})+4;yy=add('input',LX,yy,LW,32,String(st.lo??0),{fs:18,qa:'val',r:12})+(M?14:18)}else yy=add('input',LX,yy,LW,ih,st.ph||(st.kind==='num'?'Введи число':'Впиши ответ'),{fs:18,qa:'val',r:12})+(M?10:14);void vv} else if(lay==='cards'||lay==='big'){const nc=D?st!.cols:T?Math.min(st!.cols,3):2,g=M?12:16,cw=(LW-(nc-1)*g)/nc;const im=st?.img;const ih=im==='none'?0:im==='sm'?(D?90:T?80:44):im==='lg'||lay==='big'?(D?200:T?170:96):(D?140:T?120:64);const lt=cw-60,fs=M?14:15;
 const lab=Math.max(28,...opts.map(o=>th(txt(o),fs,lt)+(o.sub?th(o.sub,13,lt)+2:0)));const tp=ih?8+ih+8:14,chh=tp+lab+(ih?8:14);
 opts.forEach((o,i)=>{const cx=LX+(i%nc)*(cw+g),cyy=yy+Math.floor(i/nc)*(chh+g),on=chosen.includes(i);add('rect',cx,cyy,cw,chh,'',{...sty(on),qa:'o:'+i});if(ih)add('img',cx+8,cyy+8,cw-16,ih,o.img||'Фото',{r:Math.max(0,RD-4),qa:'o:'+i});if(o.bd)badge(o,cx+cw-14,cyy+(ih?16:8));
 const a=th(txt(o),fs,lt),b=o.sub?th(o.sub,13,lt)+2:0,ty=cyy+tp+(lab-a-b)/2;mark(on,cx+10,cyy+tp+(lab-24)/2,i);add('text',cx+44,ty,cw-54,a,txt(o),{fs,c:onC(on),qa:'o:'+i});if(o.sub)add('text',cx+44,ty+a+2,cw-54,b-2,o.sub,{fs:13,c:onS(on),qa:'o:'+i})});
@@ -261,6 +306,7 @@ else{const nc=isB||M?1:2,g=M?8:12,cw=(LW-(nc-1)*g)/nc,rh=D?64:T?60:52,rfs=D?18:T
 const bwOf=(o:QOpt)=>o.bd?Math.min(120,Math.ceil(o.bd.length*12*.62)+18)+10:0;
 const rowH=(i:number)=>{const o=opts[i],a=th(txt(o),rfs,lt-bwOf(o)),b=o.sub?th(o.sub,14,lt-bwOf(o))+2:0;return Math.max(rh,a+b+16)};const rows=Math.ceil(opts.length/nc);const hs:number[]=[];for(let q3=0;q3<rows;q3++)hs.push(Math.max(...opts.slice(q3*nc,q3*nc+nc).map((_,j)=>rowH(q3*nc+j))));
 let ry=yy;for(let q3=0;q3<rows;q3++){for(let j=0;j<nc&&q3*nc+j<opts.length;j++){const i=q3*nc+j,cx=LX+j*(cw+g),on=chosen.includes(i),o=opts[i],bw=bwOf(o),a=th(txt(o),rfs,lt-bw),b=o.sub?th(o.sub,14,lt-bw)+2:0;add('rect',cx,ry,cw,hs[q3],'',{...sty(on),qa:'o:'+i});mark(on,cx+14,ry+(hs[q3]-24)/2,i);const ty=ry+(hs[q3]-a-b)/2;add('text',cx+50,ty,lt-bw,a,txt(o),{fs:rfs,c:onC(on),qa:'o:'+i});if(o.sub)add('text',cx+50,ty+a+2,lt-bw,b-2,o.sub,{fs:14,c:onS(on),qa:'o:'+i});if(o.bd)badge(o,cx+cw-14,ry+(hs[q3]-22)/2)}ry+=hs[q3]+g}yy=ry-g}
+if(st&&st.other&&chosen.includes(opts.length-1))yy=add('input',LX,yy+12,LW,M?52:56,'Впиши свой вариант',{fs:17,qa:'oth',r:12})+(M?10:14);
 yy=exs('below',LX,yy,LW,true);
 leftBottom=yy;
 /* боковая колонка (ПК) или компактные блоки (планшет, мобилка) */
@@ -269,11 +315,12 @@ else{let e=leftBottom;const msg=isB?c.bridge.msg:st!.msg;
 if(c.cons.on&&msg){e=consC(IX,e+(M?12:16),IW,msg)}
 if(c.counter||c.card){const t=rep(pos===0?c.counterStart:c.counterAfter)+(c.bonus.kind==='discount'&&c.bonus.per>0&&pos>0?' · скидка '+money(disc,c.bonus.unit):'');e+=M?12:16;add('rect',IX,e,IW,44,'',{r:12,fill:LT,stroke:GR,sw:1});add('text',IX+12,e+8,IW-24,28,t,{fs:14,b:true,al:'c'});e+=44}
 leftBottom=e}
+if(ca&&ca.on&&ca.live&&!isB){const lt=clip(rep(ca.liveText),M?40:90);leftBottom+=M?12:16;add('rect',LX,leftBottom,LW,44,'',{r:12,fill:LT,stroke:AC,sw:1.5});add('text',LX+12,leftBottom+8,LW-24,28,lt,{fs:M?14:16,b:true,al:'c',c:AC});leftBottom+=44}
 leftBottom=exs('bottom',LX,leftBottom,LW,true);
 foot=fh;
 footer=(fy:number)=>{const bw=D?220:T?200:IW-84;
 if(c.back&&qi!==0&&!(pos===0)){add('text',LX,fy+(fh-40)/2,M?72:120,40,'← '+c.txt.back,{fs:16,c:MU,qa:'back'})}
-const sk=!isB&&st!.skip;const mid=s.err==='sel'?'Выбери вариант, чтобы продолжить':s.err==='max'&&st?'Можно выбрать не больше '+(st.max||0):sk?c.txt.skip:'';const err=s.err==='sel'||(s.err==='max'&&!!st);
+const sk=!isB&&st!.skip;const mid=s.err==='val'?(st&&(st.kind==='num'||st.kind==='slider')?'Введи число'+(st.lo!==undefined&&st.hi!==undefined?' от '+st.lo+' до '+st.hi:''):'Впиши ответ, чтобы продолжить'):s.err==='sel'?'Выбери вариант, чтобы продолжить':s.err==='max'&&st?'Можно выбрать не больше '+(st.max||0):sk?c.txt.skip:'';const err=s.err==='val'||s.err==='sel'||(s.err==='max'&&!!st);
 if(mid&&!M)add('text',LX+(LW-240)/2,fy+(fh-40)/2,240,40,mid,{fs:14,b:err,al:'c',c:err?DK:MU,qa:err?undefined:'skip'});
 else if(mid&&M)add('text',IX+84,fy-26,IW-84,22,mid,{fs:14,b:err,al:'c',c:err?DK:MU,qa:err?undefined:'skip'});
 add('btn',LX+(M?84:LW-bw),fy,M?IW-84:bw,fh,((!isB&&st!.nx)||c.txt.next)+' →',{fs:D?18:16,b:true,qa:'next',...btnFx})}}
@@ -329,12 +376,13 @@ void showCards}
 else{
 const fw=hasSide?LW:Math.min(IW,D?720:IW),fx=hasSide||M?LX:IX+(IW-fw)/2;let yy=bodyY;
 yy=exs('before',fx,yy,fw,false);
-const t1=rep(c.thanks.title),t2=rep(c.thanks.text),f1=D?34:T?28:22;
+const rs0=(globalThis as unknown as {QH:typeof QH}).QH.result(c,s);const sc=String((globalThis as unknown as {QH:typeof QH}).QH.score(c,s));const t1=rep(rs0?rs0.title:c.thanks.title).replace(/\{score\}/g,sc),t2=rep(rs0&&rs0.text?rs0.text:c.thanks.text).replace(/\{score\}/g,sc),f1=D?34:T?28:22;
 yy=add('text',fx,yy,fw,th(t1,f1,fw,true),t1,{fs:f1,b:true,role:'h2'})+10;
 if(t2)yy=add('text',fx,yy,fw,th(t2,16,fw),t2,{fs:16,c:MU})+16;
 yy=add('text',fx,yy,fw,24,'Что будет дальше:',{fs:18,b:true})+8;
 c.thanks.steps.forEach((t,i)=>{const a=th(t,16,fw-72),rh=Math.max(M?52:60,a+16);add('rect',fx,yy,fw,rh,'',{r:RD,fill:'#FFFFFF',stroke:GR,sw:BD});add('btn',fx+14,yy+(rh-32)/2,32,32,String(i+1),{fs:15,r:16,fill:AC,stroke:'none',sw:0});add('text',fx+58,yy+(rh-a)/2,fw-72,a,t,{fs:16});yy+=rh+8});
-yy+=4;if(c.phone.msgr&&!M){const bw=(fw-12)/2;add('btn',fx,yy,bw,52,'WhatsApp',{fs:16,b:true,...btnFx});add('btn',fx+bw+12,yy,bw,52,'Telegram',{fs:16,b:true,...btnFx});yy+=52+12}
+yy+=4;if(rs0&&rs0.url)yy=add('btn',fx,yy,fw,52,rs0.cta||'Перейти',{fs:16,b:true,fill:AC,stroke:'none',sw:0,c:'#FFFFFF',r:BR,qa:'go'})+12;if(c.phone.msgr&&!M){const bw=(fw-12)/2;add('btn',fx,yy,bw,52,'WhatsApp',{fs:16,b:true,...btnFx});add('btn',fx+bw+12,yy,bw,52,'Telegram',{fs:16,b:true,...btnFx});yy+=52+12}
+if(c.thanks.copy)yy=add('btn',fx,yy,fw,M?48:52,c.thanks.copy,{fs:16,b:true,fill:AC,stroke:'none',sw:0,c:'#FFFFFF',r:BR,qa:'copy'})+8;
 if(!M)yy=add('btn',fx,yy,fw,52,c.thanks.cta,{fs:16,b:true,fill:'#FFFFFF',stroke:AC,sw:1.5,c:AC,r:BR,qa:'restart'})+8;else yy=add('text',fx,yy,fw,40,c.thanks.cta,{fs:14,b:true,al:'c',c:MU,qa:'restart'})+8;
 leftBottom=yy-8;
 leftBottom=exs('below',fx,leftBottom,fw,true);

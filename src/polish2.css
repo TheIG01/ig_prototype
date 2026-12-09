@@ -6,7 +6,7 @@
 /* кнопка выхода из фокуса в одну строку */
 .focus-exit{display:inline-flex;align-items:center;white-space:nowrap;width:auto;flex-direction:row}
 /* верхняя панель: не вылезает */
-.top{min-width:0}.top .sp{min-width:8px}.top>*{flex-shrink:0}.top .crumbs,.top .bc{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top{min-width:0}.top .sp{min-width:8px}.top .crumbs,.top .bc{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* вкладки панели элементов: прокрутка, ничего не обрезается */
 .ins-h{min-width:0}.ins-h .seg{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.ins-h .seg::-webkit-scrollbar{display:none}
 .ins-h .seg button{flex:none;white-space:nowrap}.ins-h>.btn{flex:none}
@@ -91,13 +91,11 @@
 .elib-pv{overflow:visible}.elib-stage{overflow:hidden}
 /* плавные анимации по всему проекту */
 :root{--ease-s:cubic-bezier(.22,.8,.24,1)}
-button,.btn,.chips button,.seg button,.pc,.cell,.row,.lgh,.libn button,.tri,input,select,textarea,.panel .sec,.dvc{transition:background-color .2s var(--ease-s),border-color .2s var(--ease-s),color .2s var(--ease-s),box-shadow .2s var(--ease-s),transform .2s var(--ease-s),opacity .2s var(--ease-s)}
 @keyframes igfade{from{opacity:0}to{opacity:1}}
 @keyframes igpopin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .modal{animation:igfade .2s ease-out}.modal .sheet,.sheet{animation:igpopin .26s var(--ease-s)}
 .ins-p,.zoom-pv,.elib-big,.pcprev{animation:igpopin .2s var(--ease-s)}
 .toast{animation:igpopin .24s var(--ease-s)}
-html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* вкладки панели элементов: равные отступы, кнопки делят ширину поровну */

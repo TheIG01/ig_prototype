@@ -3,17 +3,17 @@
 import {isRich,richHtml,linkOf,linkInfo,RICH_CSS} from './rich';
 import type {Project,Block,El} from '../store';
 import {FW,DEVN} from './dev';import type {Dev} from './dev';
-import {artHtml,resolve,styleCss,ROLES,lineAttr} from './art';import {quizFrame} from './quiz';import {typo} from './typo';import {getUi} from './ui';import {BASE_CSS} from './share';import {cmNums} from './comments';
+import {artHtml,resolve,styleCss,ROLES,lineAttr} from './art';import {quizFrame} from './quiz';import {typo} from './typo';import {getUi} from './ui';import {BASE_CSS} from './share';import {cmNums} from './comments';import {extraSections} from './repExtra';
 
-export type PageSize='a4'|'letter';
+export type PageSize='a4'|'letter'|'wide';
 export type ReportMode='full'|'pages';
-export interface ReportOpts{size:PageSize;dev:Dev;notes:boolean;sheets?:string[];ver:string;mode?:ReportMode;toc?:boolean;style?:boolean;params?:boolean;texts?:boolean;table?:boolean;cfg?:Partial<RepCfg>}
+export interface ReportOpts{size:PageSize;dev:Dev;notes:boolean;sheets?:string[];ver:string;mode?:ReportMode;toc?:boolean;style?:boolean;params?:boolean;texts?:boolean;table?:boolean;cfg?:Partial<RepCfg>;extra?:string[];xpre?:string[];next?:string;terms?:string;old?:{name:string;p:Project}}
 /** настройки оформления отчёта: бренд, обложка, колонтитулы, содержимое. Всё необязательно, пустое = по умолчанию */
 export interface RepCfg{accent:string;ink:string;font:string;headFont:string;cover:'classic'|'band'|'dark'|'center';title:string;sub:string;kick:string;client:string;author:string;role:string;contacts:string;agency:string;reqs:string;logo:string;logoPos:'left'|'center'|'right';logoH:number;logoHdr:boolean;conf:string;hdr:boolean;ftr:boolean;hdrL:string;hdrR:string;ftrL:string;ftrR:string;wm:string;stats:boolean;intro:string;introT:string;sign:boolean;signT:string;signTx:string;ov:boolean;behav:boolean;cmts:boolean;dens:'compact'|'normal'|'roomy';shot:number;rad:number;shadow:boolean;cols:string[];coverImg:string;coverOv:number}
 export const RC0:RepCfg={accent:'#111827',ink:'#0F172A',font:'Inter',headFont:'Inter',cover:'classic',title:'',sub:'',kick:'Прототип сайта',client:'',author:'',role:'',contacts:'',agency:'',reqs:'',logo:'',logoPos:'left',logoH:52,logoHdr:false,conf:'',hdr:true,ftr:true,hdrL:'{name}',hdrR:'Версия {ver} · {date}',ftrL:'{agency}',ftrR:'Страница {page} из {total}',wm:'',stats:true,intro:'',introT:'О проекте',sign:false,signT:'Согласование',signTx:'Макеты и описание блоков рассмотрены и согласованы.',ov:true,behav:true,cmts:true,dens:'normal',shot:50,rad:6,shadow:true,cols:['n','type','text','xy','sz','f','go'],coverImg:'',coverOv:75};
 export const FONTS:Record<string,string>={Inter:"Inter,'Segoe UI',Arial,sans-serif",Manrope:"Manrope,Inter,Arial,sans-serif",Montserrat:"Montserrat,Inter,Arial,sans-serif",'Playfair Display':"'Playfair Display',Georgia,'Times New Roman',serif",'Системный':"'Segoe UI',Roboto,Arial,sans-serif"};
 const hx=(v:string,d:string)=>/^#[0-9a-fA-F]{3,8}$/.test(v)?v:d;
-export const SIZES:Record<PageSize,{w:number;h:number;css:string;name:string}>={a4:{w:794,h:1122,css:'210mm 297mm',name:'A4'},letter:{w:816,h:1055,css:'8.5in 11in',name:'Letter'}};
+export const SIZES:Record<PageSize,{w:number;h:number;css:string;name:string}>={a4:{w:794,h:1122,css:'210mm 297mm',name:'A4'},letter:{w:816,h:1055,css:'8.5in 11in',name:'Letter'},wide:{w:1280,h:720,css:'1280px 720px',name:'16:9'}};
 
 const esc=(s:unknown)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'} as Record<string,string>)[c]);
 /** перенос по словам на строки не длиннее n знаков (длинное слово режется) */
@@ -113,7 +113,9 @@ bsMap.set(s.id,bs)}
 const entries:{l:string;t:string;id:string;sub?:boolean}[]=o.style===false?[]:[{l:'Стиль проекта',t:'style',id:'style'}];
 const introL=C.intro.trim()?wrapLines(T(C.intro.trim()),Math.floor(cw/8.2)):[];const iPer=Math.floor((ch-80)/21);const introPg=introL.length?Math.ceil(introL.length/iPer):0;
 if(introL.length)entries.unshift({l:C.introT||'О проекте',t:'style',id:'intro'});
+const xs=extraSections(p,{keys:o.extra||[],next:o.next||'',terms:o.terms||'',old:o.old,lines,n:Math.floor(cw/7.8),T});const xPre=new Set(o.xpre||[]);for(const x of xs)if(xPre.has(x.key))entries.push({l:x.label,t:'sheet',id:'x:'+x.key});
 for(const s of sheets){entries.push({l:(s.kind==='popup'?'Попап: ':'')+s.name,t:'sheet',id:'sh:'+s.id});if(o.mode!=='pages')for(const b of bsMap.get(s.id)!)entries.push({l:b.title,t:'blk',id:b.id,sub:true})}
+for(const x of xs)if(!xPre.has(x.key))entries.push({l:x.label,t:'sheet',id:'x:'+x.key});
 if(C.sign)entries.push({l:C.signT||'Согласование',t:'style',id:'sign'});
 const per1=Math.floor((ch-64)/26),perN=Math.floor((ch-24)/26);let tocN=1;if(entries.length>per1)tocN+=Math.ceil((entries.length-per1)/perN);
 const t0=2+(o.toc===false?0:tocN);const first=t0+introPg; /* номер страницы «Стиль проекта» */
@@ -121,6 +123,7 @@ const num:Record<string,number>={style:first,intro:t0};let pg=first+(o.style===f
 const body:string[]=[];
 /* раскладка экранов: считаем страницы по очереди */
 const all:{html:string}[]=[];
+for(const x of xs)if(xPre.has(x.key)){num['x:'+x.key]=pg;const before=pages.length;place(x.atoms,titles,0,tok);for(const m of pages.splice(before)){all.push({html:m.html});pg++}}
 for(let i=0;i<sheets.length;i++){const s=sheets[i];num['sh:'+s.id]=pg;const bs=bsMap.get(s.id)!;
 if(o.mode==='pages'){for(const h of pagesFor(s,bs)){all.push({html:h});pg++}continue}
 if(C.ov){all.push({html:ovPages[i]});pg++}
@@ -129,6 +132,7 @@ const before=pages.length;place(atoms,titles,0,tok);const made=pages.splice(befo
 /* tok хранит индекс в pages; пересчитываем номера по порядку */
 let q=0;for(const b of bs){const idx=tok[b.id]-before;num[b.id]=pg+idx;q++}
 for(const m of made){all.push({html:m.html});pg++}}
+for(const x of xs){if(xPre.has(x.key))continue;num['x:'+x.key]=pg;const before=pages.length;place(x.atoms,titles,0,tok);for(const m of pages.splice(before)){all.push({html:m.html});pg++}}
 if(C.sign){num.sign=pg;pg++}const total=pg-1;void body;
 /* style page */
 const pal=p.style.palette.map(c=>'<div class="sw"><i style="background:'+esc(c)+'"></i><span>'+esc(c)+'</span></div>').join('');
