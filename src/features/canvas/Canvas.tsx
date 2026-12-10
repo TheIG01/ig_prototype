@@ -22,7 +22,7 @@ const LI:Record<string,LucideIcon>={text:Type,rect:Square,btn:RectangleHorizonta
 type Rg={x:[number,number];y:[number,number]};
 const clampZ=(v:number)=>Math.max(.1,Math.min(4,v));
 function useSheet(){const s=useStore();const pr=s.data?.projects.find(p=>p.id===s.projectId);const sh=pr?.sheets.find(x=>x.id===s.sheetId);return{s,sh,st:pr?.style}}
-type Drag={id:string;m:'move'|'bh'|'draw'|'rs'|'box'|'rot'|'sc';items?:{id:string;x:number;y:number}[];base?:string[];dir?:string;t?:ET;ex?:Partial<El>;sx:number;sy:number;x:number;y:number;w:number;h:number};
+type Drag={id:string;m:'move'|'bh'|'draw'|'rs'|'box'|'rot'|'sc';mv?:1;items?:{id:string;x:number;y:number}[];base?:string[];dir?:string;t?:ET;ex?:Partial<El>;sx:number;sy:number;x:number;y:number;w:number;h:number};
 const stop=(e:React.PointerEvent)=>e.stopPropagation();
 
 export function Canvas({dev,W,onAdd}:{dev:Dev;W:number;onAdd:(after?:string)=>void}){const ld=useLibDrag(x=>x.on);const [zo,setZo]=useState('');
@@ -192,9 +192,9 @@ else if(d.m==='draw'){if(!d.id){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4)r
 if(d.id)drawTo(e,d)}
 else if(d.m==='rot'){const q=pt(e);let a=Math.atan2(q.y-d.y,q.x-d.x)*180/Math.PI+90;if(e.shiftKey)a=Math.round(a/15)*15;s.updEl(dev,d.id,{rot:normRot(a)||undefined})}
 else if(d.m==='sc'&&scRef.current){const {snap,dir}=scRef.current,bx=snap.box;const sx=dir.includes('e')?1:-1,sy=dir.includes('s')?1:-1;let k=1+(sx*dx*bx.w+sy*dy*bx.h)/(bx.w*bx.w+bx.h*bx.h);if(e.shiftKey)k=Math.round(k*10)/10;const cc=e.altKey;setScK(applyK(snap,k,cc?bx.x+bx.w/2:sx>0?bx.x:bx.x+bx.w,cc?bx.y+bx.h/2:sy>0?bx.y:bx.y+bx.h))}
-else if(d.m==='rs'){const T=6/z,bh=editB?.h[dev]??0,oth=editB&&ui.smart?editB.els[dev].filter(q=>q.id!==d.id&&!q.hid):[];
+else if(d.m==='rs'){d.mv=1;const T=6/z,bh=editB?.h[dev]??0,oth=editB&&ui.smart?editB.els[dev].filter(q=>q.id!==d.id&&!q.hid):[];
 const tx=[0,W/2,W,...gl.x,...(ui.cols?colEdges():[]),...oth.flatMap(q=>[q.x,q.x+q.w/2,q.x+q.w])],ty=[0,bh/2,bh,...gl.y,...oth.flatMap(q=>[q.y,q.y+q.h/2,q.y+q.h])];
-const r=calcResize(d,d.dir??'',dx,dy,{shift:e.shiftKey,alt:e.altKey,line:d.t==='line',W,sx:v=>nearest(v,tx,T,snapX(v,false)),sy:v=>nearest(v,ty,T,snap(v,false))});s.updEl(dev,d.id,d.t==='text'&&/^[ew]$/.test(d.dir||'')?{...r,hug:'h'}:r);
+const r=calcResize(d,d.dir??'',dx,dy,{shift:e.shiftKey,alt:e.altKey,line:d.t==='line',W,sx:v=>nearest(v,tx,T,snapX(v,false)),sy:v=>nearest(v,ty,T,snap(v,false))});s.updEl(dev,d.id,d.t==='text'&&/[ew]/.test(d.dir||'')?{...r,hug:'h'}:r);
 const gv=[r.x,r.x+r.w].filter(v=>tx.some(t=>Math.abs(t-v)<.5)),gh=[r.y,r.y+r.h].filter(v=>ty.some(t=>Math.abs(t-v)<.5));setGd(gv.length||gh.length?{v:gv,h:gh}:null)}
 else if(d.m==='box'){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<3&&!d.w)return;d.w=1;const q=pt(e);const L=Math.min(d.x,q.x),T=Math.min(d.y,q.y),R=Math.max(d.x,q.x),B=Math.max(d.y,q.y);setMq({x:L,y:T,w:R-L,h:B-T});
 const all=new Set<string>(d.base);for(const o of els){if(o.lk||o.qz)continue;const oy=o.t==='line'?o.y-6:o.y,oh=o.t==='line'?12:o.h;if(o.x<R&&o.x+o.w>L&&oy<B&&oy+oh>T)grp(o.id,false).forEach(i=>all.add(i))}
@@ -206,10 +206,9 @@ const mx=[0,d.w/2,d.w],my=[0,d.h/2,d.h];const px=d.x+mdx,py=d.y+mdy;let bx=T,by=
 for(const m of mx)for(const t of xs){const df=Math.abs(t-(px+m));if(df<bx){bx=df;nx=Math.round(t-m)}}
 for(const m of my)for(const t of ys){const df=Math.abs(t-(py+m));if(df<by){by=df;ny=Math.round(t-m)}}
 if(ui.smart){const gs=gapSnap({x:nx,y:ny,w:d.w,h:d.h},o.map(q=>({x:q.x,y:q.y,w:q.w,h:q.t==='line'?0:q.h})),T);if(gs.x!==undefined&&bx>=T)nx=gs.x;if(gs.y!==undefined&&by>=T)ny=gs.y}
-ny=Math.max(-d.h+8,ny);
 for(const m of mx)for(const t of xs)if(Math.abs(t-(nx+m))<.5&&!g.v.includes(t))g.v.push(t);
 for(const m of my)for(const t of ys)if(Math.abs(t-(ny+m))<.5&&!g.h.includes(t))g.h.push(t)}
-else{ny=Math.max(-d.h+8,ny)}
+else{}
 setGd(g.v.length||g.h.length?g:null);const ddx=lockY?0:nx-d.x,ddy=lockX?0:ny-d.y;s.dragMany(dev,(d.items??[]).map(i=>({id:i.id,x:i.x+ddx,y:i.y+ddy})))}};
 const create=(e:React.PointerEvent)=>{const p=pt(e),x=p.x,y=p.y;
 if(editing&&tool!=='sel'){drag.current={id:'',m:'draw',t:tool,ex:arm,sx:e.clientX,sy:e.clientY,x:Math.max(0,snapX(x,e.altKey)),y:Math.max(0,snap(y,e.altKey)),w:0,h:0};wrap.current!.setPointerCapture(e.pointerId);return}
@@ -218,6 +217,7 @@ const press=(e:React.PointerEvent)=>{blurField();if(space.current||e.button===1)
 const up=()=>{const d=drag.current;drag.current=null;panRef.current=null;setGd(null);setMq(null);setDrg(false);setRsz(false);if(!d)return;if(d.m==='sc'){scRef.current=null;setScK(1);return}
 if(d.m==='box'){if(!d.w&&!d.base?.length)s.setBlock(s.editId)}
 else if(d.m==='move'){if((d.items?.length??0)<2)s.dropEl(dev,d.id,editing)}
+else if(d.m==='rs'){if(!d.mv&&/^[ew]$/.test(d.dir||'')){const el=els.find(o=>o.id===d.id);if(el&&(el.t==='text'||el.t==='btn'||el.t==='input')&&el.hug!=='w'&&el.hug!=='b')hugEl(el,d.dir||'e')}}
 else if(d.m==='draw'){const ln=d.t==='line';
 if(!d.id){const dz=getUi().dz[d.t!];const hg=d.t==='text'?'w':d.t==='btn'?'b':d.t==='input'?'h':undefined;s.addEl(dev,d.t!,d.x,d.y,s.editId??undefined,{...(dz?{w:dz[0],h:dz[1]}:{}),...(hg?{hug:hg as 'w'|'h'|'b'}:{}),...d.ex})}
 else s.updEl(dev,d.id,{w:Math.max(16,d.w),h:ln?0:Math.max(d.t==='text'?24:16,d.h),...(d.t==='text'?{hug:'h' as const}:{})});

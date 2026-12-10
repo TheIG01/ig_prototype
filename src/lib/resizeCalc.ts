@@ -22,7 +22,4 @@ if(o.alt){const cx=d.x+d.w/2,cy=d.y+d.h/2;L=cx-nw/2;R=cx+nw/2;T=cy-nh/2;B=cy+nh/
 else if(e||w){nh=Math.max(MIN,nw/k);const cy=d.y+d.h/2;T=cy-nh/2;B=cy+nh/2}
 else{nw=Math.max(MIN,nh*k);const cx=d.x+d.w/2;L=cx-nw/2;R=cx+nw/2}}
 let nx=Math.round(L),nw2=Math.round(R-L),ny=Math.round(T),nh2=o.line?0:Math.round(B-T);
-if(nx<0){if(o.shift)nx=0;else{nw2+=nx;nx=0}}
-if(nx+nw2>o.W){if(o.shift)nx=Math.max(0,o.W-nw2);else nw2=o.W-nx}
-if(ny<0)ny=0;
 return{x:nx,y:ny,w:Math.max(MIN,nw2),h:nh2}}
