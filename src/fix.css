@@ -165,10 +165,15 @@ input[type=range]{accent-color:var(--acc)}
 .top>.deskonly{display:none!important}
 .top .seg.t-view button{padding:0 9px}
 }
-@container (min-width:861px){
-.top>.btn.t-share,.top>.btn.t-ai{width:auto!important;padding:0 10px!important;gap:6px}
-.top>.btn.t-share .tl,.top>.btn.t-ai .tl{display:inline!important}
-.top>.btn.t-ai{margin-left:4px}
+/* «Поделиться» и «Для ИИ»: с подписью, только когда есть место, иначе значок. Наложения нет */
+@container (min-width:1251px){
+.top>.btn.t-share.t-share.t-share,.top>.btn.t-ai.t-ai.t-ai{width:auto!important;flex:none;padding:0 12px!important;gap:6px}
+.top>.btn.t-share.t-share .tl,.top>.btn.t-ai.t-ai .tl{display:inline!important}
+}
+@container (max-width:1250px){
+.top>.btn.t-share.t-share.t-share,.top>.btn.t-ai.t-ai.t-ai{width:36px!important;padding:0!important}
+.top>.btn.t-share.t-share .tl,.top>.btn.t-ai.t-ai .tl{display:none!important}
+.top>.deskonly{display:none!important}
 }
 .side .row .tag{display:none}
 .cv-empty{font-size:calc(14px/var(--z,1))}
@@ -181,6 +186,6 @@ input[type=range]{accent-color:var(--acc)}
 @media (max-width:1400px){.tools button{min-width:34px;padding-inline:7px}.tools{gap:2px}}
 @media (min-width:901px){
 .onb{left:92px!important;right:auto!important;bottom:16px!important}
-.tools{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);row-gap:4px}
+.tools{flex-wrap:nowrap;width:max-content}
 }
 @media (min-width:901px){.onb{left:88px!important;width:240px!important;box-sizing:border-box}}
