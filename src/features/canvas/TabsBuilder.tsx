@@ -3,6 +3,7 @@ import {Plus,Save,X} from 'lucide-react';
 import type {El} from '../../store';
 import {cmpHtml,TAB_PRESETS,TAB_STYLES,tabItems,tabSize} from '../../lib/cmp';import type {CP} from '../../lib/cmp';
 import {toast} from '../../lib/toast';
+import './elib.css';
 
 type Mine={id:string;name:string;cp:CP;w:number;h:number};
 const KEY='ig.tabs.mine';
