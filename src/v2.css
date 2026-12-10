@@ -25,7 +25,7 @@ html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-ap
 .top .btn:has(>.tl){width:auto!important;padding:0 14px!important;justify-content:center}
 .top .vr{background:var(--line);height:24px;margin:0 6px}
 .btn{height:38px;border-radius:12px;font:600 13.5px Inter,sans-serif;padding:0 14px;gap:7px;border:1px solid var(--line);background:#fff;color:var(--text);transition:all .15s;box-shadow:none}
-.btn:hover{background:#F1F3F7;color:var(--text)}.btn:active{transform:scale(.97)}
+.btn:hover{background:#F1F3F7;color:var(--text)}.btn:active{transform:scale(.98)}
 .btn.ic{width:38px;padding:0;justify-content:center}
 .btn.pri,.top .btn.pri{background:var(--acc);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(47,107,255,.35)}
 .btn.pri:hover,.top .btn.pri:hover{background:#2458E0;color:#fff}
@@ -49,7 +49,7 @@ textarea.inp{padding:10px 12px}
 .sheet h2{font:700 21px/1.25 Inter;letter-spacing:-.01em;margin:0 0 16px}
 .addm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .am{border-radius:16px;border:1px solid var(--line);background:#fff;padding:18px;text-align:left;transition:all .18s;box-shadow:var(--sh1)}
-.am:hover{border-color:rgba(15,23,42,.2);box-shadow:var(--sh2);transform:translateY(-2px)}
+.am:hover{border-color:rgba(15,23,42,.2);box-shadow:var(--sh2);transform:translateY(-1px)}
 .am b{font-size:15px}.am small{color:var(--mute);line-height:1.45}
 .amic{background:var(--acc-s);color:var(--acc);border-radius:12px;width:42px;height:42px;display:grid;place-items:center;margin-bottom:10px}
 .types button{border-radius:99px;border:1px solid var(--line);background:#fff;padding:8px 16px;font-weight:600}
@@ -81,13 +81,13 @@ textarea.inp{padding:10px 12px}
 .top .btn.ic:not(.pri){width:36px;height:36px}
 .top .btn:not(.pri) svg{opacity:.8}
 .seg button{transition:background .18s,color .18s,box-shadow .18s}
-.rb{transition:background .18s,color .18s,transform .12s}.rb:active{transform:scale(.94)}
+.rb{transition:background .18s,color .18s,transform .12s}.rb:active{transform:scale(.97)}
 .row{transition:background .15s,box-shadow .15s}
 .side>.btn.pri{height:42px;box-shadow:0 6px 16px rgba(47,107,255,.28)}
 .side>.btn:not(.pri){border-color:transparent;background:transparent;color:var(--mute);height:36px;font-weight:500}
 .side>.btn:not(.pri):hover{background:#F1F3F7}
-.sheet{animation:v2in .22s cubic-bezier(.22,.8,.3,1)}.modal{animation:v2fade .18s ease-out}
-@keyframes v2in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.sheet{animation:v2in .38s cubic-bezier(.25,.8,.25,1)}.modal{animation:v2fade .3s ease-out}
+@keyframes v2in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes v2fade{from{opacity:0}to{opacity:1}}
 .blk,.am{transition:box-shadow .2s,transform .2s,border-color .2s}.blk:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
 .panel .sec{padding:14px 16px}
@@ -95,7 +95,7 @@ textarea.inp{padding:10px 12px}
 .panel .sec:not(:first-child)>h4{color:var(--mute);font-weight:600}
 
 /* ===== РЕДАКТОР: холст, инструменты, правая панель, библиотека ===== */
-:root{--ease2:cubic-bezier(.22,.8,.3,1);--ring:0 0 0 1px rgba(15,23,42,.06);--sh-float:0 1px 2px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.12)}
+:root{--ease2:cubic-bezier(.3,.7,.25,1);--ring:0 0 0 1px rgba(15,23,42,.06);--sh-float:0 1px 2px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.12)}
 /* Холст: тихий фон с точечной сеткой, чтобы макет читался первым */
 .stage:has(.cvw),.work:has(.cvw){background-color:#EEF0F4;background-image:radial-gradient(rgba(15,23,42,.13) 1px,transparent 1.2px);background-size:22px 22px}
 .cvw .frame,.cvw .page{box-shadow:0 1px 3px rgba(15,23,42,.08),0 18px 50px rgba(15,23,42,.10);border-radius:6px}
@@ -103,17 +103,17 @@ textarea.inp{padding:10px 12px}
 .tools{background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:var(--sh-float);padding:6px 8px;gap:2px}
 .tools button{border-radius:10px;color:#475569;background:transparent;border:0;transition:background .15s,color .15s,transform .12s var(--ease2)}
 .tools button:hover:not(.on){background:#F1F3F7;color:var(--text);transform:none}
-.tools button:active{transform:scale(.92)}
+.tools button:active{transform:scale(.96)}
 .tools button.on{background:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(47,107,255,.35)}
 .tools .vr{margin:0 8px;height:20px;background:rgba(15,23,42,.1)}
 .tools .tlb{font-weight:600;font-size:12.5px}
 .tools button:has(.tlb):not(.on){color:var(--text)}
 /* Плавающая панель над выбранным элементом */
-.fbar{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:12px;box-shadow:var(--sh-float);padding:4px;animation:v2pop .16s var(--ease2)}
+.fbar{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:12px;box-shadow:var(--sh-float);padding:4px;animation:v2pop .28s var(--ease2)}
 .fbar .btn{height:32px;border:0;background:transparent;border-radius:8px;padding:0 8px}
 .fbar .btn.ic{width:32px}.fbar .btn:hover{background:#F1F3F7;color:var(--text)}
 .fbar .danger:hover,.fbar .btn.danger:hover{background:#FEE9E9;color:#D92D20}
-@keyframes v2pop{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes v2pop{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 /* Правая панель: секции-аккордеоны, читаются сверху вниз */
 .panel{background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(15,23,42,.03)}
 .panel .sec{padding:14px 16px;border-bottom:1px solid rgba(15,23,42,.06)}
@@ -140,13 +140,13 @@ textarea.inp{padding:10px 12px}
 /* Слои */
 .lyr{border-radius:9px;transition:background .12s}.lyr:hover{background:#F1F3F7}.lyr.on{background:var(--acc-s);color:var(--acc)}
 /* Окно «Вставить»: крупные карточки, поиск сверху */
-.ins-p{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:20px;box-shadow:var(--pop);animation:v2in .2s var(--ease2)}
+.ins-p{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:20px;box-shadow:var(--pop);animation:v2in .36s var(--ease2)}
 .ins-t{font:700 11px Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--hint)}
 .ins-h button,.ins-p .seg button{border-radius:9px}
 .search,.ins-p .search input,.elib .search input{border-radius:12px;background:#F4F6F9;border:1px solid transparent;min-height:40px;transition:background .15s,border-color .15s,box-shadow .15s}
 .search:focus-within,.search input:focus{background:#fff;border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,107,255,.15)}
 .cell{border-radius:12px;border:1px solid rgba(15,23,42,.08);background:#fff;transition:transform .15s var(--ease2),box-shadow .18s,border-color .15s}
-.cell:hover{border-color:rgba(15,23,42,.22);box-shadow:var(--sh2);transform:translateY(-2px)}
+.cell:hover{border-color:rgba(15,23,42,.22);box-shadow:var(--sh2);transform:translateY(-1px)}
 .cell:active{transform:scale(.97)}
 .cell.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(47,107,255,.2)}
 /* БИБЛИОТЕКА БЛОКОВ: слева группы, справа крупные карточки макетов */
@@ -159,7 +159,7 @@ textarea.inp{padding:10px 12px}
 .lgs:hover{background:#F1F3F7;color:var(--text)}
 .lgs.on{background:var(--acc-s);color:var(--acc);font-weight:600}
 .pcw{border-radius:16px;border:1px solid rgba(15,23,42,.08);background:#fff;overflow:hidden;box-shadow:var(--sh1);transition:transform .2s var(--ease2),box-shadow .2s,border-color .15s}
-.pcw:hover{border-color:rgba(15,23,42,.2);box-shadow:0 12px 32px rgba(15,23,42,.12);transform:translateY(-3px)}
+.pcw:hover{border-color:rgba(15,23,42,.2);box-shadow:0 12px 32px rgba(15,23,42,.12);transform:translateY(-1px)}
 .pcw.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,107,255,.18)}
 .pcw .th,.pcprev,.th{background:#F4F6F9;border-radius:12px}
 .pcw .pc,.pc{padding:12px 14px}
@@ -175,3 +175,25 @@ textarea.inp{padding:10px 12px}
 /* Всплывающие подсказки и тосты */
 .toast{border-radius:14px;box-shadow:var(--sh-float);font-weight:500}
 [data-tip]::after,.tip{border-radius:8px}
+
+/* Мягче и спокойнее: длиннее переходы, лёгкий подъём */
+.btn,.rb,.row,.seg button,.cell,.pcw,.am,.blk,.tools button,.lgs,.lyr,.inp{transition-duration:.28s!important;transition-timing-function:cubic-bezier(.3,.7,.25,1)!important}
+.pcw:hover,.cell:hover,.am:hover,.blk:hover{box-shadow:0 6px 20px rgba(15,23,42,.08)}
+/* Светлые подсказки: горячая клавиша хорошо читается */
+.tip,.rb[data-tip]::after{background:#fff!important;color:#0F172A!important;border:1px solid rgba(15,23,42,.1);border-radius:10px;box-shadow:0 6px 22px rgba(15,23,42,.12);font-weight:500;padding:6px 10px}
+.tip kbd,.rb[data-tip] kbd,.pal kbd{background:#EEF1F6!important;color:#334155!important;border:1px solid rgba(15,23,42,.1);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font:600 11px Inter,system-ui,sans-serif;margin-left:8px}
+.cp-tip{background:#fff;color:#0F172A;border:1px solid var(--line);box-shadow:0 6px 22px rgba(15,23,42,.12)}
+/* Элементы можно выносить за край блока: в редакторе не обрезаются, на сайте скрыты */
+.cv,.cv-in.ed{overflow:visible!important}
+.cv-in.pg{overflow:hidden}
+/* Лёгкая шапка блоков на холсте: второстепенное меньше */
+.cv-head{font-size:11.5px;font-weight:500;color:var(--hint);margin-bottom:6px}
+.band>span{font-size:11px;font-weight:600;padding:2px 8px;opacity:.75;border-radius:8px}
+.bt{padding:2px;gap:0;border-radius:10px;box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.bt button{width:26px;height:26px;border-radius:7px}
+.bt button.ed{width:auto;padding:0 10px;gap:5px;background:var(--acc);color:#fff}
+.bt button.ed span{font-size:12px;font-weight:600}
+.bt button.ed:hover{background:#2458E0;color:#fff}
+.bt .sep{height:14px;margin:0 3px}
+/* Список блоков: компактнее */
+.frame .blk{min-height:64px;padding:8px 16px}
