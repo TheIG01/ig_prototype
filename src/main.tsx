@@ -3,4 +3,4 @@ import {watchUpdate} from './lib/update';import {initTips} from './lib/tip';
 applyTheme(getTheme());applyUi(loadUi());watchUpdate();initTips();
 createRoot(document.getElementById('root')!).render(<App/>);
 initA11y();
-import './styles/a11y.css'
+import './styles/a11y.css';import './v2.css'
