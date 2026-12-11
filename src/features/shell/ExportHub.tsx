@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {FileText,Sparkles,Eye,Mail,ListChecks,ClipboardList,Braces,Copy,Package} from 'lucide-react';
 import type {Project} from '../../store';
 import {buildAiBrief} from '../../lib/aiBrief';
@@ -19,7 +19,11 @@ const [ho,setHo]=useState(false);const [pg,setPg]=useState<string[]>(()=>pr.shee
 const sn=snaps.find(s=>s.id===cmp);
 const pages=pr.sheets.filter(s=>s.kind!=='popup');
 const tgp=(id:string)=>setPg(a=>a.includes(id)?a.filter(x=>x!==id):[...a,id]);
-const dlHtml=()=>{if(!pg.length){toast('Выбери хотя бы одну страницу');return}const sub={...pr,sheets:pr.sheets.filter(s=>s.kind==='popup'||pg.includes(s.id))};download(slug(pr.name)+'.html',buildHtml(sub,'proto',{dev:hd,wm,fr,pw:pw.trim()||undefined,ph}),'text/html');toast('Интерактив скачан. Ссылки на невыбранные страницы в нём отключены'+(pw.trim()?'. Пароль — мягкая защита, не шифрование':''));setHo(false)};
+const hoRef=useRef<HTMLDivElement>(null);
+const openHo=()=>{setHo(h=>{const n=!h;if(n)setTimeout(()=>hoRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'}),60);return n})};
+/** HTML для нейросети: все страницы, desktop, без пароля и водяного знака; данные лежат в <script id="d"> */
+const dlAiHtml=()=>{try{download(slug(pr.name)+'_interactive.html',buildHtml(pr,'proto',{dev:'desktop'}),'text/html');toast('Интерактив скачан. Данные прототипа внутри, в script#d. Отдай файл нейросети вместе с промптом')}catch(e){toast('Не получилось собрать HTML: '+(e as Error).message)}};
+const dlHtml=()=>{if(!pg.length){toast('Выбери хотя бы одну страницу');return}try{const sub={...pr,sheets:pr.sheets.filter(s=>s.kind==='popup'||pg.includes(s.id))};download(slug(pr.name)+'.html',buildHtml(sub,'proto',{dev:hd,wm,fr,pw:pw.trim()||undefined,ph}),'text/html');toast('Интерактив скачан. Ссылки на невыбранные страницы в нём отключены'+(pw.trim()?'. Пароль — мягкая защита, не шифрование':''));setHo(false)}catch(e){toast('Не получилось собрать HTML: '+(e as Error).message)}};
 const [ps,setPs]=useState<'pages'|'blocks'|'one'>('pages');
 const saveBlob=(b:Blob,name:string)=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 const dlPng=async()=>{if(!pg.length){toast('Выбери хотя бы одну страницу');return}toast('Готовлю PNG…');try{const base=slug(pr.name);let n=0;const all:Blob[]=[];
@@ -36,21 +40,22 @@ const L:Record<Mode,A[]>={
 client:[
 {i:<FileText size={20}/>,t:'PDF-отчёт',d:'Обложка, оглавление, макеты блоков, комментарии, подпись согласования',run:()=>go('pdf')},
 {i:<ClipboardList size={20}/>,t:'Сводка для согласования (HTML)',d:'Статусы блоков, открытые вопросы, схема сайта'+(sn?', изменения с версии «'+sn.name+'»':''),run:summary},
-{i:<Eye size={20}/>,t:'Интерактив (HTML)',d:'Один файл: страницы, попапы, формы, квиз, расчёт и комментарии заказчика',run:()=>setHo(h=>!h)},
+{i:<Eye size={20}/>,t:'Интерактив (HTML)',d:'Один файл: страницы, попапы, формы, квиз, расчёт и комментарии заказчика',run:openHo},
 {i:<Mail size={20}/>,t:'Письмо заказчику',d:'Готовый текст со ссылкой и вопросами',run:()=>go('letter')},
 {i:<ListChecks size={20}/>,t:'Проверка перед отправкой',d:'Пустые тексты, битые ссылки, формы',run:()=>go('check')}],
 ai:[
+{i:<Eye size={20}/>,t:'Интерактив для нейросети (HTML)',d:'Один файл со всеми страницами и данными внутри (script#d). Отдай его вместе с промптом',run:dlAiHtml},
 {i:<Package size={20}/>,t:'Пакет для нейросети (4 файла)',d:'ai-brief.md, ai-brief.json, spec.json, project.json',run:pack},
 {i:<Braces size={20}/>,t:'ИИ-бриф: MD + JSON',d:'Токены, слоты контента, поведение, чек-лист',run:brief},
 {i:<Copy size={20}/>,t:'Скопировать ИИ-бриф',d:'Markdown в буфер обмена, вставь в чат нейросети',run:copy},
 {i:<Sparkles size={20}/>,t:'Промпт под сервис',d:'Claude, v0, Lovable, Cursor: готовый текст запроса',run:()=>go('ai')}]};
 return<div>
 <div className="seg hug" role="tablist" style={{marginBottom:10}}>{([['client','Заказчику'],['ai','ИИ-бриф']] as const).map(([k,l])=><button key={k} role="tab" aria-selected={mode===k} className={mode===k?'on':''} onClick={()=>setMode(k)}>{l}</button>)}</div>
-{mode==='client'&&<div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',margin:'0 0 10px'}}>
+{mode==='client'&&<div className="xrow" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',margin:'0 0 10px'}}>
 <label className="rp-l" style={{margin:0}}>Версия</label><input className="inp" style={{width:80}} maxLength={12} value={ver} onChange={e=>setVer(e.target.value)}/>
 <label className="rp-l" style={{margin:0}}>Сравнить с</label><select className="inp" style={{width:'auto',maxWidth:220}} value={cmp} onChange={e=>setCmp(e.target.value)}><option value="">без сравнения</option>{snaps.map(s=><option key={s.id} value={s.id}>{s.name} · {fmtAt(s.at)}</option>)}</select></div>}
 <div className="addm">{L[mode].map(a=><button key={a.t} type="button" className="am" onClick={a.run}><span className="amic">{a.i}</span><b>{a.t}</b><small>{a.d}</small></button>)}</div>
-{ho&&mode==='client'&&<div className="rp-sh" style={{maxHeight:'none',margin:'10px 0 0',padding:12}}>
+{ho&&mode==='client'&&<div ref={hoRef} className="rp-sh" style={{maxHeight:'none',margin:'10px 0 0',padding:12}}>
 <b>Интерактив для заказчика</b>
 <label className="rp-l">Страницы в файле (попапы добавляются сами)</label>
 <div style={{display:'flex',flexWrap:'wrap',gap:'4px 16px'}}>{pages.map(s=><label key={s.id} className="rp-c"><input type="checkbox" checked={pg.includes(s.id)} onChange={()=>tgp(s.id)}/><span>{s.name}</span></label>)}</div>

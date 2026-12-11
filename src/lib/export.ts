@@ -1,6 +1,6 @@
 import type {Project,Block,BlockTpl,El,TplSetItem} from '../store';import type {Dev} from './dev';import type {BlockExtras} from './tplCore';
 import {FW,DEVS,onDev} from './dev';import {resolve,SHAPES,MOCKS,BULLETS} from './art';import {normalizeQuiz,quizFrame,EX_KINDS,EX_SLOTS} from './quiz';import type {QEx} from './quiz';import {linkOf,linkInfo,richNotes,richJson} from './rich';import type {QuizCfg} from './quiz';import {ffNote,cpNote,ffJson,cpJson,formMd,fmJson} from './formDesc';import {cmNums,cmMd,cmJson} from './comments';import type {PStyle} from './art';
-export function download(name:string,text:string,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+export function download(name:string,text:string,type='text/plain'){const u=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
 const EN:Record<string,string>={text:'Текст',rect:'Рамка / карточка',btn:'Кнопка',input:'Поле ввода',img:'Изображение (заглушка)',line:'Линия',shape:'Фигура',icon:'Иконка',mock:'Мокап устройства',list:'Список с маркерами',cmp:'Интерактивный компонент'};
 const nm2=(a:[string,string][],k?:string)=>a.find(x=>x[0]===k)?.[1]??k??'';
 const ICN=(id?:string)=>id??'';
