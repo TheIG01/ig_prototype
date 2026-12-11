@@ -191,7 +191,9 @@ input[type=range]{accent-color:var(--acc)}
 @media (min-width:901px){.onb{left:88px!important;width:240px!important;box-sizing:border-box}}
 
 /* экспорт: ровная строка версии/сравнения */
-.xrow{align-items:center}.xrow .rp-l{margin:0;line-height:40px}.xrow .inp{height:40px;min-height:40px;box-sizing:border-box;margin:0}.xrow select.inp{width:auto;max-width:220px}
-/* вставка блока между блоками: кнопка видна всегда, по наведению раскрывается */
-.ins .insb{opacity:.85;width:calc(30px/var(--z,1));padding:0;justify-content:center;border-radius:999px}
-.ins:hover .insb{opacity:1;width:auto;padding:0 12px 0 9px}
+.xrow{align-items:center}.xrow .rp-l{margin:0;line-height:40px}.xrow .inp{height:40px;min-height:40px;box-sizing:border-box;margin:0}.xrow select.inp,.modal .xrow select{appearance:none;-webkit-appearance:none;display:block;width:auto;max-width:240px;height:40px;min-height:40px;line-height:38px;padding:0 34px 0 14px;border:1px solid transparent;border-radius:12px;background:#F4F6F9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+/* вставка блока между блоками: фиксированный размер, без прыжков */
+.ins .insb{opacity:.92;transition:box-shadow var(--t),background var(--t);width:auto;padding:0 12px 0 9px;gap:6px;border-radius:999px;justify-content:center;white-space:nowrap}
+.ins .insb span,.ins:hover .insb span{display:inline}
+.ins:hover .insb{opacity:1;box-shadow:0 8px 20px rgba(47,107,255,.45)}
+.ins{height:calc(44px/var(--z,1))}

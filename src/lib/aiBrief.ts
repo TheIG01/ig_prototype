@@ -21,7 +21,7 @@ for(const d of DEVS){if(b.dv&&!b.dv.includes(d))continue;for(const e of b.els[d]
 cnt(col,e.fill);cnt(col,e.c);cnt(col,e.stroke);if(e.fs)cnt(fs,String(e.fs));if(e.r)cnt(rad,String(e.r));
 if(d!=='desktop')continue;
 const isTxt=!!e.text&&e.t!=='line'&&e.t!=='img';
-if(isTxt)slots.push({sheet:s.name,block:b.title,id:e.id,kind:e.role||e.t,slot:e.ti||(e.sl?'меняется':'фиксировано'),text:tx(e.text).slice(0,160)});
+if(isTxt)slots.push({sheet:s.name,block:b.title,id:e.id,kind:e.role||e.t,slot:e.ti||(e.sl?'меняется':'фиксировано'),text:tx(e.text)});
 const lk=linkOf(e);const l=lk!==undefined?parseLink(lk):null;
 if(l&&l.v.trim()){const to=l.k==='sheet'||l.k==='block'?(nm[l.v]?'«'+nm[l.v]+'»':'удалённая цель'):l.v;beh.push({sheet:s.name,block:b.title,what:'«'+(tx(e.text)||e.t).slice(0,40)+'» → '+(l.k==='sheet'?'страница ':l.k==='block'?'блок ':l.k+' ')+to})}
 if(e.hv&&(e.hv.fill||e.hv.c||e.hv.stroke))beh.push({sheet:s.name,block:b.title,what:'«'+(tx(e.text)||e.t).slice(0,30)+'»: при наведении меняется '+[e.hv.fill&&'заливка '+e.hv.fill,e.hv.c&&'цвет '+e.hv.c,e.hv.stroke&&'обводка '+e.hv.stroke].filter(Boolean).join(', ')});

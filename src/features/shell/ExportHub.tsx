@@ -22,7 +22,7 @@ const tgp=(id:string)=>setPg(a=>a.includes(id)?a.filter(x=>x!==id):[...a,id]);
 const hoRef=useRef<HTMLDivElement>(null);
 const openHo=()=>{setHo(h=>{const n=!h;if(n)setTimeout(()=>hoRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'}),60);return n})};
 /** HTML для нейросети: все страницы, desktop, без пароля и водяного знака; данные лежат в <script id="d"> */
-const dlAiHtml=()=>{try{download(slug(pr.name)+'_interactive.html',buildHtml(pr,'proto',{dev:'desktop'}),'text/html');toast('Интерактив скачан. Данные прототипа внутри, в script#d. Отдай файл нейросети вместе с промптом')}catch(e){toast('Не получилось собрать HTML: '+(e as Error).message)}};
+const dlAiHtml=()=>{try{download(slug(pr.name)+'_interactive.html',buildHtml(pr,'proto',{dev:'desktop',ai:true}),'text/html');toast('Интерактив скачан. Данные прототипа внутри, в script#d и полный проект в script#ig-project. Отдай файл нейросети вместе с промптом')}catch(e){toast('Не получилось собрать HTML: '+(e as Error).message)}};
 const dlHtml=()=>{if(!pg.length){toast('Выбери хотя бы одну страницу');return}try{const sub={...pr,sheets:pr.sheets.filter(s=>s.kind==='popup'||pg.includes(s.id))};download(slug(pr.name)+'.html',buildHtml(sub,'proto',{dev:hd,wm,fr,pw:pw.trim()||undefined,ph}),'text/html');toast('Интерактив скачан. Ссылки на невыбранные страницы в нём отключены'+(pw.trim()?'. Пароль — мягкая защита, не шифрование':''));setHo(false)}catch(e){toast('Не получилось собрать HTML: '+(e as Error).message)}};
 const [ps,setPs]=useState<'pages'|'blocks'|'one'>('pages');
 const saveBlob=(b:Blob,name:string)=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)};
