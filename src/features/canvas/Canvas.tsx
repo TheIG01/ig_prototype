@@ -2,7 +2,7 @@ import {normRot} from '../../lib/elFx';import {captureScale,applyK} from '../../
 import {useLibDrag} from '../../lib/libDrag';import {usePick} from '../../lib/pickTgt';
 import {useEffect,useRef,useState,lazy,Suspense} from 'react';
 import {pickIds,modsOf,curSel} from '../../lib/select';import {matchingIds,invertIds,wholeGroup} from '../../lib/layerKeys';import {useLayerUi} from '../../lib/layerUi';
-import {MessageCircle,MousePointer2,Type,Square,RectangleHorizontal,TextCursorInput,Image as Img,Minus,Library,GripVertical,MousePointerClick,Slash,Plus,Copy,Trash2,X,ArrowUp,ArrowDown,Smartphone,Bold,AlignLeft,AlignCenter,AlignRight,LayoutTemplate,Pencil,Settings,Shapes,Download,FlipHorizontal,FlipVertical,Link2,Frame as FrameI,Scaling,MoveVertical,MoveHorizontal,Focus,Grid3x3} from 'lucide-react';import {FRAME,wrapInFrame} from '../../lib/frame';
+import {ChevronDown,MessageCircle,MousePointer2,Type,Square,RectangleHorizontal,TextCursorInput,Image as Img,Minus,Library,GripVertical,MousePointerClick,Slash,Plus,Copy,Trash2,X,ArrowUp,ArrowDown,Smartphone,Bold,AlignLeft,AlignCenter,AlignRight,LayoutTemplate,Pencil,Settings,Shapes,Download,FlipHorizontal,FlipVertical,Link2,Frame as FrameI,Scaling,MoveVertical,MoveHorizontal,Focus,Grid3x3} from 'lucide-react';import {FRAME,wrapInFrame} from '../../lib/frame';
 import type {LucideIcon} from 'lucide-react';
 import {useStore,FW,blockTops,onDev,DEVS} from '../../store';
 import {requestDelBlock,DevIcon} from '../blocks/DelBlock';
@@ -328,5 +328,8 @@ const f=editing?blocks.flatMap(b=>(b.els?.[dev]??[]).map(e=>({e,b}))).find(x=>x.
 if(f&&st)return<ElPanel key={f.e.id} dev={dev} e={f.e} b={f.b} st={st}/>;
 const bi=blocks.findIndex(x=>x.id===s.blockId);
 if(bi>=0)return<BlockPanel dev={dev} b={blocks[bi]} idx={bi} editing={editing} onTpl={onTpl}/>;
-return<aside className="panel idle"><div className="ph"><b>Страница</b><span>{blocks.length} блоков</span></div>{blocks.map((b,i)=><button key={b.id} className="row sm" onClick={()=>s.setBlock(b.id)}><b className="no">{i+1}</b><span>{b.title}</span></button>)}
-<p className="hint">Наведи на блок: появится панель (редактировать, порядок, копия, удаление). Клик выбирает блок и открывает его настройки. «Редактировать» или Enter открывает блок для рисования. Между блоками появляется «+». A добавляет блок. Все клавиши открывает «?»</p>{st&&<StylePanel st={st}/>}</aside>}
+return<IdlePanel blocks={blocks} st={st}/>}
+/** правая панель без выбранного блока: список блоков сворачивается целиком и по подсказке */
+function IdlePanel({blocks,st}:{blocks:Block[];st:any}){const s=useStore();const [lo,setLo]=useState(()=>{try{return localStorage.getItem('igp.il')!=='0'}catch{return true}});const [ho,setHo]=useState(false);const tg=()=>setLo(v=>{try{localStorage.setItem('igp.il',v?'0':'1')}catch{/* память недоступна */}return!v});
+return<aside className="panel idle"><div className="ph ph-tg" role="button" tabIndex={0} title={lo?'Свернуть список':'Развернуть список'} onClick={tg} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}><ChevronDown size={15} className={'cvt-i'+(lo?'':' off')}/><b>Страница</b><span>{blocks.length} блоков</span></div>{lo&&blocks.map((b,i)=><button key={b.id} className="row sm" onClick={()=>s.setBlock(b.id)}><b className="no">{i+1}</b><span>{b.title}</span></button>)}
+<button type="button" className="hint-tg" onClick={()=>setHo(v=>!v)}>{ho?'Скрыть подсказки':'Подсказки'}</button>{ho&&<p className="hint">Наведи на блок: появится панель (редактировать, порядок, копия, удаление). Клик выбирает блок и открывает его настройки. «Редактировать» или Enter открывает блок для рисования. Между блоками появляется «+». A добавляет блок. Все клавиши открывает «?»</p>}{st&&<StylePanel st={st}/>}</aside>}

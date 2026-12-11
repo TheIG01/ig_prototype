@@ -197,3 +197,9 @@ input[type=range]{accent-color:var(--acc)}
 .ins .insb span,.ins:hover .insb span{display:inline}
 .ins:hover .insb{opacity:1;box-shadow:0 8px 20px rgba(47,107,255,.45)}
 .ins{height:calc(44px/var(--z,1))}
+
+/* сворачивание структуры и списка блоков */
+.cvt{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:6px;color:var(--mute);transition:transform .15s}.cvt:hover{background:rgba(15,23,42,.07)}.cvt.off{transform:rotate(-90deg)}
+.clb{display:inline-flex;gap:4px;margin-left:auto;float:right}.clb button{font:600 11px Inter,sans-serif;color:var(--mute);background:rgba(15,23,42,.05);border:0;border-radius:99px;padding:3px 9px;cursor:pointer}.clb button:hover{color:var(--text);background:rgba(15,23,42,.1)}.lt-cl{display:flex;float:none;margin:0 0 6px}
+.ph-tg{cursor:pointer;user-select:none}.cvt-i{flex:none;color:var(--mute);transition:transform .15s}.cvt-i.off{transform:rotate(-90deg)}
+.hint-tg{display:block;margin:8px 14px;font:600 12px Inter,sans-serif;color:var(--mute);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}

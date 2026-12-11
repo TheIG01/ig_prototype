@@ -262,7 +262,7 @@ header button{height:30px;padding:0 12px;border:1px solid rgba(15,23,42,.1);bord
 header button.on{background:#EAF0FF;border-color:#2F6BFF;color:#2F6BFF}header button:disabled{opacity:.4;cursor:default}
 main{padding:24px 0}@media(max-width:700px){main{padding:0}}
 .fw{margin:0 auto;background:#fff;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(15,23,42,.08)}.fi{position:relative;transform-origin:0 0}
-.el{position:absolute;display:flex;align-items:center;white-space:pre-wrap;overflow:hidden;box-sizing:border-box;font:500 16px/1.3 Inter,system-ui,sans-serif;color:#0F172A}
+.el{position:absolute;display:flex;align-items:center;white-space:pre-wrap;overflow:hidden;box-sizing:border-box;font:500 16px/1.3 Inter,system-ui,sans-serif;color:#0F172A}.el.text{overflow:visible}
 .el.rect{border:1.5px solid #1E293B;background:rgba(255,255,255,.6);padding:10px;align-items:flex-start}
 .el.btn{border-radius:10px;background:#0F172A;color:#fff;justify-content:center;font-weight:600}
 .el.input{border:1.5px solid #94A3B8;border-radius:8px;padding:0 12px;color:#64748B;background:#fff}
