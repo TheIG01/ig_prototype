@@ -15,12 +15,14 @@ const HEX=/^#[0-9a-f]{6}$/i;
 const SHUT=new Set<string>((()=>{try{const v=localStorage.getItem('igp.shut');return v?JSON.parse(v) as string[]:['Слой и копии']}catch{return['Слой и копии']}})());
 /** вкладки правой панели: Элемент / Стиль / Эффекты; секция попадает во вкладку по названию */
 export type PTab='el'|'st'|'fx';
-const TAB_OF:Record<string,PTab>={'Вид':'st','Заливка':'st','Цвет иконки':'st','Обводка':'st','Цвета выделения':'st','Перенос стиля':'st','Эффекты':'fx','Поворот и отражение':'fx'};
+const TAB_OF:Record<string,PTab>={'Действия':'st','Ссылка':'st','Показ при открытии':'st','Выбор по умолчанию':'st','Наведение':'st','Привязка':'fx','Обрезка':'fx','Эффекты':'fx','Поворот и отражение':'fx','Перенос стиля':'fx','Цвета выделения':'fx','Настройки элемента':'fx','Для нейросети':'fx','Слой и копии':'fx','Слот шаблона':'fx'};
 let ptab:PTab=(()=>{try{const v=localStorage.getItem('igp.ptab');return v==='st'||v==='fx'?v:'el'}catch{return'el'}})();
 const psubs=new Set<()=>void>();
 const setPtab=(v:PTab)=>{ptab=v;try{localStorage.setItem('igp.ptab',v)}catch{/* память недоступна */}psubs.forEach(f=>f())};
 const usePtab=()=>useSyncExternalStore(f=>{psubs.add(f);return()=>{psubs.delete(f)}},()=>ptab);
-export function PanelTabs(){const c=usePtab();return<div className="ptabs" role="tablist">{([['el','Элемент'],['st','Стиль'],['fx','Эффекты']] as const).map(([k,l])=><button key={k} role="tab" aria-selected={c===k} className={c===k?'on':''} onClick={()=>setPtab(k)}>{l}</button>)}</div>}
+export function PanelTabs(){const c=usePtab();return<div className="ptabs" role="tablist">{([['el','Дизайн'],['st','Действия'],['fx','Ещё']] as const).map(([k,l])=><button key={k} role="tab" aria-selected={c===k} className={c===k?'on':''} onClick={()=>setPtab(k)}>{l}</button>)}</div>}
+/** содержимое показывается только на своей вкладке (для блоков без заголовка-секции) */
+function Tb({k,children}:{k:PTab;children:React.ReactNode}){return usePtab()===k?<>{children}</>:null}
 export function Sec({t,children}:{t:string;children:React.ReactNode}){
 const cur=usePtab();
 const [o,setO]=useState(!SHUT.has(t));
@@ -71,53 +73,54 @@ const defFill=t==='btn'?'#0F172A':t==='input'?'#FFFFFF':t==='rect'?'#FFFFFF':t==
 const defR=t==='btn'?10:t==='input'?8:t==='shape'&&e.sh==='round'?16:t==='shape'&&e.sh==='bubble'?14:0;
 const pal=st.palette;
 const sizes=[...new Set([12,13,14,16,18,20,24,32,40,48,56,72,r.fs??16])].sort((a,c)=>a-c);
-return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Элемент</span><button className="btn ic" onClick={()=>s.setBlock(b.id)} aria-label="Снять выделение"><X size={14}/></button></div>
-<PanelTabs/><div className="sec"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={14}/>Блок: {b.title}</button></div>
-<Sec t="Положение и размер"><div className="grid2">{num('x','X')}{num('y','Y')}{num('w','Ш')}{num('h','В')}</div>
+const posSec=<Sec t="Положение и размер"><div className="grid2">{num('x','X')}{num('y','Y')}{num('w','Ш')}{num('h','В')}</div>
 <div className="k-al">{([[AlignStartVertical,'Влево',0],[AlignCenterVertical,'По центру по горизонтали',1],[AlignEndVertical,'Вправо',2]] as const).map(([I,l,i])=><button key={l} type="button" title={l+' (по ширине блока)'} onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}><I size={15}/></button>)}{([[AlignStartHorizontal,'Сверху','t'],[AlignCenterHorizontal,'По центру по вертикали','m'],[AlignEndHorizontal,'Снизу','b']] as const).map(([I,l,k])=><button key={k} type="button" title={l+' (по высоте блока)'} onClick={()=>alV(k)}><I size={15}/></button>)}</div>
-<div className="mgh">Отступы до краёв блока</div><div className="k-mg">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{hugRow}{(t==='btn'||t==='input'||t==='text'||t==='rect')&&<PadRow e={e} set={set}/>}
-<Toggle checked={false} title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onChange={v=>{if(v)(()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})})()}}>Привязать к шкале 4 px</Toggle></Sec>
-<RotSec e={e} set={set}/><ScaleSec dev={dev} ids={[e.id]}/><SlotSec e={e} b={b} set={set}/>
-
-<LayPanel dev={dev} ids={[e.id]} single/>
-{hasText&&<div className="sec"><h4>{t==='list'?'Пункты (каждый с новой строки)':'Текст'}</h4><TextBox key={e.id} value={e.text??''} onText={t=>set({text:t,rt:undefined})}/>
-{t==='text'&&<div className="seg" title="Каждая строка текста становится пунктом списка. Жирный, курсив и ссылки в тексте: двойной клик по тексту на холсте">{([['ul','• Маркеры'],['ol','1. Номера'],['ck','☐ Чек-лист']] as const).map(([k,l])=><button key={k} className={e.lt===k?'on':''} onClick={()=>set({lt:e.lt===k?undefined:k})}>{l}</button>)}</div>}
-<div className="seg" title="Регистр текста">{([['','Aa как есть'],['u','AA ЗАГЛАВНЫЕ'],['c','Аа С Заглавных'],['l','aa строчные']] as const).map(([k,l])=><button key={k} className={(e.tt??'')===k?'on':''} onClick={()=>set({tt:k||undefined})}>{l}</button>)}</div>
-{checkText(e,st).map(m=><p key={m} className="warn">{m}</p>)}
+{hugRow}
+<details className="more"><summary>Отступы и привязка</summary><div className="mgh">Отступы до краёв блока</div><div className="k-mg">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{(t==='btn'||t==='input'||t==='text'||t==='rect')&&<PadRow e={e} set={set}/>}
+<Toggle checked={false} title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onChange={v=>{if(v)(()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})})()}}>Привязать к шкале 4 px</Toggle></details></Sec>;
+const textSec=hasText?<Sec t={t==='list'?'Пункты списка':'Текст'}>
 <label className="clr"><span>Стиль текста</span><select className="inp sl" value={e.role??''} title="Размер и жирность берутся из стиля проекта" onChange={ev=>{const v=ev.target.value as Role|'';set(v?{role:v,fs:undefined,b:undefined,lh:undefined,ls:undefined,...(st.roles[v].c?{c:undefined}:{})}:{role:undefined})}}><option value="">Свой</option>{ROLES.map(([k,l])=><option key={k} value={k}>{l} · {st.roles[k].fs} px</option>)}</select></label>
 {e.role&&<button className="btn" title="Размер, жирность, интервалы и цвет этого текста станут стилем у всех текстов с этим стилем" onClick={()=>{const k=e.role!;s.setRole(k,{fs:r.fs??16,b:!!r.b,lh:r.lh,ls:r.ls,c:e.c??r.c});set({fs:undefined,b:undefined,lh:undefined,ls:undefined,c:undefined})}}>Обновить стиль «{ROLES.find(x=>x[0]===e.role)?.[1]}» везде</button>}
-<div className="btnrow fmt"><input className="inp" list="fs-list" type="text" inputMode="numeric" key={r.fs??16} defaultValue={r.fs??16} aria-label="Размер текста" title="Своё значение: число и Enter" onFocus={ev=>ev.target.select()} onKeyDown={ev=>{if(ev.key==='Enter')(ev.target as HTMLInputElement).blur()}} onBlur={ev=>{const n=Math.round(+ev.target.value.replace(',','.'));if(n>=4&&n<=400&&n!==(r.fs??16))set({fs:n});else ev.target.value=String(r.fs??16)}}/><datalist id="fs-list">{sizes.map(n=><option key={n} value={n}/>)}</datalist>
+<div className="btnrow fmt"><input className="inp" list="fs-list" type="text" inputMode="numeric" key={r.fs??16} defaultValue={r.fs??16} aria-label="Размер текста" title="Размер: число и Enter" onFocus={ev=>ev.target.select()} onKeyDown={ev=>{if(ev.key==='Enter')(ev.target as HTMLInputElement).blur()}} onBlur={ev=>{const n=Math.round(+ev.target.value.replace(',','.'));if(n>=4&&n<=400&&n!==(r.fs??16))set({fs:n});else ev.target.value=String(r.fs??16)}}/><datalist id="fs-list">{sizes.map(n=><option key={n} value={n}/>)}</datalist>
 <button className={'btn ic'+(r.b?' on':'')} title="Жирный (Ctrl+B)" onClick={()=>set({b:!r.b})}><Bold size={15}/></button>
 {(['l','c','r'] as const).map(a=><button key={a} className={'btn ic'+((e.al??(t==='shape'?'c':'l'))===a?' on':'')} title="Выравнивание текста" onClick={()=>set({al:a})}>{a==='l'?<AlignLeft size={15}/>:a==='c'?<AlignCenter size={15}/>:<AlignRight size={15}/>}</button>)}</div>
 <Color label="Цвет текста" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/>
+<div className="seg case" role="group" aria-label="Регистр текста">{([['','Aa','Как есть'],['u','AA','ЗАГЛАВНЫЕ'],['c','Аа','С Заглавной'],['l','aa','строчные']] as const).map(([k,l,h])=><button key={k} title={h} aria-label={h} className={(e.tt??'')===k?'on':''} onClick={()=>set({tt:k||undefined})}>{l}</button>)}</div>
+{(t==='text'||t==='rect'||t==='list'||t==='shape')&&<div className="seg" title="Положение текста по вертикали">{([['t','Сверху'],['m','Центр'],['b','Снизу']] as const).map(([k,l])=><button key={k} className={(e.va??'m')===k?'on':''} onClick={()=>set({va:k==='m'?undefined:k})}>{l}</button>)}</div>}
 <Range label="Интервал строк" value={e.lh??1.3} min={1} max={2} step={.05} onChange={v=>set({lh:v===1.3?undefined:v})}/>
 <Range label="Интервал букв" value={e.ls??0} min={-1} max={8} step={.5} unit=" px" onChange={v=>set({ls:v||undefined})}/>
-{(t==='text'||t==='rect'||t==='list'||t==='shape')&&<div className="seg" title="Положение текста по вертикали">{([['t','Сверху'],['m','Центр'],['b','Снизу']] as const).map(([k,l])=><button key={k} className={(e.va??'m')===k?'on':''} onClick={()=>set({va:k==='m'?undefined:k})}>{l}</button>)}</div>}</div>}
+{t==='text'&&<div className="seg" title="Каждая строка текста становится пунктом списка. Жирный, курсив и ссылки в тексте: двойной клик по тексту на холсте">{([['ul','• Маркеры'],['ol','1. Номера'],['ck','☐ Чек-лист']] as const).map(([k,l])=><button key={k} className={e.lt===k?'on':''} onClick={()=>set({lt:e.lt===k?undefined:k})}>{l}</button>)}</div>}
+{checkText(e,st).map(m=><p key={m} className="warn">{m}</p>)}
+<h4>{t==='list'?'Пункты (каждый с новой строки)':'Содержимое'}</h4><TextBox key={e.id} value={e.text??''} onText={t=>set({text:t,rt:undefined})}/></Sec>:null;
+return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Элемент</span><button className="btn ic" onClick={()=>s.setBlock(b.id)} aria-label="Снять выделение"><X size={14}/></button></div>
+<PanelTabs/><div className="sec"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={14}/>Блок: {b.title}</button></div>
+{posSec}
 {t==='shape'&&<Sec t="Фигура"><div className="ins-g c5 mini">{SHAPES.map(([k,l])=><button key={k} className={'cell'+((e.sh??'rect')===k?' on':'')} title={l} onClick={()=>set({sh:k})}><Prev e={{...e,sh:k,w:30,h:k==='arrow'||k==='tag'||k==='ribbon'||k==='pill'?18:26,fill:'#EAF0FF',stroke:'#2F6BFF',sw:1.5,text:''}}/></button>)}</div>
 {(e.sh==='poly'||e.sh==='star')&&<Range label={e.sh==='star'?'Лучей':'Углов'} value={e.n??(e.sh==='star'?5:6)} min={3} max={12} onChange={v=>set({n:v})}/>}</Sec>}
 {t==='icon'&&<Sec t="Иконка"><label className="search"><Search size={14}/><input placeholder="Найти иконку" value={q} onChange={ev=>setQ(ev.target.value)}/></label><div className="ins-g c7 sc mini">{icons.map(([id,ru])=><button key={id} className={'cell ic'+(e.ic===id?' on':'')} title={ru} onClick={()=>set({ic:id})}><Prev e={{...e,ic:id,w:22,h:22,c:'#0F172A'}}/></button>)}</div></Sec>}
+{t==='icon'&&<Sec t="Цвет иконки"><Color label="Цвет" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/><Range label="Линия" value={e.sw??2} min={1} max={4} step={.25} onChange={v=>set({sw:v})}/></Sec>}
 {t==='mock'&&<Sec t="Устройство"><div className="btnrow">{MOCKS.map(([k,l])=><button key={k} className={'btn'+((e.mk??'phone')===k?' on':'')} onClick={()=>set({mk:k})}>{l}</button>)}</div></Sec>}
 {t==='input'&&<FieldSec e={e} set={set}/>}{t==='cmp'&&<CmpSec e={e} set={set}/>}
 {t==='list'&&<Sec t="Маркеры"><div className="btnrow">{BULLETS.map(([k,l])=><button key={k} className={'btn'+((e.bu??'dot')===k?' on':'')} onClick={()=>set({bu:k})}>{l}</button>)}</div></Sec>}
-
+{textSec}
+{hasFill&&<Sec t="Заливка"><Color label="Цвет" value={e.fill} def={defFill} pal={pal} none onChange={v=>set({fill:v})}/></Sec>}
+{hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
 {(hasR||t!=='line')&&<Sec t="Вид"><Range label="Прозрачность" value={Math.round((e.op??1)*100)} min={5} max={100} unit="%" onChange={v=>set({op:v>=100?undefined:v/100})}/>
 {hasR&&!e.rc&&<Range label="Скругление" value={e.r??defR} min={0} max={80} unit=" px" onChange={v=>set({r:v})}/>}
 <CornersRow e={e} def={defR} set={set}/></Sec>}
-<Sec t="Перенос стиля"><div className="btnrow"><button className="btn" title="Копировать стиль (Ctrl+Alt+C)" onClick={()=>copySty(e)}>Копировать</button><button className="btn" title="Вставить стиль в этот элемент (Ctrl+Alt+V)" onClick={()=>pasteSty(dev,[e.id])}>Вставить</button></div><p className="hint">Переносятся размер, жирность, цвета, обводка, скругление, тень, интервалы и стиль текста</p></Sec>
-{hasFill&&<Sec t="Заливка"><Color label="Цвет" value={e.fill} def={defFill} pal={pal} none onChange={v=>set({fill:v})}/></Sec>}
-{t==='icon'&&<Sec t="Цвет иконки"><Color label="Цвет" value={e.c} def="#0F172A" pal={pal} onChange={v=>set({c:v})}/><Range label="Линия" value={e.sw??2} min={1} max={4} step={.25} onChange={v=>set({sw:v})}/></Sec>}
-{hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
-<FxSec e={e} set={set}/>
-{(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}{!e.tg&&<StatesSec e={e} set={set}/>}<RevealSec e={e} set={set}/>
-{<Sec t="Действия"><ActSec e={e} b={b} els={b.els[dev]} set={set}/></Sec>}
+<Tb k="el"><LayPanel dev={dev} ids={[e.id]} single/></Tb>
+<Sec t="Действия"><ActSec e={e} b={b} els={b.els[dev]} set={set}/></Sec>
+<Sec t="Ссылка"><LinkEditor value={linkOf(e)} onChange={v=>set({ln:v,go:undefined})}/></Sec>
+{(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
+<Tb k="st">{!e.tg&&<StatesSec e={e} set={set}/>}<RevealSec e={e} set={set}/></Tb>
 {e.t!=='line'&&<Sec t="Показ при открытии"><label className="chk"><input type="checkbox" checked={!!e.h0} onChange={ev=>set({h0:ev.target.checked?1:undefined})}/><span>Скрыть до действия</span></label><p className="hint">Элемент появится после действия другой кнопки, если она настроена на его показ.</p></Sec>}
-
 {e.tg?.startsWith('ch_')&&(()=>{const g=e.tg.split(':')[0];const sib=b.els[dev].filter(x=>x.tg?.startsWith(g+':'));const isDef=sib.some(x=>x.dc)?!!e.dc:e.tg.endsWith(':0');
 return<Sec t="Выбор по умолчанию"><div className="btnrow"><button className={'btn'+(isDef?' on':'')} disabled={isDef} title="Эта кнопка будет выбрана, когда страница откроется" onClick={()=>sib.forEach(x=>s.updEl(dev,x.id,{dc:x.id===e.id?1:undefined}))}>{isDef?'Выбрана по умолчанию':'Сделать выбранной по умолчанию'}</button></div></Sec>})()}
+<FxSec e={e} set={set}/><RotSec e={e} set={set}/>
+<Tb k="fx"><ScaleSec dev={dev} ids={[e.id]}/></Tb><SlotSec e={e} b={b} set={set}/>
 {canBind(e)&&<BindSec e={e} set={set}/>}<ClipSec e={e} set={set}/>
+<Sec t="Перенос стиля"><div className="btnrow"><button className="btn" title="Копировать стиль (Ctrl+Alt+C)" onClick={()=>copySty(e)}>Копировать</button><button className="btn" title="Вставить стиль в этот элемент (Ctrl+Alt+V)" onClick={()=>pasteSty(dev,[e.id])}>Вставить</button></div><p className="hint">Переносятся размер, жирность, цвета, обводка, скругление, тень, интервалы и стиль текста</p></Sec>
 <SelColors dev={dev} ids={[e.id]}/>
-
-<Sec t="Ссылка"><LinkEditor value={linkOf(e)} onChange={v=>set({ln:v,go:undefined})}/></Sec>
 <ElSettings dev={dev} e={e} set={set}/>
 <Sec t="Для нейросети"><button className={'btn'+(e.acc?' on':'')} title="Важный элемент: ИИ сделает на нём акцент" onClick={()=>set({acc:!e.acc})}>★ Сделать акцентом</button></Sec>
 <Sec t="Слой и копии"><div className="btnrow"><button className="btn" title="Слой выше (Ctrl+])" onClick={()=>s.moveEl(dev,e.id,1)}>Выше</button><button className="btn" title="Слой ниже (Ctrl+[)" onClick={()=>s.moveEl(dev,e.id,-1)}>Ниже</button></div>

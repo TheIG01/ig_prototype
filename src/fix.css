@@ -87,8 +87,8 @@ select::picker-icon{color:#64748B;margin-left:auto}
 
 /* боковые панели: тише, больше воздуха */
 .rail,.side,.panel{background:#fff}
-.side .btn.pri{background:var(--acc-s);color:var(--acc);box-shadow:none}
-.side .btn.pri:hover{background:#DDE7FF;color:var(--acc)}
+.side .btn.pri{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 12px color-mix(in srgb,var(--acc) 30%,transparent)}
+.side .btn.pri:hover{background:var(--acc-h);color:#fff}
 .side .row{min-height:36px;border-radius:10px;margin-block:1px}
 .side .row .x{opacity:0}
 .side .row:hover .x,.side .row:focus-within .x{opacity:1}
@@ -203,3 +203,9 @@ input[type=range]{accent-color:var(--acc)}
 .clb{display:inline-flex;gap:4px;margin-left:auto;float:right}.clb button{font:600 11px Inter,sans-serif;color:var(--mute);background:rgba(15,23,42,.05);border:0;border-radius:99px;padding:3px 9px;cursor:pointer}.clb button:hover{color:var(--text);background:rgba(15,23,42,.1)}.lt-cl{display:flex;float:none;margin:0 0 6px}
 .ph-tg{cursor:pointer;user-select:none}.cvt-i{flex:none;color:var(--mute);transition:transform .15s}.cvt-i.off{transform:rotate(-90deg)}
 .hint-tg{display:block;margin:8px 14px;font:600 12px Inter,sans-serif;color:var(--mute);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+
+/* правая панель элемента: компактные переключатели без обрезки */
+.ep .seg{width:100%}.ep .seg button{flex:1 1 0;min-width:0;justify-content:center;padding:0 4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep .seg.case button{font-size:14px;font-weight:600}
+.ep details.more{margin-top:10px;border-top:1px solid var(--line,#E2E8F0);padding-top:4px}.ep details.more>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 0;list-style:none}
+.ep details.more>summary::before{content:'▸ '}.ep details.more[open]>summary::before{content:'▾ '}
