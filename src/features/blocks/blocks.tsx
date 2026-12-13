@@ -83,9 +83,9 @@ const lib=(sc?sc.filter(c=>bc.includes(c)):bc).map(c=>[c,ord(bNames(c).map(n=>TP
 const favB=vis.filter(t=>fav.includes(kb(t))),favU=tpls.filter(t=>fav.includes(ku(t)));
 const favItems=ord([...favB.filter(t=>hit(t.name,[t.cat])).map(t=>({n:t.name,t:t as Tpl|BlockTpl})),...favU.filter(t=>hit(t.name,[catOf(t),...(t.tags??[])])).map(t=>({n:t.name,t:t as Tpl|BlockTpl}))],x=>x.n);
 const recItems=recent.map(k=>k.startsWith('b:')?vis.find(t=>'b:'+t.name===k):tpls.find(t=>'u:'+t.id===k)).filter((t):t is Tpl|BlockTpl=>!!t).filter(t=>hit(t.name,[('cat' in t&&t.cat)||'']));
-const lgd=(k:'u'|'b',id:string)=>arr||sm?{}:{draggable:true,onDragStart:(e:React.DragEvent)=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',id);setTimeout(()=>useLibDrag.getState().set({k,id}),0)},onDragEnd:()=>{if(useLibDrag.getState().on)useLibDrag.getState().set(null)}};
+const lgd=(k:'u'|'b',id:string)=>arr||sm?{}:{draggable:true,onDragStart:(e:React.DragEvent)=>{e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',id);setTimeout(()=>useLibDrag.getState().set({k,id}),0)},onDragEnd:()=>{if(useLibDrag.getState().on)useLibDrag.getState().set(null)}};
 /* перетаскивание: источник и приёмник */
-const dnd=(k:Dg['k'],id:string,ok:(x:Dg)=>boolean,drop:(x:Dg)=>void,drag=true)=>{const key=k+':'+id;return arr?{...(drag?{draggable:true,onDragStart:(e:React.DragEvent)=>{dg.current={k,id};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id);e.stopPropagation()},onDragEnd:()=>{dg.current=null;setOv('')}}:{}),
+const dnd=(k:Dg['k'],id:string,ok:(x:Dg)=>boolean,drop:(x:Dg)=>void,drag=true)=>{const key=k+':'+id;return !sm?{...(drag?{draggable:true,onDragStart:(e:React.DragEvent)=>{dg.current={k,id};e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',id);e.stopPropagation()},onDragEnd:()=>{dg.current=null;setOv('')}}:{}),
 onDragOver:(e:React.DragEvent)=>{const x=dg.current;if(!x||!ok(x))return;e.preventDefault();e.stopPropagation();setOv(key)},
 onDragLeave:()=>setOv(o=>o===key?'':o),
 onDrop:(e:React.DragEvent)=>{const x=dg.current;if(!x||!ok(x))return;e.preventDefault();e.stopPropagation();dg.current=null;setOv('');drop(x)}}:{}};

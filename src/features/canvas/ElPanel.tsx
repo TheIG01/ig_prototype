@@ -1,6 +1,6 @@
 import {StatesSec,RevealSec} from './StSec';
 import {ActSec} from './ActSec';import {useMemo,useState,useSyncExternalStore} from 'react';import {useLive} from '../../lib/live';
-import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,LayoutTemplate,Search,Plus,AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal} from 'lucide-react';import {Seg,Toggle} from '../../ui-kit';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
+import {ScaleSec} from './ScaleSec';import {SlotSec} from './SlotSec';import {X,Type,ChevronDown,Bold,AlignLeft,AlignCenter,AlignRight,LayoutTemplate,Search,Plus,AlignStartVertical,AlignCenterVertical,AlignEndVertical,AlignStartHorizontal,AlignCenterHorizontal,AlignEndHorizontal} from 'lucide-react';import {Seg,Toggle} from '../../ui-kit';import {copySty,pasteSty} from '../../lib/styClip';import './sty.css';
 import {useStore,FW} from '../../store';
 import type {El,Dev,Block} from '../../store';
 import {SHAPES,MOCKS,BULLETS,ROLES,FONTS,NAME_NEW,resolve} from '../../lib/art';
@@ -12,7 +12,7 @@ const NM:Record<string,string>={text:'Текст',rect:'Прямоугольни
 const HEX=/^#[0-9a-f]{6}$/i;
 
 /** сворачиваемая секция: состояние помнится между элементами и сессиями */
-const SHUT=new Set<string>((()=>{try{const v=localStorage.getItem('igp.shut');return v?JSON.parse(v) as string[]:['Слой и копии']}catch{return['Слой и копии']}})());
+const SHUT=new Set<string>((()=>{try{const v=localStorage.getItem('igp.shut2');return v?JSON.parse(v) as string[]:['Слой и копии','Положение']}catch{return['Слой и копии','Положение']}})());
 /** вкладки правой панели: Элемент / Стиль / Эффекты; секция попадает во вкладку по названию */
 export type PTab='el'|'st'|'fx';
 const TAB_OF:Record<string,PTab>={'Действия':'st','Ссылка':'st','Показ при открытии':'st','Выбор по умолчанию':'st','Наведение':'st','Привязка':'fx','Обрезка':'fx','Эффекты':'fx','Поворот и отражение':'fx','Перенос стиля':'fx','Цвета выделения':'fx','Настройки элемента':'fx','Для нейросети':'fx','Слой и копии':'fx','Слот шаблона':'fx'};
@@ -26,7 +26,7 @@ function Tb({k,children}:{k:PTab;children:React.ReactNode}){return usePtab()===k
 export function Sec({t,children}:{t:string;children:React.ReactNode}){
 const cur=usePtab();
 const [o,setO]=useState(!SHUT.has(t));
-const tg=()=>{if(o)SHUT.add(t);else SHUT.delete(t);setO(!o);try{localStorage.setItem('igp.shut',JSON.stringify([...SHUT]))}catch{/* память недоступна */}};
+const tg=()=>{if(o)SHUT.add(t);else SHUT.delete(t);setO(!o);try{localStorage.setItem('igp.shut2',JSON.stringify([...SHUT]))}catch{/* память недоступна */}};
 if((TAB_OF[t]??'el')!==cur)return null;
 return<div className={'sec fold'+(o?'':' shut')}><button className="sh" aria-expanded={o} onClick={tg}><ChevronDown size={13}/>{t}</button>{o&&<div className="sb">{children}</div>}</div>}
 
@@ -55,7 +55,7 @@ return<div className="pad-r"><div className="mgh">Внутренние отст�
 <div className="btnrow"><label className="chk"><input type="checkbox" checked={ex} onChange={ev=>{setEx(ev.target.checked);if(!ev.target.checked&&!sym)set({pad:[p[0],p[1],p[0],p[1]]})}}/><span>Отдельно по сторонам</span></label>{e.pad&&<button type="button" className="btn ghost" onClick={()=>set({pad:undefined})}>Сбросить</button>}</div></div>}
 
 export function ElPanel({dev,e,b,st}:{dev:Dev;e:El;b:Block;st:PStyle}){
-const s=useStore();const set=(p:Partial<El>)=>s.updEl(dev,e.id,p);const [q,setQ]=useState('');const t=e.t;const r=resolve(e,st);
+const s=useStore();const set=(p:Partial<El>)=>s.updEl(dev,e.id,p);const [q,setQ]=useState('');const [txOn,setTxOn]=useState('');const t=e.t;const r=resolve(e,st);
 const icons=useMemo(()=>{const f=q.trim().toLowerCase();return ICON_LIST.filter(([id,ru,c])=>!f||id.includes(f)||ru.toLowerCase().includes(f)||c.toLowerCase().includes(f))},[q]);
 const num=(k:'x'|'y'|'w'|'h',l:string)=><NumField label={l} value={e[k]} min={k==='w'||k==='h'?(k==='w'?8:0):0} disabled={k==='h'&&t==='line'} onChange={v=>set({[k]:v} as Partial<El>)}/>;
 const bh=b.h[dev],eh=t==='line'?0:e.h;const mg=(k:'l'|'r'|'t'|'b',l:string)=>{const v=k==='l'?e.x:k==='r'?FW[dev]-e.x-e.w:k==='t'?e.y:bh-e.y-eh;return<NumField key={k} label={l} value={v} min={-9999} title={'Отступ до края блока. Формулы: +16, *2. Меняет положение, размер остаётся'} onChange={n=>set(k==='l'?{x:Math.max(0,n)}:k==='r'?{x:Math.max(0,FW[dev]-e.w-n)}:k==='t'?{y:Math.max(0,n)}:{y:Math.max(0,bh-eh-n)})}/>};
@@ -63,19 +63,20 @@ const alV=(m:'t'|'m'|'b')=>set({y:Math.max(0,m==='t'?0:m==='m'?Math.round((bh-eh
 const canHug=t==='text'||t==='btn'||t==='input';
 const isT=t==='text';const wH=e.hug==='w'||e.hug==='b';const hH=e.hug==='h'||e.hug==='b'||(isT&&e.hug==='w');
 const setHug=(w:boolean,h:boolean)=>{const k:El['hug']=isT?(w?'w':h?'h':undefined):w&&h?'b':w?'w':h?'h':undefined;set({hug:k,mh:k&&k!=='w'&&!isT?(e.mh??e.h):undefined})};
-const hugRow=canHug?<div className="k-field" title="Hug: размер сам подстраивается под текст, отступы сохраняются. Fixed: размер задаёшь ты"><span>Ширина</span><Seg value={wH} items={[[true,'Hug'],[false,'Fixed']] as const} onChange={v=>setHug(v,hH&&!(isT&&v))}/><span>Высота</span><Seg value={hH} items={[[true,'Hug'],[false,'Fixed']] as const} onChange={v=>setHug(wH&&!(isT&&!v),v)}/></div>:null;
+const hugRow=canHug?<div className="hugr" title="По тексту: размер сам подстраивается под текст. Фикс.: размер задаёшь ты"><span>Ширина</span><Seg value={wH} items={[[true,'По тексту'],[false,'Фикс.']] as const} onChange={v=>setHug(v,hH&&!(isT&&v))}/><span>Высота</span><Seg value={hH} items={[[true,'По тексту'],[false,'Фикс.']] as const} onChange={v=>setHug(wH&&!(isT&&!v),v)}/></div>:null;
 const ARR=t==='shape'&&['arr1','arr2','elbow','arc'].includes(e.sh??'');
 const hasFill=!ARR&&(t==='shape'||t==='rect'||t==='btn'||t==='input'||t==='mock'||t==='img');
 const hasStroke=t==='line'||t==='shape'||t==='rect'||t==='btn'||t==='input'||t==='mock';
 const hasR=t==='rect'||t==='btn'||t==='input'||t==='img'||(t==='shape'&&['rect','round','bubble'].includes(e.sh??'rect'));
-const hasText=!ARR&&t!=='line'&&t!=='icon'&&t!=='mock';
+const hasText0=!ARR&&t!=='line'&&t!=='icon'&&t!=='mock';const txOpt=t==='rect'||t==='shape'||t==='img';const hasText=hasText0&&(!txOpt||!!e.text||txOn===e.id);
 const defFill=t==='btn'?'#0F172A':t==='input'?'#FFFFFF':t==='rect'?'#FFFFFF':t==='shape'?'#F1F5F9':'#FFFFFF';
 const defR=t==='btn'?10:t==='input'?8:t==='shape'&&e.sh==='round'?16:t==='shape'&&e.sh==='bubble'?14:0;
 const pal=st.palette;
 const sizes=[...new Set([12,13,14,16,18,20,24,32,40,48,56,72,r.fs??16])].sort((a,c)=>a-c);
-const posSec=<Sec t="Положение и размер"><div className="grid2">{num('x','X')}{num('y','Y')}{num('w','Ш')}{num('h','В')}</div>
+const sizeSec=<Sec t="Размер"><div className="szr">{num('w','Ширина')}{num('h','Высота')}</div>
+{hugRow}<button type="button" className="btn wfull" title="Растянуть на всю ширину блока" onClick={()=>set({x:0,w:FW[dev]})}>Во всю ширину</button></Sec>;
+const posSec=<Sec t="Положение"><div className="grid2">{num('x','X')}{num('y','Y')}</div>
 <div className="k-al">{([[AlignStartVertical,'Влево',0],[AlignCenterVertical,'По центру по горизонтали',1],[AlignEndVertical,'Вправо',2]] as const).map(([I,l,i])=><button key={l} type="button" title={l+' (по ширине блока)'} onClick={()=>set({x:Math.max(0,[0,Math.round((FW[dev]-e.w)/2),FW[dev]-e.w][i])})}><I size={15}/></button>)}{([[AlignStartHorizontal,'Сверху','t'],[AlignCenterHorizontal,'По центру по вертикали','m'],[AlignEndHorizontal,'Снизу','b']] as const).map(([I,l,k])=><button key={k} type="button" title={l+' (по высоте блока)'} onClick={()=>alV(k)}><I size={15}/></button>)}</div>
-{hugRow}
 <details className="more"><summary>Отступы и привязка</summary><div className="mgh">Отступы до краёв блока</div><div className="k-mg">{mg('l','←')}{mg('r','→')}{mg('t','↑')}{mg('b','↓')}</div>{(t==='btn'||t==='input'||t==='text'||t==='rect')&&<PadRow e={e} set={set}/>}
 <Toggle checked={false} title="Привязать положение и размер к шкале 4 px: отступы 4, 8, 12, 16, 24, 32, 48, 64 складываются из неё" onChange={v=>{if(v)(()=>{const q=(v:number)=>Math.round(v/4)*4;set({x:q(e.x),y:q(e.y),...(e.hug?{}:{w:Math.max(4,q(e.w)),...(t==='line'?{}:{h:Math.max(4,q(e.h))})})})})()}}>Привязать к шкале 4 px</Toggle></details></Sec>;
 const textSec=hasText?<Sec t={t==='list'?'Пункты списка':'Текст'}>
@@ -93,8 +94,7 @@ const textSec=hasText?<Sec t={t==='list'?'Пункты списка':'Текст
 {checkText(e,st).map(m=><p key={m} className="warn">{m}</p>)}
 <h4>{t==='list'?'Пункты (каждый с новой строки)':'Содержимое'}</h4><TextBox key={e.id} value={e.text??''} onText={t=>set({text:t,rt:undefined})}/></Sec>:null;
 return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Элемент</span><button className="btn ic" onClick={()=>s.setBlock(b.id)} aria-label="Снять выделение"><X size={14}/></button></div>
-<PanelTabs/><div className="sec"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={14}/>Блок: {b.title}</button></div>
-{posSec}
+<PanelTabs/><div className="upw"><button className="up" title="Выбрать весь блок (Esc)" onClick={()=>s.setBlock(b.id)}><LayoutTemplate size={12}/>Блок: {b.title}</button></div>
 {t==='shape'&&<Sec t="Фигура"><div className="ins-g c5 mini">{SHAPES.map(([k,l])=><button key={k} className={'cell'+((e.sh??'rect')===k?' on':'')} title={l} onClick={()=>set({sh:k})}><Prev e={{...e,sh:k,w:30,h:k==='arrow'||k==='tag'||k==='ribbon'||k==='pill'?18:26,fill:'#EAF0FF',stroke:'#2F6BFF',sw:1.5,text:''}}/></button>)}</div>
 {(e.sh==='poly'||e.sh==='star')&&<Range label={e.sh==='star'?'Лучей':'Углов'} value={e.n??(e.sh==='star'?5:6)} min={3} max={12} onChange={v=>set({n:v})}/>}</Sec>}
 {t==='icon'&&<Sec t="Иконка"><label className="search"><Search size={14}/><input placeholder="Найти иконку" value={q} onChange={ev=>setQ(ev.target.value)}/></label><div className="ins-g c7 sc mini">{icons.map(([id,ru])=><button key={id} className={'cell ic'+(e.ic===id?' on':'')} title={ru} onClick={()=>set({ic:id})}><Prev e={{...e,ic:id,w:22,h:22,c:'#0F172A'}}/></button>)}</div></Sec>}
@@ -102,13 +102,13 @@ return<aside className="panel ep"><div className="ph"><b>{NM[t]}</b><span>Эле
 {t==='mock'&&<Sec t="Устройство"><div className="btnrow">{MOCKS.map(([k,l])=><button key={k} className={'btn'+((e.mk??'phone')===k?' on':'')} onClick={()=>set({mk:k})}>{l}</button>)}</div></Sec>}
 {t==='input'&&<FieldSec e={e} set={set}/>}{t==='cmp'&&<CmpSec e={e} set={set}/>}
 {t==='list'&&<Sec t="Маркеры"><div className="btnrow">{BULLETS.map(([k,l])=><button key={k} className={'btn'+((e.bu??'dot')===k?' on':'')} onClick={()=>set({bu:k})}>{l}</button>)}</div></Sec>}
-{textSec}
+{sizeSec}{textSec}{hasText0&&!hasText&&<Tb k="el"><button type="button" className="btn addtx" onClick={()=>setTxOn(e.id)}><Type size={14}/>Добавить текст</button></Tb>}
 {hasFill&&<Sec t="Заливка"><Color label="Цвет" value={e.fill} def={defFill} pal={pal} none onChange={v=>set({fill:v})}/></Sec>}
 {hasStroke&&<StrokeSec e={e} pal={pal} set={set}/>}
 {(hasR||t!=='line')&&<Sec t="Вид"><Range label="Прозрачность" value={Math.round((e.op??1)*100)} min={5} max={100} unit="%" onChange={v=>set({op:v>=100?undefined:v/100})}/>
 {hasR&&!e.rc&&<Range label="Скругление" value={e.r??defR} min={0} max={80} unit=" px" onChange={v=>set({r:v})}/>}
 <CornersRow e={e} def={defR} set={set}/></Sec>}
-<Tb k="el"><LayPanel dev={dev} ids={[e.id]} single/></Tb>
+{posSec}<Tb k="el"><LayPanel dev={dev} ids={[e.id]} single/></Tb>
 <Sec t="Действия"><ActSec e={e} b={b} els={b.els[dev]} set={set}/></Sec>
 <Sec t="Ссылка"><LinkEditor value={linkOf(e)} onChange={v=>set({ln:v,go:undefined})}/></Sec>
 {(e.t==='btn'||e.t==='rect'||e.t==='text')&&!e.tg&&<HoverSec e={e} pal={pal} set={set}/>}
