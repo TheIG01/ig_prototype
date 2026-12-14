@@ -1,0 +1,11 @@
+.rolebox{display:flex;flex-direction:column;gap:var(--sp-1)}
+.role2{display:grid;grid-template-columns:1fr 1fr 34px 34px;gap:var(--sp-2);align-items:center;font-size:12px;color:var(--text)}
+.role2 label:not(.cs){display:flex;align-items:center;gap:4px}
+.role2 label:not(.cs) span{opacity:.6;width:12px;text-align:center}
+.role2 input[type=number]{height:30px;border-radius:var(--rad-m);border:1px solid var(--line);background:var(--bg);padding:0 6px;width:100%;min-width:0}
+.role2 input[type=number]:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+.role2 .cs.pick{width:34px;height:30px;border-radius:var(--rad-m);border:1px solid var(--line)}
+.role2 .btn.ic{width:34px;height:30px;padding:0;justify-content:center}
+.role2 .btn.ic:disabled{opacity:.4;cursor:default}
+.pal-add{width:32px;height:32px;padding:0;justify-content:center}
+@media (prefers-reduced-motion:reduce){.rolebox *{transition:none!important}}

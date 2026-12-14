@@ -1,0 +1,37 @@
+.vbar{display:inline-flex;gap:4px;align-items:center}
+.vsec .vbar{margin-bottom:8px}
+.vchip{min-width:26px;height:26px;padding:0 6px;border:1px solid var(--line,#d5d8de);border-radius:7px;background:#fff;font:600 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.vchip.on{background:var(--acc,#ff5a36);border-color:var(--acc,#ff5a36);color:#fff}
+.vchip.add{color:var(--acc,#ff5a36);border-style:dashed}
+.vname{width:100%;margin-bottom:6px;height:var(--k-h,32px);padding:0 8px;border:1px solid var(--line,#d5d8de);border-radius:7px;font-size:var(--k-fs,12.5px)}
+/* S2: миниатюры в панели и окно сравнения */
+.vthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:8px}
+.vth{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid var(--line,#d5d8de);border-radius:8px;background:#fff;cursor:pointer;text-align:left;min-width:0;overflow:hidden}
+.vth.on{border-color:var(--acc,#ff5a36);box-shadow:0 0 0 1px var(--acc,#ff5a36)}
+.vth>span{font:600 11px/1.2 inherit;display:flex;align-items:center;gap:3px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vc-no{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px;font-size:11px;color:var(--mute,#6b7280);text-align:center}
+.vc-sheet{max-height:92vh;overflow:auto}
+.vc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vc-top h2{margin:0}
+.vc-dev{display:inline-flex}
+.vc-grid{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.vc-card{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line,#d5d8de);border-radius:10px;background:#fff;min-width:0;max-width:100%}
+.vc-card.on{border-color:var(--acc,#ff5a36);box-shadow:0 0 0 1px var(--acc,#ff5a36)}
+.vc-h{display:flex;align-items:center;gap:6px}.vc-h .vname{margin:0;flex:1;min-width:0}
+.vc-badge{display:inline-flex;align-items:center;gap:3px;font:600 11px/1 inherit;color:var(--acc,#ff5a36)}
+.vc-th{padding:0;border:1px solid var(--line,#d5d8de);border-radius:8px;background:#f6f7f9;cursor:pointer;overflow:hidden;max-width:100%}
+.vc-act{display:flex;flex-wrap:wrap;gap:4px}.vc-act .btn{flex:1 1 auto}
+/* S3: табы-контейнер */
+.tblist{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.tbrow{display:flex;align-items:center;gap:4px;padding:2px;border-radius:8px}
+.tbrow.on{background:var(--acc-soft,#fff1ed)}
+.tbrow .vname{margin:0;flex:1;min-width:0}
+.tbrow .vchip:disabled{opacity:.35;cursor:default}
+.tbbar{margin-left:2px}
+/* S3: режим вида проекта: Каркас / Цвет / Дизайн */
+.vmsw{display:inline-flex;gap:2px;margin-left:10px;vertical-align:middle}
+.vmsw button{height:22px;padding:0 8px;border:1px solid var(--line,#d5d8de);background:#fff;border-radius:6px;font:600 11px/1 inherit;cursor:pointer}
+.vmsw button.on{background:var(--acc,#ff5a36);border-color:var(--acc,#ff5a36);color:#fff}
+.cvw.vm-wire .el:not(.acc){filter:grayscale(1)}
+.cvw.vm-wire .el.acc.btn:not([style*="background"]){background:#FF5A36;color:#fff}
+.cvw.vm-design .el.acc::after{display:none}

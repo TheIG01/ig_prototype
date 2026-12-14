@@ -1,0 +1,16 @@
+/* Сессия 3: холст */
+.selbox .rz{width:calc(12px/var(--z,1));height:calc(12px/var(--z,1));box-shadow:0 1px 3px rgba(15,23,42,.25);transition:transform var(--t-fast)}
+.selbox .rz:hover{background:var(--acc)}
+.el:not(.sel):hover{outline:calc(1.5px/var(--z,1)) solid var(--acc);outline-offset:calc(1px/var(--z,1))}
+.fbar{position:absolute;left:0;bottom:calc(100% + 10px/var(--z,1));display:flex;gap:2px;padding:3px;background:var(--card,#fff);border:1px solid var(--line,#E2E8F0);border-radius:var(--rad-m);box-shadow:var(--sh-pop);pointer-events:auto;transform:scale(calc(1/var(--z,1)));transform-origin:left bottom;z-index:8;white-space:nowrap}
+.fbar.below{bottom:auto;top:calc(100% + 10px/var(--z,1));transform-origin:left top}
+.fbar .btn.ic{width:28px;height:28px;padding:0}
+.ctxm{position:fixed;z-index:100;min-width:200px;padding:var(--sp-1,4px);background:var(--card,#fff);border:1px solid var(--line,#E2E8F0);border-radius:var(--rad-m);box-shadow:var(--sh-pop);display:flex;flex-direction:column}
+.ctxm button{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:0;border-radius:var(--rad-s);background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background var(--t-fast)}
+.ctxm button:hover,.ctxm button:focus-visible{background:var(--bg2,#F1F5F9);outline:0}
+.ctxm button.danger{color:#C62828}
+.ctxm kbd{margin-left:auto;font:500 11px Inter,system-ui,sans-serif;color:var(--mute)}
+.ctxs{height:1px;margin:4px 2px;background:var(--line,#E2E8F0)}
+.lt-q{width:100%;height:30px;margin-bottom:var(--sp-2,8px);padding:0 10px;border:1px solid var(--line,#E2E8F0);border-radius:var(--rad-s);background:var(--card,#fff);color:var(--text);font:inherit;font-size:13px}
+.lt-q:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.zt{font-size:15px}

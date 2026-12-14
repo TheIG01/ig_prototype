@@ -1,0 +1,105 @@
+/* polish2: аккуратная вёрстка библиотеки, панели элементов, редактора блока */
+/* редактор блока: убрать белое поле под блоком */
+.cv:has(>.cv-in.ed){background:transparent;box-shadow:none}
+.cv-in.ed{background-image:none}
+.cv-in.ed .band,.cv-in.ed .band.sel{background:radial-gradient(rgba(15,23,42,.13) 1px,transparent 1px) 0 0/var(--gs,16px) var(--gs,16px),#fff;box-shadow:0 0 0 1px rgba(15,23,42,.1),0 8px 30px rgba(15,23,42,.06)}
+/* кнопка выхода из фокуса в одну строку */
+.focus-exit{display:inline-flex;align-items:center;white-space:nowrap;width:auto;flex-direction:row}
+/* верхняя панель: не вылезает */
+.top{min-width:0}.top .sp{min-width:8px}.top .crumbs,.top .bc{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* вкладки панели элементов: прокрутка, ничего не обрезается */
+.ins-h{min-width:0}.ins-h .seg{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.ins-h .seg::-webkit-scrollbar{display:none}
+.ins-h .seg button{flex:none;white-space:nowrap}.ins-h>.btn{flex:none}
+/* мокапы и карточки с превью */
+.ins-g .cell.tall{min-height:112px;justify-content:space-between;overflow:hidden}
+.ins-g .cell.tall .prev{flex:none;height:60px;max-width:100%;display:grid;place-items:center;overflow:hidden}
+.ins-g .cell.tall .prev>*{max-width:100%;max-height:100%}
+.ins-g .cell small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* конструктор табов */
+.ins-p textarea.inp{min-height:84px;resize:vertical;background:#fff;border:1px solid var(--line)}
+.ins-p .ins-t{margin:14px 2px 6px}
+/* библиотека блоков: панель настроек */
+.libset{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;padding-bottom:10px}
+.libset>span{flex:none;margin:0 2px 0 8px;font:600 11px Inter;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);opacity:1}
+.libset>span:first-child{margin-left:0}
+.libset button,.libempty,.libtrash{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:var(--rad-pill);background:#fff;color:var(--text);font:500 12.5px Inter;white-space:nowrap}
+.libset button:hover:not(:disabled),.libempty:hover,.libtrash:hover{border-color:var(--acc);color:var(--acc)}
+.libempty{color:var(--mute)}.libtrash.on{background:var(--acc-s);border-color:var(--acc);color:var(--acc)}
+.libset .syncchip{margin-left:0}
+/* карточки: ровный текст и превью */
+.pg{align-items:stretch}.pcw{min-width:0}
+.pc{height:100%;justify-content:flex-start;padding:12px 10px;background:var(--bg);border-color:transparent}
+.pc:hover{background:var(--acc-s);border-color:var(--acc)}
+.pc .th{max-width:100%;border-radius:var(--rad-s);box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.pc>span:not(.pcset){width:100%;text-align:center;font:600 13px/1.25 Inter;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.pc>.pctg{display:block}
+/* панель выбора и заголовок группы */
+.lgh{min-width:0}.lgh h4{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgk{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:#fff}
+.lgk:hover:not(:disabled){border-color:var(--acc)}.lgk:disabled{opacity:.35}
+.lgk.on{background:var(--acc);border-color:var(--acc)}.lgk.part{border-color:var(--acc)}
+.lgk-d{width:10px;height:2px;border-radius:2px;background:var(--acc)}
+.pchint.arrh{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pced.trash{align-items:center}.pced .trl{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.tri{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:var(--rad-pill);background:#fff;font:500 12px Inter}
+.tri em{font-style:normal;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tri button{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;color:var(--mute)}.tri button:hover{color:var(--acc);background:var(--acc-s)}
+.libn button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* библиотека элементов: ровные превью и увеличение при наведении */
+.elib-w .cell.tall{min-height:128px;justify-content:space-between;padding:10px 8px;background:var(--bg)}
+.elib-stage{flex:none;width:100%;height:88px;display:grid;place-items:center;overflow:hidden}
+.elib-w .cell .th{box-shadow:0 1px 3px rgba(15,23,42,.1);border-color:var(--line)}
+.elib-w .cell small{font:600 12px/1.2 Inter;color:var(--text)}
+.elib-big{position:fixed;z-index:200;width:420px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 18px 50px rgba(15,23,42,.2);pointer-events:none}
+.elib-bs{display:grid;place-items:center;min-height:80px;max-width:100%;overflow:hidden}
+.elib-big b{font:600 14px Inter}.elib-big small{color:var(--mute);font:500 12px Inter}
+/* панель элементов поверх линеек, вкладки компактнее */
+.ins-p{z-index:40}.ins-h .seg{background:#EEF2F8}.ins-h .seg button{padding:0 9px;font-size:12.5px}
+
+/* увеличение превью в панели элементов */
+.zoom-pv{position:fixed;z-index:200;width:250px;box-sizing:border-box;padding:16px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--rad-xl);box-shadow:0 18px 50px rgba(15,23,42,.2);pointer-events:none;overflow:hidden}
+.zoom-in{zoom:1.35;max-width:170px;line-height:0}.zoom-in .prev.lst{line-height:1.2}
+.ins-g .cell .prev-f{flex:none;display:grid;place-items:center;height:44px;max-width:100%;overflow:hidden}
+.ins-g .cell.list .prev.lst{max-width:100%}
+/* «Показывать на» и отступы блока */
+.panel .stk .sec.dvsec{padding:6px 14px 12px;border:0;gap:8px}
+.panel .stk .dvs,.panel .dvs{display:flex;gap:6px;width:100%}
+.panel .stk .dvc,.panel .dvs .dvc{flex:1 1 0;width:auto;min-width:0;padding:0 6px;height:34px}
+.panel .sec{padding:12px 14px;gap:10px}
+
+.cm-pv{position:relative;display:block;flex:none;overflow:hidden;border-radius:6px;pointer-events:none;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.cm-in{position:absolute;left:0;top:0;transform-origin:0 0;line-height:1.2}
+.ins-g .cell.list{align-items:center;gap:8px;padding:10px 8px}
+.ins-g .cell.list small{font:600 12px/1.2 Inter;color:var(--text);text-align:center}
+.ins-g .cell{border-radius:var(--rad-m)}
+.ins-g .cell:active{transform:scale(.97)}
+.ins-t{font:600 12px Inter;color:var(--mute);margin:14px 2px 6px}
+
+/* панель: ряды кнопок и цветов снова в строку */
+.panel .cs-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.panel .cs-row .btn.sm{flex:0 0 auto;min-width:40px;height:30px;padding:0 10px}
+/* окна: переключатели не налезают друг на друга */
+.sheet .seg,.modal .seg{display:flex;flex-wrap:wrap;gap:2px;max-width:100%;height:auto;border-radius:18px;box-sizing:border-box}
+.sheet .seg button,.modal .seg button{flex:1 1 auto;min-width:0;height:30px;padding:0 12px;white-space:nowrap;justify-content:center}
+.sheet,.modal .sheet{overflow-x:hidden}
+.sheet .seg,.sheet .chips{margin-left:0;margin-right:0}
+/* карта сайта: текст в узлах не вылезает */
+.smp-n{box-sizing:border-box;overflow:hidden;padding:8px 10px}
+.smp-n b,.smp-n small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smp-n small{font-size:11px}
+/* библиотека элементов: превью не режется */
+.elib-pv{overflow:visible}.elib-stage{overflow:hidden}
+/* плавные анимации по всему проекту */
+:root{--ease-s:cubic-bezier(.22,.8,.24,1)}
+@keyframes igfade{from{opacity:0}to{opacity:1}}
+@keyframes igpopin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.modal{animation:igfade .2s ease-out}.modal .sheet,.sheet{animation:igpopin .26s var(--ease-s)}
+.ins-p,.zoom-pv,.elib-big,.pcprev{animation:igpopin .2s var(--ease-s)}
+.toast{animation:igpopin .24s var(--ease-s)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* вкладки панели элементов: равные отступы, кнопки делят ширину поровну */
+.ins-h .seg{padding:3px;gap:2px;justify-content:space-between}
+.ins-h .seg button{flex:1 1 auto;justify-content:center;padding:0 10px}
+.elib-stage{height:112px}.elib-w .cell.tall{min-height:152px}
+.ins-g.c3{gap:8px}
