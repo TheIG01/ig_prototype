@@ -1,3 +1,0 @@
-/** QR-код ссылки в SVG (для PDF-отчёта). Пустая строка, если ссылка не помещается. */
-import qrcode from 'qrcode-generator';
-export function qrSvg(url:string,size:number):string{try{const q=qrcode(0,'M');q.addData(/%[0-9a-f]{2}/i.test(url)?url:encodeURI(url));q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';return'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges" role="img" aria-label="QR-код"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}catch{return''}}
