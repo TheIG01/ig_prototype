@@ -15,7 +15,7 @@ const on=rows.filter(x=>!off.includes(x.key));
 const cnt=on.reduce((a,x)=>a+x.count,0);
 const sheets=[...new Set(rows.map(x=>x.sheetId))];
 const tgl=(k:string)=>setOff(o=>o.includes(k)?o.filter(x=>x!==k):[...o,k]);
-const open=(sid:string,bid:string)=>{const st=useStore.getState();st.setSheet(sid);st.setBlock(bid);onClose()};
+const open=(sid:string,bid:string,vi?:number)=>{const st=useStore.getState();st.setSheet(sid);if(vi!==undefined)st.switchVariant(bid,vi);st.setBlock(bid);onClose()};
 const run=()=>{if(!on.length)return;const n=useStore.getState().findRep(q,r,{cs,word},off,only);
 toast(n?'Заменено: '+n:'Замен не было',n?{label:'Отменить',run:()=>useStore.getState().undo()}:undefined,7000);if(n)onClose()};
 return<div className="fnd">
@@ -29,5 +29,5 @@ return<div className="fnd">
 <input type="checkbox" checked={!off.includes(x.key)} onChange={()=>tgl(x.key)} aria-label="Заменить здесь"/>
 <div className="fnd-t"><small>{x.label} · {x.block}{x.devs.length?' · '+x.devs.map(d=>DEVS_SHORT[d]).join(', '):''}{x.count>1?' · ×'+x.count:''}</small>
 <span>{x.pre}<del>{x.hit}</del>{r&&<ins>{r}</ins>}{x.post}</span></div>
-<button className="btn" onClick={()=>open(x.sheetId,x.blockId)}>Открыть</button></div>)}</div>)}</div>}
+<button className="btn" onClick={()=>open(x.sheetId,x.blockId,x.vi)}>Открыть</button></div>)}</div>)}</div>}
 <div className="btnrow"><button className="btn" onClick={onClose}>Закрыть</button><button className="btn pri" disabled={!on.length} onClick={run}>{on.length?(r?'Заменить':'Удалить')+' · '+cnt:'Заменить'}</button></div></div>}

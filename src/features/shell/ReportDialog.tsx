@@ -49,8 +49,9 @@ const tgX=(k:string)=>setX(x=>({...x,extra:x.extra.includes(k)?x.extra.filter(v=
 const dropOn=(to:string)=>{if(!drag||drag===to)return;setX(x=>{if(!x.extra.includes(drag)||!x.extra.includes(to))return x;const a=x.extra.filter(v=>v!==drag);a.splice(a.indexOf(to),0,drag);return{...x,extra:a}});setDrag('')};
 const PRE:[string,string,()=>void][]=[
 ['Короткий','Только макеты страниц, карта сайта и статусы',()=>{setMode('pages');setToc(true);setSty(false);setXk(['map','status']);set('sign',false)}],
-['Полный','Всё: макеты, параметры, квиз, вопросы, шаги',()=>{setMode('full');setToc(true);setSty(true);setXk(['goal','map','status','popups','quiz','ask','next','terms']);set('sign',false)}],
-['Для согласования','Макеты, статусы, вопросы, шаги и подписи',()=>{setMode('pages');setToc(true);setSty(false);setXk(['status','ask','next','terms']);set('sign',true)}]];
+['Полный','Всё: макеты, параметры, квиз, вопросы, шаги',()=>{setMode('full');setToc(true);setSty(true);setXk(['goal','map','audit','status','popups','quiz','ask','next','terms']);set('sign',false)}],
+['Для согласования','Макеты, статусы, вопросы, шаги и подписи',()=>{setMode('pages');setToc(true);setSty(false);setXk(['status','ask','next','terms']);set('sign',true)}],
+['Для разработчика','Макеты, параметры, таблицы, квиз и попапы',()=>{setMode('full');setToc(true);setSty(true);setPar(true);setTbl(true);setTxt(true);setXk(['map','popups','quiz']);set('sign',false)}]];
 const xOrder=[...XQ.extra,...EXTRA.map(e=>e[0]).filter(k=>!XQ.extra.includes(k))];
 /* --- маленькие конструкторы полей (функции, а не компоненты, чтобы не терять фокус) --- */
 const tx=(l:string,k:keyof RepCfg,ph='',area=false)=><><label className="rp-l">{l}</label>{area?<textarea className="inp" rows={3} value={String(C[k])} placeholder={ph} onChange={e=>set(k,e.target.value)}/>:<input className="inp" value={String(C[k])} placeholder={ph} onChange={e=>set(k,e.target.value)}/>}</>;
@@ -88,7 +89,8 @@ return<div className="modal" onMouseDown={e=>e.target===e.currentTarget&&onClose
 {ck('Комментарии','cmts')}
 <label className="rp-c"><input type="checkbox" checked={notes} onChange={e=>setNotes(e.target.checked)}/><span>Заметки команды</span></label></>}
 {ck('Страница согласования (подписи)','sign')}</div>
-{rg('Высота макета блока','shot',25,85,'% страницы')}
+{mode==='full'?rg('Высота макета блока','shot',25,85,'% страницы'):<><label className="rp-l">Блоков на странице</label><div className="seg hug">{[0,1,2,3,4].map(n=><button key={n} className={(C.perPage||0)===n?'on':''} onClick={()=>set('perPage',n)}>{n||'Авто'}</button>)}</div></>}
+<label className="rp-l" htmlFor="rlive">Ссылка на интерактивную версию (добавит страницу с QR-кодом)</label><input id="rlive" className="inp" type="url" maxLength={300} value={C.live||''} placeholder="https://…" onChange={e=>set('live',e.target.value)}/>
 <label className="rp-l">Листы в отчёте</label><div className="rp-sh">{pr.sheets.map(s=><label key={s.id} className="rp-c"><input type="checkbox" checked={pick.includes(s.id)} onChange={()=>tgl(s.id)}/><span>{s.kind==='popup'?'Попап: ':''}{s.name}</span></label>)}</div>
 </>}
 {tab==='sect'&&<>

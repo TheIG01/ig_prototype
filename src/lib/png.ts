@@ -1,7 +1,7 @@
-import type {Project} from '../store';import type {Dev} from './dev';import {buildHtml} from './share';
+import type {Project} from '../store';import type {Dev} from './dev';import {buildHtml} from './share';import {vView} from './variants';
 /** PNG страницы (все блоки подряд) в масштабе sc: рендер готового HTML в скрытом iframe → SVG foreignObject → canvas. Шрифты Google не встраиваются (системный запасной). */
-export async function pagePng(p:Project,sheetId:string,dev:Dev,sc=1,blockId?:string):Promise<Blob>{
-const sub={...p,sheets:p.sheets.filter(s=>s.id===sheetId).map(s=>blockId?{...s,blocks:s.blocks.filter(b=>b.id===blockId)}:s)};
+export async function pagePng(p:Project,sheetId:string,dev:Dev,sc=1,blockId?:string,vi?:number):Promise<Blob>{
+const sub={...p,sheets:p.sheets.filter(s=>s.id===sheetId).map(s=>blockId?{...s,blocks:s.blocks.filter(b=>b.id===blockId).map(b=>vi===undefined?b:vView(b,vi))}:s)};
 const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-99999px;top:0;width:'+(dev==='desktop'?1440:dev==='tablet'?768:390)+'px;height:900px;border:0';document.body.appendChild(f);
 try{await new Promise<void>(r=>{f.onload=()=>r();f.srcdoc=buildHtml(sub,'proto',{dev,still:true})});await new Promise(r=>setTimeout(r,500));
 const d=f.contentDocument!,fi=d.querySelector('.fi') as HTMLElement|null;if(!fi)throw new Error('Страница пустая');

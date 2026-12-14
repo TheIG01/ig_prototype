@@ -4,9 +4,10 @@ import type {Project} from '../store';
 import {buildMap} from './sitemap';
 import {blockStat,diffProject} from './clientSummary';
 import {cmWhen} from './comments';
+import {audit} from './audit';
 export interface XAtom{h:number;html:string;kw?:boolean}
 export interface XSec{key:string;label:string;atoms:XAtom[]}
-export const EXTRA:[string,string][]=[['goal','Цель и задачи текстов (ТЗ)'],['map','Карта сайта'],['status','Статусы блоков'],['popups','Попапы'],['quiz','Квиз: логика и расчёт'],['ask','Вопросы к заказчику'],['diff','Что изменилось (до/после)'],['next','Следующие шаги'],['terms','Сроки и стоимость']];
+export const EXTRA:[string,string][]=[['goal','Цель и задачи текстов (ТЗ)'],['map','Карта сайта'],['audit','Что усилить для конверсии'],['status','Статусы блоков'],['popups','Попапы'],['quiz','Квиз: логика и расчёт'],['ask','Вопросы к заказчику'],['diff','Что изменилось (до/после)'],['next','Следующие шаги'],['terms','Сроки и стоимость']];
 export const EXTRA_KEYS=EXTRA.map(x=>x[0]);
 export interface XIn{keys:string[];next:string;terms:string;old?:{name:string;p:Project};lines:(t:string,n:number)=>string[];n:number;T:(s:string)=>string}
 const esc=(s:unknown)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'} as Record<string,string>)[c]);
@@ -31,6 +32,7 @@ const C='1fr 70px 70px 70px 120px';a.push(row(C,['Страница','Блоко�
 for(const n of m.nodes)a.push(row(C,[(n.popup?'Попап: ':'')+n.name,String(n.blocks),String(n.inn),String(n.out),n.reach?(n.quiz?'есть квиз':'—'):'недоступна']));
 if(m.edges.length){a.push(gap,cap('Переходы'));for(const e of m.edges)a.push(...P('• '+(nm.get(e.from)||'?')+' → '+(nm.get(e.to)||'?')))}
 if(m.warns.length){a.push(gap,cap('Замечания по структуре'));for(const w of m.warns)a.push(...P('• '+w.text))}}
+else if(key==='audit'){a.push(H(label));const au=audit(p);for(const x of au)a.push(...P('• '+x.sheet+': '+x.text));if(!au.length)a.push(...P('Замечаний по воронке нет.'))}
 else if(key==='status'){a.push(H(label));const C='30px 1fr 160px 90px';
 for(const s of p.sheets){if(!s.blocks.length)continue;a.push({h:28,kw:true,html:'<h4>'+esc(o.T((s.kind==='popup'?'Попап: ':'')+s.name))+'</h4>'},row(C,['№','Блок','Статус','Вопросы'],true));
 s.blocks.forEach((b,i)=>{const op=(b.cmt??[]).filter(c=>!c.done).length;a.push(row(C,[String(i+1),b.title,SN[blockStat(b)],op?op+' откр.':'—']))});a.push(gap)}

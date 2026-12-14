@@ -3,14 +3,14 @@
 import {isRich,richHtml,linkOf,linkInfo,RICH_CSS} from './rich';
 import type {Project,Block,El} from '../store';
 import {FW,DEVN} from './dev';import type {Dev} from './dev';
-import {artHtml,resolve,styleCss,ROLES,lineAttr} from './art';import {quizFrame} from './quiz';import {typo} from './typo';import {getUi} from './ui';import {BASE_CSS} from './share';import {cmNums} from './comments';import {extraSections} from './repExtra';
+import {artHtml,resolve,styleCss,ROLES,lineAttr} from './art';import {quizFrame} from './quiz';import {typo} from './typo';import {getUi} from './ui';import {BASE_CSS} from './share';import {cmNums} from './comments';import {extraSections} from './repExtra';import {qrSvg} from './qr';
 
 export type PageSize='a4'|'letter'|'wide';
 export type ReportMode='full'|'pages';
 export interface ReportOpts{size:PageSize;dev:Dev;notes:boolean;sheets?:string[];ver:string;mode?:ReportMode;toc?:boolean;style?:boolean;params?:boolean;texts?:boolean;table?:boolean;cfg?:Partial<RepCfg>;extra?:string[];xpre?:string[];next?:string;terms?:string;old?:{name:string;p:Project}}
 /** настройки оформления отчёта: бренд, обложка, колонтитулы, содержимое. Всё необязательно, пустое = по умолчанию */
-export interface RepCfg{accent:string;ink:string;font:string;headFont:string;cover:'classic'|'band'|'dark'|'center';title:string;sub:string;kick:string;client:string;author:string;role:string;contacts:string;agency:string;reqs:string;logo:string;logoPos:'left'|'center'|'right';logoH:number;logoHdr:boolean;conf:string;hdr:boolean;ftr:boolean;hdrL:string;hdrR:string;ftrL:string;ftrR:string;wm:string;stats:boolean;intro:string;introT:string;sign:boolean;signT:string;signTx:string;ov:boolean;behav:boolean;cmts:boolean;dens:'compact'|'normal'|'roomy';shot:number;rad:number;shadow:boolean;cols:string[];coverImg:string;coverOv:number}
-export const RC0:RepCfg={accent:'#111827',ink:'#0F172A',font:'Inter',headFont:'Inter',cover:'classic',title:'',sub:'',kick:'Прототип сайта',client:'',author:'',role:'',contacts:'',agency:'',reqs:'',logo:'',logoPos:'left',logoH:52,logoHdr:false,conf:'',hdr:true,ftr:true,hdrL:'{name}',hdrR:'Версия {ver} · {date}',ftrL:'{agency}',ftrR:'Страница {page} из {total}',wm:'',stats:true,intro:'',introT:'О проекте',sign:false,signT:'Согласование',signTx:'Макеты и описание блоков рассмотрены и согласованы.',ov:true,behav:true,cmts:true,dens:'normal',shot:50,rad:6,shadow:true,cols:['n','type','text','xy','sz','f','go'],coverImg:'',coverOv:75};
+export interface RepCfg{accent:string;ink:string;perPage:number;live:string;font:string;headFont:string;cover:'classic'|'band'|'dark'|'center';title:string;sub:string;kick:string;client:string;author:string;role:string;contacts:string;agency:string;reqs:string;logo:string;logoPos:'left'|'center'|'right';logoH:number;logoHdr:boolean;conf:string;hdr:boolean;ftr:boolean;hdrL:string;hdrR:string;ftrL:string;ftrR:string;wm:string;stats:boolean;intro:string;introT:string;sign:boolean;signT:string;signTx:string;ov:boolean;behav:boolean;cmts:boolean;dens:'compact'|'normal'|'roomy';shot:number;rad:number;shadow:boolean;cols:string[];coverImg:string;coverOv:number}
+export const RC0:RepCfg={perPage:0,live:'',accent:'#111827',ink:'#0F172A',font:'Inter',headFont:'Inter',cover:'classic',title:'',sub:'',kick:'Прототип сайта',client:'',author:'',role:'',contacts:'',agency:'',reqs:'',logo:'',logoPos:'left',logoH:52,logoHdr:false,conf:'',hdr:true,ftr:true,hdrL:'{name}',hdrR:'Версия {ver} · {date}',ftrL:'{agency}',ftrR:'Страница {page} из {total}',wm:'',stats:true,intro:'',introT:'О проекте',sign:false,signT:'Согласование',signTx:'Макеты и описание блоков рассмотрены и согласованы.',ov:true,behav:true,cmts:true,dens:'normal',shot:50,rad:6,shadow:true,cols:['n','type','text','xy','sz','f','go'],coverImg:'',coverOv:75};
 export const FONTS:Record<string,string>={Inter:"Inter,'Segoe UI',Arial,sans-serif",Manrope:"Manrope,Inter,Arial,sans-serif",Montserrat:"Montserrat,Inter,Arial,sans-serif",'Roboto':"Roboto,Inter,Arial,sans-serif",'Playfair Display':"Inter,'Segoe UI',Arial,sans-serif",'Системный':"'Segoe UI',Roboto,Arial,sans-serif"};
 const hx=(v:string,d:string)=>/^#[0-9a-fA-F]{3,8}$/.test(v)?v:d;
 export const SIZES:Record<PageSize,{w:number;h:number;css:string;name:string}>={a4:{w:794,h:1122,css:'210mm 297mm',name:'A4'},letter:{w:816,h:1055,css:'8.5in 11in',name:'Letter'},wide:{w:1280,h:720,css:'1280px 720px',name:'16:9'}};
@@ -32,7 +32,7 @@ const elHtml=(e0:El,p:Project,ty:ReturnType<typeof getUi>['ty'])=>{const rich=is
 const st='left:'+e.x+'px;top:'+(e.t==='line'?e.y-6:e.y)+'px;width:'+e.w+'px;height:'+(e.t==='line'?12:e.h)+'px;'+(r.fs?'font-size:'+r.fs+'px;':'')+(r.b?'font-weight:700;':'')+(e.al==='c'?'text-align:center;justify-content:center;':e.al==='r'?'text-align:right;justify-content:flex-end;':'')+styleCss(e0,p.style);
 return'<div class="el '+e.t+'" style="'+st+'">'+(e.t==='line'?'<i'+lineAttr(e)+'></i>':rich?richHtml(e0,{tf:q=>typo(q,ty)}):a||esc(r.text))+'</div>'};
 /** снимок блока или нескольких блоков подряд, масштаб k */
-const shot=(bs:Block[],d:Dev,k:number,p:Project,w=FW[d])=>{const ty=getUi().ty;const nums=cmNums(p.sheets.flatMap(x=>x.blocks));let y=0;let inner='';const ys:number[]=[];for(const b of bs){const g=geo(b,d);ys.push(y);inner+=g.els.map(e=>elHtml({...e,y:e.y+y},p,ty)).join('')+(b.cmt??[]).filter(c=>c.dev===d).map(c=>'<i class="cmk'+(c.done?' dn':'')+'" style="left:'+c.x+'px;top:'+(y+c.y)+'px">'+(nums.get(c.id)??'')+'</i>').join('');y+=g.h}
+export const shot=(bs:Block[],d:Dev,k:number,p:Project,w=FW[d])=>{const ty=getUi().ty;const nums=cmNums(p.sheets.flatMap(x=>x.blocks));let y=0;let inner='';const ys:number[]=[];for(const b of bs){const g=geo(b,d);ys.push(y);inner+=g.els.map(e=>elHtml({...e,y:e.y+y},p,ty)).join('')+(b.cmt??[]).filter(c=>c.dev===d).map(c=>'<i class="cmk'+(c.done?' dn':'')+'" style="left:'+c.x+'px;top:'+(y+c.y)+'px">'+(nums.get(c.id)??'')+'</i>').join('');y+=g.h}
 return{h:y*k,ys,html:'<div class="fw" style="width:'+w*k+'px;height:'+y*k+'px"><div class="fi" style="width:'+w+'px;height:'+y+'px;zoom:'+k+'">'+inner+'</div></div>'}};
 
 interface Atom{h:number;html:string;blk?:string;kw?:boolean;grp?:string}
@@ -92,7 +92,7 @@ const sheetStart:Record<string,number>={};
 /** сначала экраны, их номера страниц нужны оглавлению: считаем смещение позже */
 const ovPages:string[]=[];const bsMap=new Map<string,Block[]>();
 const pagesFor=(s:{name:string;kind:string},bs:Block[]):string[]=>{const avail=ch-84;const k0=Math.min(1,(cw-40)/FW[o.dev]);const hs=bs.map(b=>geo(b,o.dev).h);const groups:number[][]=[];let cur:number[]=[];let used=0;
-bs.forEach((_b,i)=>{const h=hs[i]*k0;if(cur.length&&used+h>avail){groups.push(cur);cur=[];used=0}cur.push(i);used+=h});if(cur.length)groups.push(cur);
+bs.forEach((_b,i)=>{const h=hs[i]*k0;if(cur.length&&(C.perPage>0?cur.length>=C.perPage:used+h>avail)){groups.push(cur);cur=[];used=0}cur.push(i);used+=h});if(cur.length)groups.push(cur);
 const head=(n:number,m:number)=>'<div class="sh"><h2>'+(s.kind==='popup'?'Попап':'Страница')+': '+esc(T(s.name))+'</h2><p class="muted">'+dn+' '+FW[o.dev]+' px · блоков: '+bs.length+(m>1?' · часть '+n+' из '+m:'')+'</p>';
 if(!groups.length)return[head(1,1)+'<p class="muted" style="margin-top:24px">На этом устройстве блоков нет.</p></div>'];
 return groups.map((g,gi)=>{const sub=g.map(i=>bs[i]);const sum=g.reduce((q,i)=>q+hs[i],0);const k=Math.min(k0,avail/Math.max(1,sum));const sh=shot(sub,o.dev,k,p);
@@ -116,6 +116,8 @@ if(introL.length)entries.unshift({l:C.introT||'О проекте',t:'style',id:'
 const xs=extraSections(p,{keys:o.extra||[],next:o.next||'',terms:o.terms||'',old:o.old,lines,n:Math.floor(cw/7.8),T});const xPre=new Set(o.xpre||[]);for(const x of xs)if(xPre.has(x.key))entries.push({l:x.label,t:'sheet',id:'x:'+x.key});
 for(const s of sheets){entries.push({l:(s.kind==='popup'?'Попап: ':'')+s.name,t:'sheet',id:'sh:'+s.id});if(o.mode!=='pages')for(const b of bsMap.get(s.id)!)entries.push({l:b.title,t:'blk',id:b.id,sub:true})}
 for(const x of xs)if(!xPre.has(x.key))entries.push({l:x.label,t:'sheet',id:'x:'+x.key});
+const live=/^https?:\/\/\S+$/i.test((C.live||'').trim())?C.live.trim():'';const qr=live?qrSvg(live,260):'';
+if(qr)entries.push({l:'Интерактивная версия',t:'style',id:'live'});
 if(C.sign)entries.push({l:C.signT||'Согласование',t:'style',id:'sign'});
 const per1=Math.floor((ch-64)/26),perN=Math.floor((ch-24)/26);let tocN=1;if(entries.length>per1)tocN+=Math.ceil((entries.length-per1)/perN);
 const t0=2+(o.toc===false?0:tocN);const first=t0+introPg; /* номер страницы «Стиль проекта» */
@@ -133,7 +135,7 @@ const before=pages.length;place(atoms,titles,0,tok);const made=pages.splice(befo
 let q=0;for(const b of bs){const idx=tok[b.id]-before;num[b.id]=pg+idx;q++}
 for(const m of made){all.push({html:m.html});pg++}}
 for(const x of xs){if(xPre.has(x.key))continue;num['x:'+x.key]=pg;const before=pages.length;place(x.atoms,titles,0,tok);for(const m of pages.splice(before)){all.push({html:m.html});pg++}}
-if(C.sign){num.sign=pg;pg++}const total=pg-1;void body;
+if(qr){num.live=pg;pg++}if(C.sign){num.sign=pg;pg++}const total=pg-1;void body;
 /* style page */
 const pal=p.style.palette.map(c=>'<div class="sw"><i style="background:'+esc(c)+'"></i><span>'+esc(c)+'</span></div>').join('');
 const roles=(Object.keys(p.style.roles) as (keyof typeof p.style.roles)[]).map(r=>'<div class="tr" style="grid-template-columns:1fr 100px 100px"><span>'+esc(RN[r]||r)+'</span><span>'+p.style.roles[r].fs+' px</span><span>'+(p.style.roles[r].b?'жирный':'обычный')+'</span></div>').join('');
@@ -156,7 +158,7 @@ const signPage='<h2>'+esc(C.signT||'Согласование')+'</h2><p class="m
 const tk=(t:string,n:number)=>esc(t.replace(/\{(\w+)\}/g,(_m,k:string)=>({name:ttl,ver:o.ver,date,author:C.author,client:C.client,agency:agN,page:String(n),total:String(total)} as Record<string,string>)[k]??''));
 const hlg=C.logoHdr&&logoSrc?'<img class="hl" src="'+esc(logoSrc)+'" alt="">':'';
 const pgs:string[]=[];const wrap=(inner:string,n:number,cov?:boolean)=>'<div class="pg'+(cov?' pcv':'')+'">'+(cov||!C.hdr?'':'<div class="hd"><span>'+hlg+tk(C.hdrL,n)+'</span><span>'+tk(C.hdrR,n)+'</span></div>')+(cov||!C.wm.trim()?'':'<div class="wm">'+esc(C.wm.trim())+'</div>')+'<div class="in">'+inner+'</div>'+(cov||!C.ftr?'':'<div class="ft"><span>'+tk(C.ftrL,n)+'</span><span>'+tk(C.ftrR,n)+'</span></div>')+'</div>';
-let pn=2;pgs.push(wrap(cover,1,true));if(o.toc!==false)tocPages.forEach(t=>pgs.push(wrap(t,pn++)));introPages.forEach(h=>pgs.push(wrap(h,pn++)));if(o.style!==false)pgs.push(wrap(stylePage,pn++));all.forEach(a=>pgs.push(wrap(a.html,pn++)));if(C.sign)pgs.push(wrap(signPage,pn++));
+let pn=2;pgs.push(wrap(cover,1,true));if(o.toc!==false)tocPages.forEach(t=>pgs.push(wrap(t,pn++)));introPages.forEach(h=>pgs.push(wrap(h,pn++)));if(o.style!==false)pgs.push(wrap(stylePage,pn++));all.forEach(a=>pgs.push(wrap(a.html,pn++)));if(qr)pgs.push(wrap('<h2>Интерактивная версия</h2><p class="muted" style="margin-top:14px">Наведи камеру телефона на код, чтобы открыть прототип.</p><div style="display:flex;justify-content:center;margin:32px 0 16px">'+qr+'</div><p style="text-align:center;word-break:break-all"><a href="'+esc(live)+'">'+esc(live)+'</a></p>',pn++));if(C.sign)pgs.push(wrap(signPage,pn++));
 let out=pgs.join('');out=out.replace(/\u0001([^\u0001]+)\u0001/g,(_m,id:string)=>String(num[id]??''));
 const css=`@page{size:${S.css};margin:0}:root{--ac:${ACC};--ink:${INK};--fb:${FONTS[C.font]||FONTS.Inter};--fh:${FONTS[C.headFont]||FONTS.Inter};--rd:${Math.min(20,Math.max(0,C.rad))}px;--shd:${C.shadow?'0 8px 24px rgba(15,23,42,.14)':'none'}}html,body,body[data-mode=report]{background:#E8EAEE;padding:0}body{margin:0;font:12px/17px var(--fb);color:#1E293B;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{position:relative;width:${S.w}px;height:${S.h}px;margin:0 auto 18px;background:#fff;overflow:hidden;contain:layout paint;page-break-after:always;break-after:page;box-shadow:0 6px 24px rgba(15,23,42,.14)}.fw{position:relative;overflow:hidden}.fi{transform:none}
 .hd{position:absolute;left:${M}px;right:${M}px;top:24px;height:22px;display:flex;justify-content:space-between;font-size:10.5px;color:#64748B;border-bottom:1px solid #E2E8F0;line-height:18px}.hd span:first-child{font-weight:600;color:var(--ink)}.ft{position:absolute;left:${M}px;right:${M}px;bottom:20px;height:22px;display:flex;justify-content:space-between;font-size:10.5px;color:#64748B;border-top:1px solid #E2E8F0;padding-top:4px}.ft span:last-child{font-weight:600;color:var(--ac)}

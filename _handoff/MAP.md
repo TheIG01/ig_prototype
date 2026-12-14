@@ -57,3 +57,16 @@ lib/Lazy.tsx (ленивые превью), vault.ts (ext/hyd: картинки 
 
 ## S18
 ui-kit/controls.tsx (NumInput, Select, ColorField, Popover, Dropdown, Tooltip), lib/hotkeys.ts (HK/hk/tip), lib/histLabel.ts, LayersTab (вложенные группы, перенос в блок), store: g2, moveToBlock, histLabels
+
+## Цикл 2
+- src/lib/variants.ts — варианты блока (слепки, vView/vAll).
+- src/features/canvas/VariantBar.tsx, variants.css — переключатель A–E.
+- src/store.ts: hugMemo (кэш измерений), addVariant/switchVariant/delVariant/renameVariant.
+- S2: features/canvas/VariantCompare.tsx (сравнение/экспорт вариантов), lib/variants.ts: vRaw/vList; Canvas: virt/vw/ElBox (виртуализация), store: адаптивный persist.
+- S3: lib/tabsBlock.ts (табы-контейнер), features/canvas/TabsBar.tsx, lib/funnel.ts (роли блоков), lib/tplLeadgen.ts (шаблон лидогенерации).
+
+## S4
+lib/liveReport.ts, feedback.ts, audit.ts, aiPack.ts
+
+## S5 цикла 2
+lib/qr.ts, lib/states.ts, src/overrides.css (бывшие v2/smooth/fix/uifix)

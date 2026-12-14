@@ -1,16 +1,16 @@
 import type {Project,El} from '../store';
 import {DEVS} from './dev';import type {Dev} from './dev';
-import {parseLink,linkOf,spanLinks} from './rich';
+import {parseLink,linkOf,spanLinks} from './rich';import {vList,VL,vIdx} from './variants';
 /** проверка проекта перед экспортом: список проблем с адресом (лист, блок, элемент) */
 export type Sev='err'|'warn';
 export type Kind='empty'|'goal'|'link'|'form';
-export interface Issue{key:string;sev:Sev;kind:Kind;msg:string;sheetId:string;sheetName:string;blockId:string;blockTitle:string;elId?:string;dev?:Dev}
+export interface Issue{key:string;sev:Sev;kind:Kind;msg:string;sheetId:string;sheetName:string;blockId:string;blockTitle:string;elId?:string;dev?:Dev;vi?:number}
 export const KIND_NAMES:Record<Kind,string>={empty:'Пустые тексты',goal:'Не заполнена «Задача текста»',link:'Ссылки в никуда',form:'Формы без обязательных полей'};
 const isForm=(e:El)=>e.t==='input'&&!!e.ff;
 export function checkProject(p:Project):Issue[]{
 const out:Issue[]=[];
 const ids=new Set<string>();for(const s of p.sheets){ids.add(s.id);for(const b of s.blocks)ids.add(b.id)}
-for(const s of p.sheets)for(const b of s.blocks){
+for(const s of p.sheets)for(const b0 of s.blocks)for(const [vi,b] of vList(b0)){const n0=out.length;
 const at={sheetId:s.id,sheetName:s.name,blockId:b.id,blockTitle:b.title};
 if(!(b.goal??'').trim())out.push({...at,key:b.id+':goal',sev:'warn',kind:'goal',msg:'Не заполнена «Задача текста» блока'});
 const seen=new Set<string>();let forms=0,req=0;
@@ -28,5 +28,5 @@ let n=0;for(const sp of spanLinks(e)){const l=parseLink(sp.h);n++;if(l&&(l.k==='
 if(isForm(e)){forms++;if(e.ff?.req)req++}
 }}
 if(forms>0&&req===0)out.push({...at,key:b.id+':form',sev:'warn',kind:'form',msg:'В форме ('+forms+' '+(forms===1?'поле':'полей')+') нет ни одного обязательного поля'});
-}
+if(vi!==vIdx(b0))for(let q=n0;q<out.length;q++){const x=out[q];x.key='v'+vi+'|'+x.key;x.msg+=' (в варианте '+VL[vi]+')';x.vi=vi}}
 return out}
