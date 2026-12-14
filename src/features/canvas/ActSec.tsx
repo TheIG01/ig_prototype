@@ -9,7 +9,7 @@ const NM:Record<string,string>={btn:'Кнопка',text:'Текст',rect:'Фи�
 const lbl=(x:El,i:number)=>(x.nm||x.text||NM[x.t]||x.t).slice(0,40)+' · '+(i+1);
 /** Редактор действий: список «Когда … → Сделать … → над чем …». Цель выбирается из списка элементов, групп, страниц, попапов, блоков. */
 export function ActSec({e,b,els,set}:{e:El;b:Block;els:El[];set:(p:Partial<El>)=>void}){
- const s=useStore();const pr=s.data?.projects.find(p=>p.id===s.projectId);const sheets=pr?.sheets??[];const blocks=sheets.flatMap(x=>x.blocks.map(k=>({id:k.id,n:x.name+' · '+k.title})));
+ const s=useStore();const pr=s.data?.projects.find(p=>p.id===s.projectId);const sheets=pr?.sheets??[];const blocks=sheets.flatMap(x=>x.blocks.map(k=>({id:k.id,n:x.name+' · '+(k.no?'#'+k.no+' ':'')+k.title})));
  const list=actsOf(e);const save=(a:Act[])=>set({acts:a.length?a:undefined,act:undefined});
  const up=(i:number,p:Partial<Act>)=>save(list.map((a,j)=>j===i?{...a,...p}:a));
  const groups=[...new Set(els.filter(x=>x.g).map(x=>x.g as string))];

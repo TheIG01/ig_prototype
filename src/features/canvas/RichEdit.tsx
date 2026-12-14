@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom';
 import {Bold,Italic,Underline,Strikethrough,AlignLeft,AlignCenter,AlignRight,List,ListOrdered,ListChecks,Link2,Unlink} from 'lucide-react';
 import type {El} from '../../store';
 import type {PStyle} from '../../lib/art';
-import {resolve} from '../../lib/art';
+import {resolve,ROLES} from '../../lib/art';import type {Role} from '../../lib/art';
 import {editHtml,parseDom,toPatch,linkOk} from '../../lib/rich';
 import type {LT} from '../../lib/rich';
 import {LinkEditor} from './LinkEditor';
@@ -39,6 +39,7 @@ const step=(d:number)=>{const cur=res.fs??16;const a=[...new Set([...SIZES,cur])
 const lt=(k:LT)=>set({lt:e.lt===k?undefined:k});
 const B=(on:boolean,t:string,f:()=>void,c:React.ReactNode)=><button type="button" className={'rb'+(on?' on':'')} title={t} aria-label={t} aria-pressed={on} onClick={f}>{c}</button>;
 const tb=<div ref={bar} className="rtb" role="toolbar" aria-label="Оформление текста" onMouseDown={ev=>{const t=ev.target as HTMLElement;if(t.tagName!=='INPUT'&&t.tagName!=='SELECT'&&t.tagName!=='OPTION')ev.preventDefault()}} onPointerDown={ev=>ev.stopPropagation()}>
+<div className="rrow"><select className="rsel" aria-label="Стиль текста" title="Стиль текста: попадёт в ТЗ и отчёт" value={e.role??''} onChange={ev=>{const v=ev.target.value as Role|'';set(v?{role:v,fs:undefined,b:undefined,lh:undefined,ls:undefined}:{role:undefined})}}><option value="">Свой стиль</option>{ROLES.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></div>
 <div className="rrow">{B(act.b,'Жирный (Ctrl+B)',()=>fmt('bold'),<Bold size={15}/>)}{B(act.i,'Курсив (Ctrl+I)',()=>fmt('italic'),<Italic size={15}/>)}{B(act.u,'Подчёркнутый (Ctrl+U)',()=>fmt('underline'),<Underline size={15}/>)}{B(act.s,'Зачёркнутый (Ctrl+Shift+X)',()=>fmt('strikeThrough'),<Strikethrough size={15}/>)}<i className="rsep"/>
 <button type="button" className="rb" title="Меньше" aria-label="Меньше" onClick={()=>step(-1)}>A−</button><input key={res.fs??16} className="rsz" type="text" inputMode="numeric" aria-label="Размер текста" title="Свой размер: число и Enter" defaultValue={res.fs??16} style={{width:38,textAlign:'center'}} onKeyDown={ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();const n=Math.round(+(ev.currentTarget.value.replace(',','.')));if(n>=4&&n<=400)set({fs:n,role:undefined})}}} onBlur={ev=>{const n=Math.round(+(ev.currentTarget.value.replace(',','.')));if(n>=4&&n<=400&&n!==(res.fs??16))set({fs:n,role:undefined})}}/><button type="button" className="rb" title="Больше" aria-label="Больше" onClick={()=>step(1)}>A+</button><i className="rsep"/>
 {B(e.al!=='c'&&e.al!=='r','По левому краю',()=>set({al:undefined}),<AlignLeft size={15}/>)}{B(e.al==='c','По центру',()=>set({al:'c'}),<AlignCenter size={15}/>)}{B(e.al==='r','По правому краю',()=>set({al:'r'}),<AlignRight size={15}/>)}<i className="rsep"/>

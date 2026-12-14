@@ -3,7 +3,7 @@
 import {isRich,richHtml,linkOf,linkInfo,RICH_CSS} from './rich';
 import type {Project,Block,El} from '../store';
 import {FW,DEVN} from './dev';import type {Dev} from './dev';
-import {artHtml,resolve,styleCss,ROLES,lineAttr} from './art';import {quizFrame} from './quiz';import {typo} from './typo';import {getUi} from './ui';import {BASE_CSS} from './share';import {cmNums} from './comments';import {extraSections} from './repExtra';import {qrSvg} from './qr';
+import {artHtml,resolve,styleCss,ROLES,lineAttr,guessRole} from './art';import {quizFrame} from './quiz';import {typo} from './typo';import {getUi} from './ui';import {BASE_CSS} from './share';import {cmNums} from './comments';import {extraSections} from './repExtra';import {qrSvg} from './qr';
 
 export type PageSize='a4'|'letter'|'wide';
 export type ReportMode='full'|'pages';
@@ -22,7 +22,7 @@ if(!line)line=w;else if((line+' '+w).length<=n)line+=' '+w;else{out.push(line);l
 const cut=(t:string,n:number)=>t.length>n?t.slice(0,n-1)+'…':t;
 const TN:Record<string,string>={text:'Текст',rect:'Блок',btn:'Кнопка',input:'Поле',img:'Картинка',line:'Линия',shape:'Фигура',icon:'Иконка',mock:'Мокап',list:'Список',cmp:'Компон.'};
 const RN:Record<string,string>=Object.fromEntries(ROLES);
-const typeName=(e:El)=>e.t==='text'&&e.role&&RN[e.role]?RN[e.role]:TN[e.t]||e.t;
+const typeName=(e:El)=>{if(e.nm)return e.nm;const r=guessRole(e);return e.t==='text'&&r&&RN[r]?RN[r]:TN[e.t]||e.t};
 const reqTxt=(b:Block)=>b.req==='opt'?'опционально':'обязательно';
 
 /** элементы блока на устройстве; квиз берётся из настроек квиза */

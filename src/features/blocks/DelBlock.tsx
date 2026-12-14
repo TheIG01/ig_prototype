@@ -14,9 +14,7 @@ toast(scope==='dev'?`Блок «${b.title}» убран с устройства:
 
 /** единая точка удаления блока: если блок на одном устройстве, удаляет сразу, иначе спрашивает */
 export function requestDelBlock(b:Block,dev:Dev){
-const n=DEVS.filter(d=>onDev(b,d)).length;
-if(n<=1||!onDev(b,dev)){runDel(b,'all',dev);return}
-useStore.getState().setDelAsk({id:b.id,dev})}
+runDel(b,'all',dev)}
 
 export function DelDialog(){
 const s=useStore();const a=s.delAsk;

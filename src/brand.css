@@ -1,0 +1,42 @@
+/* Фирменный стиль: мягкие прямоугольники (радиус 10) вместо капсул. Круглыми остаются только переключатели, точки и цвета */
+:root{--rad-pill:10px}
+.sw,.qtg i,.onb-d i,.pcw.over::before,.cs,.cs.pick{border-radius:999px}
+.btn,.types button,.chips button,.pcs,.qstrip button,.ck-chip,.status,.top .status,.armhint,.pps-fab,.ins .insb,.tri,.trash .tri,.libset button,.libset .libtrash,.libset .libempty,.clb button,.toast button,.qzs button,.k-chips button,.gpk-c button{border-radius:10px}
+.row .tag,.pcset,.tag,.dvt{border-radius:6px}
+.seg,.sheet .seg,.modal .seg{border-radius:12px}.seg button{border-radius:9px}
+.tools{border-radius:14px}.tools button{border-radius:10px}
+.toast,.pal,.ins-p,.armhint{border-radius:14px}
+
+/* панель блока на холсте: всегда поверх и кликается */
+.band .bt{z-index:60;pointer-events:auto;border-radius:12px}.band .bt button{border-radius:9px;pointer-events:auto}
+.band:not(.sel):not(:hover) .bt:not(:hover):not(:focus-within){opacity:0;pointer-events:none}
+.band .bt:hover,.band .bt:focus-within{opacity:1;pointer-events:auto}
+
+/* номер блока и число вариантов в структуре */
+.bno,.vcnt{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;flex:none;white-space:nowrap}
+.bno{color:var(--acc);background:var(--acc-s)}.vcnt{color:#475569;background:#EEF2F7}
+
+/* выбор источника нового варианта */
+.nv-lib{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto;margin:10px 0}
+.nv-lib small{color:var(--mute);font-weight:600;margin:6px 0 2px}
+.nv-lib button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.nv-lib button:hover{border-color:var(--acc);background:var(--acc-s)}
+.nv-lib em{font-style:normal;font-weight:500;font-size:11.5px;color:var(--mute)}
+
+/* панель оформления текста (двойной клик): общий вид с остальным сервисом */
+.rtb{gap:4px;padding:8px;width:max-content;max-width:min(380px,94vw);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.14)}
+.rtb .rrow{display:flex;align-items:center;flex-wrap:nowrap;gap:2px}
+.rtb .rrow.rcol{flex-wrap:wrap;gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+.rtb .rb{width:30px;min-width:30px;height:30px;min-height:0;padding:0;flex:none;display:inline-grid;place-items:center;gap:0;border-radius:8px;background:transparent;color:#334155;font:600 12px Inter,system-ui,sans-serif}
+.rtb .rb:hover{background:#F1F5F9;color:var(--text)}.rtb .rb.on{background:var(--acc-s);color:var(--acc)}
+.rtb .rb svg{width:16px;height:16px}
+.rtb .rsep{width:1px;height:16px;margin:0 4px;background:var(--line)}
+.rtb .rsz{width:38px;height:28px;padding:0 4px;text-align:center;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:600 12px Inter,system-ui,sans-serif;box-shadow:none;outline:0}
+.rtb .rsz:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-s)}
+.rtb .rsel{width:100%;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:600 12px Inter,system-ui,sans-serif}
+.rtb .rcl{margin-right:2px;color:var(--mute);font-size:11px}
+.rtb .cs{width:18px;height:18px;flex:none}
+
+/* выход из фокуса той же кнопкой, что и вход */
+.app.focus .top .btn.on{background:var(--acc-s);color:var(--acc)}
+@media(min-width:861px){.app.focus .top .deskonly{display:inline-flex!important}}

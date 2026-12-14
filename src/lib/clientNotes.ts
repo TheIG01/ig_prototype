@@ -21,7 +21,7 @@ const np=JSON.parse(JSON.stringify(p)) as Project;let added=0,dup=0,lost=0;
 for(const n of notes){const id='cn'+n.id;let hit=false;
 for(const s of np.sheets){const b=s.blocks.find(x=>x.id===n.block);if(!b)continue;hit=true;
 if((b.cmt??[]).some(c=>c.id===id)){dup++;break}
-const c:Cm={id,dev:n.dev,x:Math.round(Math.max(0,n.x)),y:Math.round(Math.max(0,Math.min(b.h[n.dev]??n.y,n.y))),msgs:[{id:id+'m',by:n.by||'Заказчик',at:n.at,text:n.text}]};
+const c:Cm={id,dev:n.dev,x:Math.round(Math.max(16,n.x)),y:Math.round(Math.max(30,Math.min(b.h[n.dev]??n.y,n.y))),msgs:[{id:id+'m',by:n.by||'Заказчик',at:n.at,text:n.text}]};
 (b.cmt??=[]).push(c);added++;break}
 if(!hit)lost++}
 return{project:np,added,dup,lost}}
