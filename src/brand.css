@@ -40,3 +40,33 @@
 /* выход из фокуса той же кнопкой, что и вход */
 .app.focus .top .btn.on{background:var(--acc-s);color:var(--acc)}
 @media(min-width:861px){.app.focus .top .deskonly{display:inline-flex!important}}
+
+/* v1.96: иерархия — одно главное действие на зону */
+.btn.np-2{background:#fff!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.btn.np-2:hover{border-color:var(--acc)!important;color:var(--acc)!important}
+.addblk:not(.adapt){background:var(--acc);border-style:solid;border-color:var(--acc);color:#fff}
+.addblk:not(.adapt):hover{background:var(--acc-h);border-color:var(--acc-h);color:#fff}
+.tools button.t-add{width:auto;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 10px;height:36px;border-radius:10px;background:var(--acc);color:#fff;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}
+.tools button.t-add:hover{background:var(--acc-h);color:#fff}
+.row.sm.mute{color:var(--acc);font-weight:600}
+.clb button{background:transparent;font-weight:500}
+.am[autofocus],.am:first-of-type{border-color:var(--acc)}
+:where(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.onb{width:min(300px,calc(100vw - 104px))!important}
+.onb-f{flex-wrap:wrap;justify-content:flex-end}
+.onb-d{width:100%}
+.onb-f .btn:first-of-type{margin-left:0}
+
+/* v1.97: правая панель — частое сверху, редкое свёрнуто */
+.rdet{margin-top:10px;border:1px solid var(--line);border-radius:10px}
+.rdet summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;font-weight:600;list-style:none}
+.rdet summary::-webkit-details-marker{display:none}
+.rdet summary::before{content:'›';color:var(--mute);font-size:16px;line-height:1}
+.rdet[open] summary::before{transform:rotate(90deg)}
+.rdet summary small{margin-left:auto;color:var(--mute);font-weight:400;font-size:12px}
+.rdet>.roles,.rdet>.hint{padding:0 12px}
+.ep .ph>span{margin-right:auto}
+.rdet summary{white-space:nowrap}
+/* v1.98: узкий ноутбук и планшет — «Просмотр» только значком, чтобы не обрезался */
+@media (min-width:901px) and (max-width:1200px){.top>.btn.t-prev.t-prev .tl{display:none!important}.top>.btn.t-prev.t-prev{width:40px!important;padding:0!important;justify-content:center}}
+@media (min-width:901px) and (max-width:1200px){.top .crumbs .cr:not(:last-child),.top .crumbs .cr svg{display:none!important}.top .crumbs{display:none!important}}
