@@ -1,3 +1,4 @@
+import {tidy} from './tidy';
 // Block templates: a tiny auto-layout engine builds wireframes for 1440 / 768 / 390 from one spec.
 import {uid} from './uid';
 import {FW} from './dev';
@@ -158,7 +159,7 @@ export const TIPS:Record<string,string[]>={...FIRST_TIPS,...REVIEWS_TIPS,...STEP
 'FAQ':['Раскрывающиеся блоки вместо слайдеров'],
 'Преимущества: заголовок слева':['Заголовок и призыв слева, выгоды справа: глаз идёт слева направо','Заголовок и текст ближе друг к другу, чем к карточкам'],'FAQ: заголовок слева':['Заголовок слева, раскрывающиеся ответы справа'],'Отзывы: заголовок слева':['Заголовок и призыв слева, истории клиентов справа','Каждый отзыв: имя, цифра результата и короткая цитата'],'Гарантии: заголовок слева':['Цифра в заголовке равна числу гарантий в блоке','Условия и суммы цифрами, документ рядом как доказательство'],'Тарифы':['Чем больше блок влияет на конверсию, тем крупнее элемент']};
 export function buildTpl(t:Tpl):Built{const h={} as Record<Dev,number>,els={} as Record<Dev,El[]>;
-for(const d of ['desktop','tablet','mobile'] as Dev[]){const r=typeof t.spec==='function'?t.spec(d):render(t.spec,d);h[d]=r.h;els[d]=r.els}return{h,els,quiz:t.quiz?.()}}
+for(const d of ['desktop','tablet','mobile'] as Dev[]){const r=typeof t.spec==='function'?t.spec(d):render(t.spec,d);h[d]=r.h;els[d]=d==='desktop'?r.els:tidy(r.els,d,r.h)}return{h,els,quiz:t.quiz?.()}}
 const ALIAS:Record<string,string>={'Как работаем':'Этапы: карточки','Команда':'Команда: все на виду','Прогресс':'Квиз-шаг: Прогресс','Вопрос':'Квиз-шаг: Вопрос','Варианты':'Квиз-шаг: Варианты','Далее':'Квиз-шаг: Далее','Бонус':'Квиз-шаг: Бонус'};
 export const buildByName=(name:string):Built|null=>{if(ALIAS[name])name=ALIAS[name];if(name==='Оффер')name='1 экран';if(name==='Отзывы')name='Отзывы: результат';const t=TPLS.find(x=>x.name===name);return t?buildTpl(t):null};
 export {emptyBuild,fresh} from './tplCore';
