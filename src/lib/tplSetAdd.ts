@@ -25,7 +25,11 @@ export function runPageSet(set:PageSet,after?:string):number{
 let blocks=0,ops=0,sheets=0,first='';
 if(set.pages.length===1){const r=addList(set.pages[0].blocks,after);blocks=r.blocks;ops=r.ops}
 else for(const p of set.pages){
-const had=S().data?.projects.find(x=>x.id===S().projectId)?.sheets.length??0;
+const list=S().data?.projects.find(x=>x.id===S().projectId)?.sheets??[];
+/* пустой открытый лист занимаем первой страницей набора, чтобы не оставалась пустая «Главная» */
+const cur=list.find(x=>x.id===S().sheetId);
+if(!first&&cur&&!cur.blocks.length&&cur.kind==='page'&&(p.kind??'page')==='page'){first=cur.id;const r=addList(p.blocks);blocks+=r.blocks;ops+=r.ops;continue}
+const had=list.length;
 S().addSheet(p.name,p.kind??'page');
 const now=S().data?.projects.find(x=>x.id===S().projectId)?.sheets.length??0;
 if(now<=had)break;

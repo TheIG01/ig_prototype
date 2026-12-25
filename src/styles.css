@@ -742,6 +742,7 @@ html,body{overflow:hidden}.app,.main,.work{min-height:0;overflow:hidden}
 .more-m button:hover{background:var(--acc-s);color:var(--acc)}
 .aid-seg{margin-bottom:10px;width:fit-content}
 .aid-t{width:100%;min-height:300px;max-height:52vh;resize:vertical;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+.aid-t.aid-s{flex:none;min-height:96px;height:96px;max-height:40vh;white-space:pre-wrap}
 .aid-n{margin:6px 0 10px}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 /* 1.60 снимки версий */
